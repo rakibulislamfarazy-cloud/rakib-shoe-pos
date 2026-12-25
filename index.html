@@ -1,440 +1,383 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rakib Shoe — Business Management System</title>
+  <title>Rakib Shoe — Admin & Products</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', 'Hind Siliguri', sans-serif; }
-    @media print {
-      body * { visibility: hidden; }
-      #receipt-area, #receipt-area * { visibility: visible; }
-      #receipt-area {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 48mm;
-        padding: 2mm;
-        font-size: 10px;
-        line-height: 1.3;
-        color: #000;
-      }
-      @page { size: 48mm auto; margin: 0; }
-    }
+    body { font-family: 'Inter', sans-serif; background-color: #f4f5f7; }
+    .scrollbar-hide::-webkit-scrollbar { display: none; }
+    .card-active { border-color: #111827 !important; box-shadow: 0 0 0 2px #111827; }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
+<body class="text-slate-900 min-h-screen p-2 sm:p-5">
 
-  <!-- Top Header -->
-  <header class="bg-[#0F172A] text-white px-4 py-3 flex items-center justify-between shadow-md sticky top-0 z-30">
-    <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-lg bg-emerald-500 flex items-center justify-center font-bold text-lg">R</div>
-      <div>
-        <h1 class="font-bold text-base leading-tight">Rakib Shoe</h1>
-        <p class="text-[11px] text-slate-300">Business Management System</p>
+  <!-- Main App Shell -->
+  <div class="max-w-[1440px] mx-auto bg-white rounded-[28px] shadow-sm border border-slate-200 overflow-hidden flex flex-col min-h-[92vh]">
+
+    <!-- Top Navigation Bar -->
+    <header class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-4 flex-wrap">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-sm">RS</div>
+        <span class="font-bold text-lg tracking-tight">Rakib Shoe</span>
       </div>
-    </div>
-    <div class="flex items-center gap-2 text-xs">
-      <span id="current-date" class="hidden sm:inline text-slate-300"></span>
-      <span class="bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 px-2 py-1 rounded-full">Online</span>
-    </div>
-  </header>
 
-  <!-- Main Container -->
-  <div class="flex-1 flex flex-col md:flex-row">
-    <!-- Desktop Sidebar -->
-    <aside class="hidden md:flex flex-col w-56 bg-[#0F172A] text-slate-300 p-3 gap-1 shrink-0">
-      <button onclick="switchTab('dashboard')" class="nav-btn active flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium bg-emerald-600 text-white" data-tab="dashboard">📊 Dashboard</button>
-      <button onclick="switchTab('pos')" class="nav-btn flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800" data-tab="pos">🛒 POS Billing</button>
-      <button onclick="switchTab('inventory')" class="nav-btn flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800" data-tab="inventory">👟 Inventory</button>
-      <button onclick="switchTab('sales')" class="nav-btn flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800" data-tab="sales">🧾 Sales History</button>
-      <button onclick="switchTab('customers')" class="nav-btn flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800" data-tab="customers">👥 Customers & Due</button>
-      <button onclick="switchTab('expenses')" class="nav-btn flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800" data-tab="expenses">💸 Expenses</button>
-    </aside>
+      <!-- Center Nav Links -->
+      <nav class="hidden md:flex items-center gap-1 text-sm font-medium text-slate-500">
+        <button class="px-3.5 py-2 rounded-full hover:bg-slate-100 hover:text-slate-900 transition">Dashboard</button>
+        <button class="px-3.5 py-2 rounded-full bg-slate-900 text-white transition">Products</button>
+        <button class="px-3.5 py-2 rounded-full hover:bg-slate-100 hover:text-slate-900 transition">Purchases</button>
+        <button class="px-3.5 py-2 rounded-full hover:bg-slate-100 hover:text-slate-900 transition">Customers</button>
+        <button class="px-3.5 py-2 rounded-full hover:bg-slate-100 hover:text-slate-900 transition">Analytics</button>
+        <button class="px-3.5 py-2 rounded-full hover:bg-slate-100 hover:text-slate-900 transition">Settings</button>
+      </nav>
 
-    <!-- Content Area -->
-    <main class="flex-1 p-4 pb-24 md:pb-6 max-w-6xl w-full mx-auto">
-
-      <!-- DASHBOARD TAB -->
-      <section id="tab-dashboard" class="tab-content space-y-4">
-        <h2 class="text-xl font-bold text-slate-800">Business Overview</h2>
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-            <p class="text-xs text-slate-500">আজকের বিক্রি (Today's Sales)</p>
-            <p id="stat-today-sales" class="text-2xl font-bold text-slate-900 mt-1">৳0</p>
-          </div>
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-            <p class="text-xs text-slate-500">মোট স্টক (Stock Pairs)</p>
-            <p id="stat-stock-pairs" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
-          </div>
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-            <p class="text-xs text-slate-500">মোট বাকি (Customer Dues)</p>
-            <p id="stat-total-due" class="text-2xl font-bold text-amber-600 mt-1">৳0</p>
-          </div>
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-            <p class="text-xs text-slate-500">আজকের খরচ (Expenses)</p>
-            <p id="stat-expenses" class="text-2xl font-bold text-rose-600 mt-1">৳0</p>
-          </div>
+      <!-- Profile -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-full bg-emerald-600 text-white flex items-center justify-center font-semibold text-sm">R</div>
+        <div class="hidden sm:block leading-tight">
+          <p class="text-sm font-semibold">Rakibul Islam</p>
+          <p class="text-[11px] text-slate-400">Admin</p>
         </div>
+      </div>
+    </header>
 
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-          <h3 class="font-semibold text-slate-800 mb-3">সাম্প্রতিক বিক্রি (Recent Sales)</h3>
-          <div id="recent-sales-list" class="text-sm text-slate-500">এখনো কোনো বিক্রি হয়নি। POS Billing থেকে নতুন বিল করুন।</div>
-        </div>
-      </section>
+    <!-- Main Body: Left Grid + Right Edit Panel -->
+    <div class="flex-1 flex flex-col lg:flex-row">
 
-      <!-- POS BILLING TAB -->
-      <section id="tab-pos" class="tab-content hidden space-y-4">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <!-- Product Selection -->
-          <div class="lg:col-span-2 space-y-3">
-            <input id="pos-search" oninput="renderPosProducts()" type="text" placeholder="🔍 জুতার নাম, সাইজ বা কালার দিয়ে খুঁজুন..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white" />
-            <div id="pos-product-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
-          </div>
-
-          <!-- Cart Panel -->
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col gap-3 h-fit">
-            <h3 class="font-bold text-slate-800 border-b pb-2">🛒 কার্ট (Checkout)</h3>
-            <div id="cart-items" class="space-y-2 max-h-60 overflow-y-auto text-sm">
-              <p class="text-slate-400 text-center py-4">কার্ট খালি আছে</p>
+      <!-- Left: Products Catalog -->
+      <section class="flex-1 p-5 sm:p-7 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-100">
+        <div>
+          <!-- Title, Search & Add Button -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <h1 class="text-2xl font-bold tracking-tight">Products</h1>
+            <div class="flex items-center gap-2.5">
+              <div class="relative flex-1 sm:w-64">
+                <span class="absolute left-3.5 top-2.5 text-slate-400 text-sm">🔍</span>
+                <input id="search-input" oninput="renderProducts()" type="text" placeholder="Search product..." class="w-full pl-9 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-full focus:outline-none focus:ring-2 focus:ring-slate-900" />
+              </div>
+              <button onclick="openNewProduct()" class="whitespace-nowrap px-4 py-2 text-sm font-semibold bg-white border border-slate-300 hover:bg-slate-50 rounded-full transition">Add New Product +</button>
             </div>
+          </div>
 
-            <div class="border-t pt-3 space-y-2 text-sm">
-              <input id="sale-customer" type="text" placeholder="কাস্টমারের নাম (ঐচ্ছিক)" class="w-full px-3 py-2 border rounded-lg" />
-              <div class="flex justify-between items-center">
-                <span>ডিসকাউন্ট (৳):</span>
-                <input id="sale-discount" type="number" value="0" min="0" oninput="renderCart()" class="w-24 px-2 py-1 border rounded text-right" />
+          <!-- Category Filter Tabs -->
+          <div class="flex items-center justify-between gap-2 mb-6">
+            <div id="category-tabs" class="flex items-center gap-1.5 overflow-x-auto scrollbar-hide text-sm font-medium">
+              <button onclick="setCategory('All')" class="cat-tab px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-900 font-semibold" data-cat="All">All products</button>
+              <button onclick="setCategory('Casual')" class="cat-tab px-3.5 py-1.5 rounded-full text-slate-500 hover:text-slate-900" data-cat="Casual">Casual</button>
+              <button onclick="setCategory('Formal')" class="cat-tab px-3.5 py-1.5 rounded-full text-slate-500 hover:text-slate-900" data-cat="Formal">Formal</button>
+              <button onclick="setCategory('Sneakers')" class="cat-tab px-3.5 py-1.5 rounded-full text-slate-500 hover:text-slate-900" data-cat="Sneakers">Sneakers</button>
+              <button onclick="setCategory('Running')" class="cat-tab px-3.5 py-1.5 rounded-full text-slate-500 hover:text-slate-900" data-cat="Running">Running</button>
+              <button onclick="setCategory('Sandals')" class="cat-tab px-3.5 py-1.5 rounded-full text-slate-500 hover:text-slate-900" data-cat="Sandals">Sandals</button>
+            </div>
+            <select id="sort-select" onchange="renderProducts()" class="text-xs font-medium bg-slate-50 border border-slate-200 rounded-full px-3 py-1.5 focus:outline-none">
+              <option value="newest">Sort by</option>
+              <option value="price-low">Price: Low</option>
+              <option value="price-high">Price: High</option>
+              <option value="stock">Most Stock</option>
+            </select>
+          </div>
+
+          <!-- 4-Column Product Grid -->
+          <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+        </div>
+
+        <!-- Footer Info -->
+        <div class="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span id="results-count">Showing 0 products</span>
+          <span class="text-slate-400">Click any shoe card to edit →</span>
+        </div>
+      </section>
+
+      <!-- Right: Edit Product Panel -->
+      <aside class="w-full lg:w-[340px] xl:w-[370px] p-5 sm:p-7 flex flex-col justify-between bg-slate-50/40 shrink-0">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <h2 id="panel-title" class="text-lg font-bold">Edit Products</h2>
+            <button onclick="deleteSelected()" id="delete-btn" class="text-xs font-medium text-rose-500 hover:underline">Delete</button>
+          </div>
+
+          <!-- Panel Sub-tabs -->
+          <div class="flex items-center gap-4 border-b border-slate-200 text-xs font-semibold mb-5">
+            <button onclick="setPanelTab('desc')" class="ptab pb-2.5 border-b-2 border-slate-900 text-slate-900" data-ptab="desc">Descriptions</button>
+            <button onclick="setPanelTab('inv')" class="ptab pb-2.5 border-b-2 border-transparent text-slate-400 hover:text-slate-700" data-ptab="inv">Inventory</button>
+            <button onclick="setPanelTab('price')" class="ptab pb-2.5 border-b-2 border-transparent text-slate-400 hover:text-slate-700" data-ptab="price">Pricing</button>
+          </div>
+
+          <!-- Product Image Preview & Upload -->
+          <div class="relative bg-white rounded-2xl border border-slate-200 h-44 mb-4 flex items-center justify-center overflow-hidden group">
+            <img id="edit-img-preview" src="" class="w-full h-full object-contain p-3 hidden" />
+            <div id="edit-img-placeholder" class="text-center text-slate-400">
+              <p class="text-4xl mb-1">👟</p>
+              <p class="text-xs">Upload shoe photo</p>
+            </div>
+            <label class="absolute bottom-2 right-2 cursor-pointer bg-slate-900 text-white text-[11px] font-medium px-3 py-1 rounded-full opacity-90 hover:opacity-100">
+              Change Photo
+              <input id="edit-img-input" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
+            </label>
+          </div>
+
+          <!-- Descriptions Tab -->
+          <div id="ptab-desc" class="space-y-3.5 text-sm">
+            <div>
+              <label class="block text-xs font-medium text-slate-500 mb-1">Product Name</label>
+              <input id="edit-name" type="text" class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-500 mb-1">Description</label>
+              <textarea id="edit-desc" rows="3" class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900 text-xs leading-relaxed"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-500 mb-1">Product Category</label>
+              <select id="edit-category" class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900">
+                <option value="Casual">Casual</option>
+                <option value="Formal">Formal</option>
+                <option value="Sneakers">Sneakers</option>
+                <option value="Running">Running</option>
+                <option value="Sandals">Sandals</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Inventory Tab -->
+          <div id="ptab-inv" class="hidden space-y-3.5 text-sm">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1">Size</label>
+                <input id="edit-size" type="text" placeholder="41" class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl" />
               </div>
-              <div class="flex justify-between font-bold text-base text-slate-900">
-                <span>মোট বিল:</span>
-                <span id="cart-total">৳0</span>
-              </div>
-              <div class="flex justify-between items-center">
-                <span>পেমেন্ট মেথড:</span>
-                <select id="sale-method" class="px-2 py-1 border rounded">
-                  <option value="Cash">Cash</option>
-                  <option value="bKash">bKash</option>
-                  <option value="Nagad">Nagad</option>
-                  <option value="Due">Due (বাকি)</option>
-                </select>
-              </div>
-              <div class="flex justify-between items-center">
-                <span>জমা (Paid ৳):</span>
-                <input id="sale-paid" type="number" placeholder="0" class="w-24 px-2 py-1 border rounded text-right" />
+              <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1">Colour</label>
+                <input id="edit-colour" type="text" placeholder="Black" class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl" />
               </div>
             </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1">Stock (Pairs)</label>
+                <input id="edit-stock" type="number" class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-500 mb-1">Sold (Pairs)</label>
+                <input id="edit-sold" type="number" class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl" />
+              </div>
+            </div>
+          </div>
 
-            <button onclick="completeSale(false)" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl transition">Complete Sale</button>
-            <button onclick="completeSale(true)" class="w-full bg-[#0F172A] hover:bg-slate-800 text-white font-semibold py-2.5 rounded-xl transition">Complete Sale & Print (48mm)</button>
+          <!-- Pricing Tab -->
+          <div id="ptab-price" class="hidden space-y-3.5 text-sm">
+            <div>
+              <label class="block text-xs font-medium text-slate-500 mb-1">Purchase Cost (৳)</label>
+              <input id="edit-cost" type="number" class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-500 mb-1">Selling Price (৳)</label>
+              <input id="edit-price" type="number" class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl" />
+            </div>
           </div>
         </div>
-      </section>
 
-      <!-- INVENTORY TAB -->
-      <section id="tab-inventory" class="tab-content hidden space-y-4">
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-          <h3 class="font-bold text-slate-800 mb-3">➕ নতুন জুতা যোগ করুন (Add Product Variant)</h3>
-          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-sm">
-            <input id="inv-name" placeholder="জুতার নাম (Bata Casual)" class="col-span-2 px-3 py-2 border rounded-lg" />
-            <input id="inv-size" placeholder="সাইজ (41)" class="px-3 py-2 border rounded-lg" />
-            <input id="inv-colour" placeholder="কালার (Black)" class="px-3 py-2 border rounded-lg" />
-            <input id="inv-cost" type="number" placeholder="কেনা দাম" class="px-3 py-2 border rounded-lg" />
-            <input id="inv-price" type="number" placeholder="বিক্রি দাম" class="px-3 py-2 border rounded-lg" />
-            <input id="inv-stock" type="number" placeholder="স্টক (জোড়া)" class="px-3 py-2 border rounded-lg" />
-            <button onclick="addProduct()" class="col-span-2 sm:col-span-1 bg-emerald-600 text-white font-semibold py-2 rounded-lg hover:bg-emerald-700">Save</button>
-          </div>
+        <!-- Bottom Action Buttons -->
+        <div class="mt-6 pt-4 border-t border-slate-200 flex items-center gap-3">
+          <button onclick="discardChanges()" class="flex-1 py-2.5 text-sm font-semibold rounded-full border border-slate-300 bg-white hover:bg-slate-100 transition">Discard</button>
+          <button onclick="saveProduct()" class="flex-1 py-2.5 text-sm font-semibold rounded-full bg-slate-900 text-white hover:bg-slate-800 transition">Update Product</button>
         </div>
+      </aside>
 
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 border-b text-slate-600">
-              <tr>
-                <th class="p-3">জুতা</th>
-                <th class="p-3">সাইজ</th>
-                <th class="p-3">কালার</th>
-                <th class="p-3">দাম</th>
-                <th class="p-3">স্টক</th>
-              </tr>
-            </thead>
-            <tbody id="inventory-table" class="divide-y"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- SALES HISTORY TAB -->
-      <section id="tab-sales" class="tab-content hidden space-y-4">
-        <h2 class="text-xl font-bold text-slate-800">Sales History</h2>
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
-          <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 border-b text-slate-600">
-              <tr>
-                <th class="p-3">Invoice</th>
-                <th class="p-3">কাস্টমার</th>
-                <th class="p-3">মোট</th>
-                <th class="p-3">জমা</th>
-                <th class="p-3">বাকি</th>
-                <th class="p-3">মেথড</th>
-              </tr>
-            </thead>
-            <tbody id="sales-table" class="divide-y"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- CUSTOMERS TAB -->
-      <section id="tab-customers" class="tab-content hidden space-y-4">
-        <h2 class="text-xl font-bold text-slate-800">Customers & Due List</h2>
-        <div id="due-list" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm text-sm text-slate-600">কোনো বাকি নেই।</div>
-      </section>
-
-      <!-- EXPENSES TAB -->
-      <section id="tab-expenses" class="tab-content hidden space-y-4">
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-          <h3 class="font-bold text-slate-800 mb-3">💸 দৈনিক খরচ যুক্ত করুন</h3>
-          <div class="flex flex-wrap gap-2 text-sm">
-            <input id="exp-desc" placeholder="খরচের বিবরণ (যেমন: বিদ্যুৎ বিল)" class="flex-1 min-w-[160px] px-3 py-2 border rounded-lg" />
-            <input id="exp-amount" type="number" placeholder="টাকা" class="w-28 px-3 py-2 border rounded-lg" />
-            <button onclick="addExpense()" class="bg-rose-600 text-white px-4 py-2 rounded-lg font-semibold">Add</button>
-          </div>
-        </div>
-        <div id="expense-list" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm text-sm space-y-2"></div>
-      </section>
-    </main>
-  </div>
-
-  <!-- Mobile Bottom Navigation -->
-  <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 flex justify-around py-2 z-40 text-[11px] font-medium">
-    <button onclick="switchTab('dashboard')" class="flex flex-col items-center text-emerald-600">📊<span>Home</span></button>
-    <button onclick="switchTab('pos')" class="flex flex-col items-center text-slate-600">🛒<span>POS</span></button>
-    <button onclick="switchTab('inventory')" class="flex flex-col items-center text-slate-600">👟<span>Stock</span></button>
-    <button onclick="switchTab('sales')" class="flex flex-col items-center text-slate-600">🧾<span>Sales</span></button>
-    <button onclick="switchTab('expenses')" class="flex flex-col items-center text-slate-600">💸<span>Expense</span></button>
-  </nav>
-
-  <!-- Hidden 48mm Thermal Receipt Template -->
-  <div id="receipt-area" class="hidden">
-    <div style="text-align:center; border-bottom:1px dashed #000; padding-bottom:4px; margin-bottom:4px;">
-      <strong style="font-size:13px;">RAKIB SHOE</strong><br/>
-      Footwear Store, Chattogram<br/>
-      Mobile: 01750804210
-    </div>
-    <div id="receipt-meta" style="margin-bottom:4px;"></div>
-    <div id="receipt-items" style="border-top:1px dashed #000; border-bottom:1px dashed #000; padding:4px 0;"></div>
-    <div id="receipt-totals" style="text-align:right; margin-top:4px;"></div>
-    <div style="text-align:center; margin-top:6px; font-size:9px;">
-      Exchange available for unused items.<br/>
-      Thank you for shopping!
     </div>
   </div>
 
   <script>
-    document.getElementById('current-date').innerText = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    const defaultProducts = [
+      { id: 1, name: 'Bata Casual Classic', category: 'Casual', size: '41', colour: 'Black', cost: 650, price: 1000, stock: 24, sold: 14, desc: 'Comfortable breathable everyday casual shoe for men.', image: '' },
+      { id: 2, name: 'Apex Formal Leather', category: 'Formal', size: '42', colour: 'Black', cost: 1100, price: 1650, stock: 12, sold: 9, desc: 'Premium polished leather formal shoe for office and events.', image: '' },
+      { id: 3, name: 'Lotto Running Pro', category: 'Running', size: '40', colour: 'White', cost: 1350, price: 1990, stock: 18, sold: 21, desc: 'Lightweight cushioned running sneaker with strong grip sole.', image: '' },
+      { id: 4, name: 'Adidas Superstar White', category: 'Sneakers', size: '41', colour: 'White', cost: 1400, price: 2200, stock: 8, sold: 17, desc: 'Classic low-top street sneaker with durable rubber toe.', image: '' },
+      { id: 5, name: 'Bata Brown Loafer', category: 'Casual', size: '41', colour: 'Brown', cost: 850, price: 1350, stock: 15, sold: 6, desc: 'Easy slip-on brown loafer crafted for all-day comfort.', image: '' },
+      { id: 6, name: 'Comfort Slide Sandal', category: 'Sandals', size: '40', colour: 'Black', cost: 320, price: 550, stock: 30, sold: 28, desc: 'Soft EVA water-resistant sandal for home and outdoor use.', image: '' },
+      { id: 7, name: 'Nike Air Casual', category: 'Sneakers', size: '42', colour: 'Grey', cost: 1600, price: 2450, stock: 6, sold: 11, desc: 'Modern air-cushioned sneaker with breathable mesh upper.', image: '' },
+      { id: 8, name: 'Apex Executive Brown', category: 'Formal', size: '43', colour: 'Brown', cost: 1250, price: 1890, stock: 10, sold: 5, desc: 'Hand-stitched executive brown oxford shoe.', image: '' }
+    ];
 
-    // Local State (Firebase Firestore sync can be plugged in with your firebaseConfig)
-    let products = JSON.parse(localStorage.getItem('rs_products') || JSON.stringify([
-      { id: 1, name: 'Bata Casual', size: '40', colour: 'Black', cost: 650, price: 1000, stock: 5 },
-      { id: 2, name: 'Bata Casual', size: '41', colour: 'Black', cost: 650, price: 1000, stock: 4 },
-      { id: 3, name: 'Bata Casual', size: '41', colour: 'Brown', cost: 650, price: 1050, stock: 3 },
-      { id: 4, name: 'Apex Formal', size: '42', colour: 'Black', cost: 1100, price: 1650, stock: 6 }
-    ]));
-    let sales = JSON.parse(localStorage.getItem('rs_sales') || '[]');
-    let expenses = JSON.parse(localStorage.getItem('rs_expenses') || '[]');
-    let cart = [];
+    let products = JSON.parse(localStorage.getItem('rs_footwear_admin') || JSON.stringify(defaultProducts));
+    let activeCategory = 'All';
+    let selectedId = products[0]?.id || null;
+    let isCreatingNew = false;
+    let pendingImage = '';
 
-    function saveData() {
-      localStorage.setItem('rs_products', JSON.stringify(products));
-      localStorage.setItem('rs_sales', JSON.stringify(sales));
-      localStorage.setItem('rs_expenses', JSON.stringify(expenses));
+    function persist() {
+      localStorage.setItem('rs_footwear_admin', JSON.stringify(products));
     }
 
-    function switchTab(tab) {
-      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
-      document.getElementById('tab-' + tab).classList.remove('hidden');
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.classList.toggle('bg-emerald-600', btn.dataset.tab === tab);
-        btn.classList.toggle('text-white', btn.dataset.tab === tab);
+    function setCategory(cat) {
+      activeCategory = cat;
+      document.querySelectorAll('.cat-tab').forEach(btn => {
+        const active = btn.dataset.cat === cat;
+        btn.className = `cat-tab px-3.5 py-1.5 rounded-full ${active ? 'bg-slate-100 text-slate-900 font-semibold' : 'text-slate-500 hover:text-slate-900'}`;
       });
-      renderAll();
+      renderProducts();
     }
 
-    function addProduct() {
-      const name = document.getElementById('inv-name').value.trim();
-      const size = document.getElementById('inv-size').value.trim();
-      const colour = document.getElementById('inv-colour').value.trim();
-      const cost = Number(document.getElementById('inv-cost').value) || 0;
-      const price = Number(document.getElementById('inv-price').value) || 0;
-      const stock = Number(document.getElementById('inv-stock').value) || 0;
-      if (!name || !size || !price) return alert('নাম, সাইজ এবং বিক্রি দাম দিন!');
-      products.unshift({ id: Date.now(), name, size, colour: colour || 'Black', cost, price, stock });
-      saveData();
-      document.getElementById('inv-name').value = '';
-      document.getElementById('inv-size').value = '';
-      document.getElementById('inv-colour').value = '';
-      document.getElementById('inv-cost').value = '';
-      document.getElementById('inv-price').value = '';
-      document.getElementById('inv-stock').value = '';
-      renderAll();
+    function setPanelTab(tab) {
+      ['desc', 'inv', 'price'].forEach(t => {
+        document.getElementById('ptab-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.ptab').forEach(btn => {
+        const active = btn.dataset.ptab === tab;
+        btn.className = `ptab pb-2.5 border-b-2 ${active ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-400 hover:text-slate-700'}`;
+      });
     }
 
-    function addToCart(id) {
-      const prod = products.find(p => p.id === id);
-      if (!prod || prod.stock <= 0) return alert('স্টক শেষ!');
-      const existing = cart.find(c => c.id === id);
-      if (existing) {
-        if (existing.qty >= prod.stock) return alert('পর্যাপ্ত স্টক নেই!');
-        existing.qty++;
-      } else {
-        cart.push({ ...prod, qty: 1 });
-      }
-      renderCart();
-    }
+    function renderProducts() {
+      const q = (document.getElementById('search-input').value || '').toLowerCase();
+      const sort = document.getElementById('sort-select').value;
 
-    function removeFromCart(id) {
-      cart = cart.filter(c => c.id !== id);
-      renderCart();
-    }
+      let list = products.filter(p => {
+        const matchCat = activeCategory === 'All' || p.category === activeCategory;
+        const matchSearch = `${p.name} ${p.category} ${p.colour} ${p.size}`.toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
 
-    function renderCart() {
-      const box = document.getElementById('cart-items');
-      if (!cart.length) {
-        box.innerHTML = '<p class="text-slate-400 text-center py-4">কার্ট খালি আছে</p>';
-        document.getElementById('cart-total').innerText = '৳0';
-        return;
-      }
-      let subtotal = 0;
-      box.innerHTML = cart.map(item => {
-        const line = item.price * item.qty;
-        subtotal += line;
-        return `<div class="flex justify-between items-center bg-slate-50 p-2 rounded-lg">
+      if (sort === 'price-low') list.sort((a, b) => a.price - b.price);
+      if (sort === 'price-high') list.sort((a, b) => b.price - a.price);
+      if (sort === 'stock') list.sort((a, b) => b.stock - a.stock);
+
+      document.getElementById('results-count').innerText = `Showing ${list.length} of ${products.length} products`;
+
+      document.getElementById('product-grid').innerHTML = list.map(p => `
+        <div onclick="selectProduct(${p.id})" class="cursor-pointer bg-white rounded-2xl border border-slate-200 p-3 hover:border-slate-400 transition flex flex-col justify-between ${!isCreatingNew && p.id === selectedId ? 'card-active' : ''}">
           <div>
-            <p class="font-medium">${item.name}</p>
-            <p class="text-xs text-slate-500">Size ${item.size} · ${item.colour} × ${item.qty}</p>
+            <div class="w-full h-32 bg-slate-50 rounded-xl mb-3 flex items-center justify-center overflow-hidden">
+              ${p.image
+                ? `<img src="${p.image}" class="w-full h-full object-contain p-2" />`
+                : `<span class="text-5xl">👟</span>`}
+            </div>
+            <h3 class="text-sm font-semibold text-slate-900 truncate">${p.name}</h3>
+            <p class="text-sm font-bold text-slate-800 mt-0.5">৳${Number(p.price).toLocaleString()}</p>
           </div>
-          <div class="flex items-center gap-2">
-            <span class="font-semibold">৳${line}</span>
-            <button onclick="removeFromCart(${item.id})" class="text-rose-500 font-bold">×</button>
+          <div class="flex items-center gap-2 mt-3 text-[11px] font-medium">
+            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">Stock ${p.stock}</span>
+            <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700">Sold ${p.sold}</span>
           </div>
-        </div>`;
-      }).join('');
-      const disc = Number(document.getElementById('sale-discount').value) || 0;
-      const total = Math.max(subtotal - disc, 0);
-      document.getElementById('cart-total').innerText = '৳' + total;
-      if (!document.getElementById('sale-paid').value) {
-        document.getElementById('sale-paid').value = total;
+        </div>
+      `).join('');
+    }
+
+    function selectProduct(id) {
+      isCreatingNew = false;
+      selectedId = id;
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+
+      document.getElementById('panel-title').innerText = 'Edit Products';
+      document.getElementById('delete-btn').classList.remove('hidden');
+      document.getElementById('edit-name').value = p.name;
+      document.getElementById('edit-desc').value = p.desc || '';
+      document.getElementById('edit-category').value = p.category || 'Casual';
+      document.getElementById('edit-size').value = p.size || '';
+      document.getElementById('edit-colour').value = p.colour || '';
+      document.getElementById('edit-stock').value = p.stock ?? 0;
+      document.getElementById('edit-sold').value = p.sold ?? 0;
+      document.getElementById('edit-cost').value = p.cost ?? 0;
+      document.getElementById('edit-price').value = p.price ?? 0;
+
+      pendingImage = p.image || '';
+      updateImagePreview(pendingImage);
+      renderProducts();
+    }
+
+    function openNewProduct() {
+      isCreatingNew = true;
+      document.getElementById('panel-title').innerText = 'Add New Product';
+      document.getElementById('delete-btn').classList.add('hidden');
+      document.getElementById('edit-name').value = '';
+      document.getElementById('edit-desc').value = '';
+      document.getElementById('edit-category').value = 'Casual';
+      document.getElementById('edit-size').value = '41';
+      document.getElementById('edit-colour').value = 'Black';
+      document.getElementById('edit-stock').value = 1;
+      document.getElementById('edit-sold').value = 0;
+      document.getElementById('edit-cost').value = 0;
+      document.getElementById('edit-price').value = 0;
+      pendingImage = '';
+      updateImagePreview('');
+      setPanelTab('desc');
+      renderProducts();
+    }
+
+    function handleImageUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        pendingImage = ev.target.result;
+        updateImagePreview(pendingImage);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updateImagePreview(src) {
+      const img = document.getElementById('edit-img-preview');
+      const ph = document.getElementById('edit-img-placeholder');
+      if (src) {
+        img.src = src;
+        img.classList.remove('hidden');
+        ph.classList.add('hidden');
+      } else {
+        img.classList.add('hidden');
+        ph.classList.remove('hidden');
       }
     }
 
-    function completeSale(printReceipt) {
-      if (!cart.length) return alert('কার্টে অন্তত একটি জুতা যোগ করুন!');
-      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
-      const disc = Number(document.getElementById('sale-discount').value) || 0;
-      const total = Math.max(subtotal - disc, 0);
-      const paidInput = document.getElementById('sale-paid').value;
-      const paid = paidInput === '' ? total : Number(paidInput);
-      const due = Math.max(total - paid, 0);
-      const method = document.getElementById('sale-method').value;
-      const customer = document.getElementById('sale-customer').value.trim() || 'Walk-in';
-      const invNo = 'RS-' + String(sales.length + 1).padStart(4, '0');
+    function saveProduct() {
+      const name = document.getElementById('edit-name').value.trim();
+      if (!name) return alert('Please enter a product name!');
 
-      cart.forEach(item => {
-        const p = products.find(pr => pr.id === item.id);
-        if (p) p.stock = Math.max(p.stock - item.qty, 0);
-      });
+      const data = {
+        name,
+        desc: document.getElementById('edit-desc').value.trim(),
+        category: document.getElementById('edit-category').value,
+        size: document.getElementById('edit-size').value.trim() || '41',
+        colour: document.getElementById('edit-colour').value.trim() || 'Black',
+        stock: Number(document.getElementById('edit-stock').value) || 0,
+        sold: Number(document.getElementById('edit-sold').value) || 0,
+        cost: Number(document.getElementById('edit-cost').value) || 0,
+        price: Number(document.getElementById('edit-price').value) || 0,
+        image: pendingImage
+      };
 
-      const sale = { invNo, date: new Date().toLocaleString('en-GB'), customer, items: [...cart], subtotal, disc, total, paid, due, method };
-      sales.unshift(sale);
-      saveData();
-
-      if (printReceipt) {
-        document.getElementById('receipt-meta').innerHTML = `Inv: ${sale.invNo}<br/>Date: ${sale.date}<br/>Cust: ${sale.customer}`;
-        document.getElementById('receipt-items').innerHTML = sale.items.map(i => `<div>${i.name} (${i.size}/${i.colour})<br/>${i.qty} x ৳${i.price} = ৳${i.qty * i.price}</div>`).join('');
-        document.getElementById('receipt-totals').innerHTML = `Disc: ৳${sale.disc}<br/><strong>Total: ৳${sale.total}</strong><br/>Paid (${sale.method}): ৳${sale.paid}<br/>Due: ৳${sale.due}`;
-        document.getElementById('receipt-area').classList.remove('hidden');
-        window.print();
-        document.getElementById('receipt-area').classList.add('hidden');
+      if (isCreatingNew) {
+        const newProd = { id: Date.now(), ...data };
+        products.unshift(newProd);
+        selectedId = newProd.id;
+        isCreatingNew = false;
+      } else {
+        const idx = products.findIndex(p => p.id === selectedId);
+        if (idx > -1) products[idx] = { ...products[idx], ...data };
       }
 
-      cart = [];
-      document.getElementById('sale-discount').value = 0;
-      document.getElementById('sale-paid').value = '';
-      document.getElementById('sale-customer').value = '';
-      alert('বিক্রি সফল হয়েছে! ইনভয়েস: ' + invNo);
-      renderAll();
+      persist();
+      selectProduct(selectedId);
+      renderProducts();
     }
 
-    function addExpense() {
-      const desc = document.getElementById('exp-desc').value.trim();
-      const amount = Number(document.getElementById('exp-amount').value) || 0;
-      if (!desc || !amount) return alert('বিবরণ ও টাকা লিখুন!');
-      expenses.unshift({ desc, amount, date: new Date().toLocaleDateString('en-GB') });
-      saveData();
-      document.getElementById('exp-desc').value = '';
-      document.getElementById('exp-amount').value = '';
-      renderAll();
+    function discardChanges() {
+      if (selectedId) selectProduct(selectedId);
     }
 
-    function renderPosProducts() {
-      const q = (document.getElementById('pos-search').value || '').toLowerCase();
-      const list = products.filter(p => `${p.name} ${p.size} ${p.colour}`.toLowerCase().includes(q));
-      document.getElementById('pos-product-grid').innerHTML = list.map(p => `
-        <button onclick="addToCart(${p.id})" class="bg-white p-3 rounded-xl border border-slate-200 hover:border-emerald-500 text-left shadow-sm transition">
-          <p class="font-semibold text-sm text-slate-800">${p.name}</p>
-          <p class="text-xs text-slate-500">Size: ${p.size} · ${p.colour}</p>
-          <div class="flex justify-between items-center mt-2">
-            <span class="font-bold text-emerald-700">৳${p.price}</span>
-            <span class="text-[11px] px-2 py-0.5 rounded-full ${p.stock <= 2 ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600'}">St: ${p.stock}</span>
-          </div>
-        </button>
-      `).join('');
+    function deleteSelected() {
+      if (!selectedId || !confirm('Delete this product?')) return;
+      products = products.filter(p => p.id !== selectedId);
+      persist();
+      selectedId = products[0]?.id || null;
+      if (selectedId) selectProduct(selectedId);
+      renderProducts();
     }
 
-    function renderAll() {
-      const totalSales = sales.reduce((s, x) => s + x.total, 0);
-      const totalStock = products.reduce((s, x) => s + x.stock, 0);
-      const totalDue = sales.reduce((s, x) => s + x.due, 0);
-      const totalExp = expenses.reduce((s, x) => s + x.amount, 0);
-
-      document.getElementById('stat-today-sales').innerText = '৳' + totalSales;
-      document.getElementById('stat-stock-pairs').innerText = totalStock;
-      document.getElementById('stat-total-due').innerText = '৳' + totalDue;
-      document.getElementById('stat-expenses').innerText = '৳' + totalExp;
-
-      renderPosProducts();
-      renderCart();
-
-      document.getElementById('inventory-table').innerHTML = products.map(p => `
-        <tr>
-          <td class="p-3 font-medium">${p.name}</td>
-          <td class="p-3">${p.size}</td>
-          <td class="p-3">${p.colour}</td>
-          <td class="p-3">৳${p.price}</td>
-          <td class="p-3 font-bold ${p.stock <= 2 ? 'text-rose-600' : 'text-emerald-600'}">${p.stock}</td>
-        </tr>
-      `).join('');
-
-      document.getElementById('sales-table').innerHTML = sales.map(s => `
-        <tr>
-          <td class="p-3 font-medium">${s.invNo}</td>
-          <td class="p-3">${s.customer}</td>
-          <td class="p-3">৳${s.total}</td>
-          <td class="p-3 text-emerald-600">৳${s.paid}</td>
-          <td class="p-3 text-amber-600">৳${s.due}</td>
-          <td class="p-3">${s.method}</td>
-        </tr>
-      `).join('');
-
-      const recentBox = document.getElementById('recent-sales-list');
-      recentBox.innerHTML = sales.length ? sales.slice(0, 5).map(s => `<div class="flex justify-between py-2 border-b last:border-0"><span>${s.invNo} — ${s.customer}</span><span class="font-bold">৳${s.total}</span></div>`).join('') : 'এখনো কোনো বিক্রি হয়নি। POS Billing থেকে নতুন বিল করুন।';
-
-      const dues = sales.filter(s => s.due > 0);
-      document.getElementById('due-list').innerHTML = dues.length ? dues.map(s => `<div class="flex justify-between py-2 border-b last:border-0"><span>${s.customer} (${s.invNo})</span><span class="font-bold text-amber-600">৳${s.due}</span></div>`).join('') : 'কোনো বাকি নেই।';
-
-      document.getElementById('expense-list').innerHTML = expenses.length ? expenses.map(e => `<div class="flex justify-between py-1 border-b last:border-0"><span>${e.desc} (${e.date})</span><span class="font-bold text-rose-600">৳${e.amount}</span></div>`).join('') : 'এখনো কোনো খরচ যোগ করা হয়নি।';
-    }
-
-    renderAll();
+    if (selectedId) selectProduct(selectedId);
+    renderProducts();
   </script>
 </body>
 </html>
