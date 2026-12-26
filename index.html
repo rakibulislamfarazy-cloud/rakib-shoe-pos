@@ -171,8 +171,9 @@
               </div>
             </div>
 
-            <button type="button" onclick="checkout(true)" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow">Complete Sale &amp; RawBT Print</button>
-            <button type="button" onclick="checkout(false)" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium">Complete Sale Only</button>
+            <button type="button" onclick="checkout('image')" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow">Complete Sale &amp; RawBT Image (Bangla OK)</button>
+            <button type="button" onclick="checkout('ascii')" class="w-full py-2 rounded-xl bg-sky-700 hover:bg-sky-600 text-white text-xs font-semibold">Complete Sale &amp; RawBT ASCII (Fast)</button>
+            <button type="button" onclick="checkout('none')" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium">Complete Sale Only</button>
           </div>
         </div>
       </section>
@@ -467,7 +468,7 @@
       document.getElementById('cart-total').innerText = '৳' + total;
     }
 
-    function buildReceiptText(sale) {
+    function buildAsciiReceiptText(sale) {
       return [
         '      BATA',
         '   Rakib Shoe',
@@ -477,9 +478,9 @@
         'Pahartoli Chottogram',
         'Tell : 01750804210',
         'Bkash : 01975657103',
-        '[Eaxcng]এর সকল প্রকার সুবিধা আছে;মাল এর পরিবর্তে মাল ।',
-        'Cash Backএর কোন system নাই!',
-        'ব্যবহার করা পণ্য ফেরত যোগ্য নয়।',
+        'Exchange: Mal er poriborte mal',
+        'No Cash Back!',
+        'Used shoes non-returnable',
         '* C.NAME : ' + sale.customer,
         '* ART NO : ' + sale.artNos,
         '* Amount : ' + sale.amount + 'tk',
@@ -494,12 +495,58 @@
       ].join('\n');
     }
 
-    function reprintById(id, useSystemPrint) {
-      const sale = sales.find(s => s.id === id);
-      if (sale) printReceipt(sale, !!useSystemPrint);
+    function renderReceiptCanvasDataUrl(sale) {
+      const width = 384; // 48mm / 58mm thermal canvas width
+      const lines = [
+        { text: 'BATA', size: 28, bold: true, align: 'center' },
+        { text: 'Rakib Shoe', size: 24, bold: true, align: 'center' },
+        { text: 'Alongkar ShoppingComplex', size: 19, bold: true, align: 'center' },
+        { text: 'Under ground Floor', size: 19, bold: true, align: 'center' },
+        { text: 'Shop No:30', size: 20, bold: true, align: 'center' },
+        { text: 'Pahartoli Chottogram', size: 19, bold: true, align: 'center' },
+        { text: 'Tell : 01750804210', size: 19, bold: true, align: 'center' },
+        { text: 'Bkash : 01975657103', size: 19, bold: true, align: 'center' },
+        { text: '[Eaxcng]এর সকল প্রকার সুবিধা আছে;', size: 17, bold: true, align: 'center' },
+        { text: 'মাল এর পরিবর্তে মাল ।', size: 17, bold: true, align: 'center' },
+        { text: 'Cash Backএর কোন system নাই!', size: 17, bold: true, align: 'center' },
+        { text: 'ব্যবহার করা পণ্য ফেরত যোগ্য নয়।', size: 17, bold: true, align: 'center' },
+        { text: '* C.NAME : ' + sale.customer, size: 20, bold: true, align: 'left' },
+        { text: '* ART NO : ' + sale.artNos, size: 20, bold: true, align: 'left' },
+        { text: '* Amount : ' + sale.amount + 'tk', size: 20, bold: true, align: 'left' },
+        { text: '* Discount: ' + sale.discPct + '%', size: 20, bold: true, align: 'left' },
+        { text: '* Size No : ' + sale.sizes, size: 20, bold: true, align: 'left' },
+        { text: '* Pair No : ' + sale.pairs + 'pair', size: 20, bold: true, align: 'left' },
+        { text: '* Total Bil : ' + sale.total + 'tk', size: 21, bold: true, align: 'left' },
+        { text: '* Date No : ' + sale.date, size: 20, bold: true, align: 'left' },
+        { text: 'You will come again', size: 20, bold: true, align: 'center' },
+        { text: 'Thank You........', size: 20, bold: true, align: 'center' }
+      ];
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = lines.length * 32 + 40;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#000000';
+
+      let y = 34;
+      lines.forEach(item => {
+        ctx.font = (item.bold ? '700 ' : '400 ') + item.size + 'px "Hind Siliguri", Arial, sans-serif';
+        ctx.textAlign = item.align;
+        const x = item.align === 'center' ? width / 2 : 12;
+        ctx.fillText(item.text, x, y);
+        y += item.size + 11;
+      });
+      return canvas.toDataURL('image/png').replace(/^data:image\/png;base64,/, '');
     }
 
-    function printReceipt(sale, forceSystemPrint) {
+    function reprintById(id, mode) {
+      const sale = sales.find(s => s.id === id);
+      if (sale) printReceipt(sale, mode || 'image');
+    }
+
+    function printReceipt(sale, mode) {
       document.getElementById('r-body').innerHTML =
         '<div>* C.NAME : ' + sale.customer + '</div>' +
         '<div>* ART NO : ' + sale.artNos + '</div>' +
@@ -511,10 +558,13 @@
         '<div>* Date No : ' + sale.date + '</div>';
 
       const isAndroid = /Android/i.test(navigator.userAgent);
-      if (isAndroid && !forceSystemPrint) {
-        const text = buildReceiptText(sale);
-        const rawbtUrl = 'rawbt:data:text/plain;charset=utf-8,' + encodeURIComponent(text);
-        window.location.href = rawbtUrl;
+      if (isAndroid && mode === 'ascii') {
+        window.location.href = 'rawbt:data:text/plain;charset=utf-8,' + encodeURIComponent(buildAsciiReceiptText(sale));
+        return;
+      }
+      if (isAndroid && mode === 'image') {
+        const b64 = renderReceiptCanvasDataUrl(sale);
+        window.location.href = 'rawbt:base64,' + b64;
         return;
       }
 
@@ -524,7 +574,7 @@
       area.classList.add('hidden');
     }
 
-    function checkout(shouldPrint) {
+    function checkout(printMode) {
       if (!cart.length) return alert('Add items to cart first');
       const amount = cart.reduce((s, i) => s + i.price * i.qty, 0);
       const cost = cart.reduce((s, i) => s + (i.cost || 0) * i.qty, 0);
@@ -560,7 +610,7 @@
       };
       sales.unshift(sale);
       saveAll();
-      if (shouldPrint) printReceipt(sale, false);
+      if (printMode && printMode !== 'none') printReceipt(sale, printMode);
 
       cart = [];
       document.getElementById('cust-phone').value = '';
@@ -859,8 +909,8 @@
           '<td class="p-3">৳' + (s.paid ?? s.total) + '</td>' +
           '<td class="p-3 text-amber-500">৳' + (s.due ?? 0) + '</td>' +
           '<td class="p-3 flex gap-1.5">' +
-            '<button type="button" onclick="reprintById(' + s.id + ', false)" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs">RawBT</button>' +
-            '<button type="button" onclick="reprintById(' + s.id + ', true)" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white text-xs">Sys Print</button>' +
+            '<button type="button" onclick="reprintById(' + s.id + ', \'image\')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs">Img</button>' +
+            '<button type="button" onclick="reprintById(' + s.id + ', \'ascii\')" class="px-2.5 py-1 rounded-lg bg-sky-700 text-white text-xs">ASCII</button>' +
           '</td>' +
         '</tr>'
       ).join('');
