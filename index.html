@@ -8,8 +8,9 @@
 @media(max-width:750px){.split{grid-template-columns:1fr}nav{position:static}main{padding:10px 10px 40px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 #receipt-area.open{display:block;position:fixed;inset:0;z-index:10000;background:#e2e8f0;color:#111;overflow:auto;padding:14px}
-.receipt-tools{display:flex;gap:10px;justify-content:center;margin:0 auto 14px;max-width:80mm}
+.receipt-tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 auto 14px;max-width:92mm}
 .receipt-tools button{background:#334155;color:white}
+.receipt-tools button.rawbt{background:#0369a1}
 .receipt-tools button:first-child{background:#059669}
 .receipt-paper{background:white;color:black;width:100%;max-width:72mm;margin:0 auto;padding:3mm 2mm;font:600 12pt/1.35 Arial,"Noto Sans Bengali",sans-serif;overflow-wrap:anywhere;text-align:left}
 .receipt-paper .center{text-align:center}
@@ -51,7 +52,49 @@
 <section id="dues" hidden><h2>Customer Dues</h2><div class="panel scroll"><table><thead><tr><th>Date</th><th>Customer</th><th>Total</th><th>Paid</th><th>Due</th><th>Collect</th></tr></thead><tbody id="dueRows"></tbody></table></div></section>
 <section id="expenses" hidden><h2>Expenses</h2><form id="expenseForm" class="panel row"><label>Category<input id="ecat" required></label><label>Amount (৳)<input id="eamt" type="number" min="0.01" step="0.01" required></label><label>Date<input id="edate" type="date" required></label><button class="green">Add expense</button></form><div class="panel scroll"><table><thead><tr><th>Date</th><th>Category</th><th>Amount</th></tr></thead><tbody id="expenseRows"></tbody></table></div></section>
 <section id="salaries" hidden><h2>Staff &amp; Salaries</h2><form id="staffForm" class="panel row"><label>Name<input id="sname" required></label><label>Role<input id="srole" required></label><label>Monthly salary<input id="salary" type="number" min="0.01" step="0.01" required></label><button class="green">Add staff</button></form><div class="panel scroll"><table><thead><tr><th>Name</th><th>Role</th><th>Salary</th><th>Paid this month</th><th>Action</th></tr></thead><tbody id="staffRows"></tbody></table></div></section>
-<section id="settings" hidden><h2>Backup &amp; Settings</h2><div class="panel stack"><p>Data is saved in this browser only. Download backups regularly. Restore replaces current data.</p><button class="green" onclick="backup()">Download JSON backup</button><label>Restore backup<input id="restore" type="file" accept=".json,application/json"></label><p>Use the dashboard to print statements or export CSV. Browser printing can also save as PDF.</p></div></section>
+<section id="settings" hidden>
+  <h2>Backup &amp; Settings</h2>
+  <div class="panel stack">
+    <h3>Printers (2 Profiles)</h3>
+    <div class="grid">
+      <label>Active Receipt Printer
+        <select id="activePrinter" onchange="savePrinterSettings()">
+          <option value="printer1">Printer 1 (Thermal 58mm)</option>
+          <option value="printer2">Printer 2 (Backup / RawBT)</option>
+        </select>
+      </label>
+      <label>Printer 1 Name
+        <input id="p1Name" placeholder="Poslogic BL-58T">
+      </label>
+      <label>Printer 1 Mode
+        <select id="p1Mode">
+          <option value="rawbt">RawBT / ESC-POS (58mm)</option>
+          <option value="browser">Browser Print (PDF/System)</option>
+        </select>
+      </label>
+      <label>Printer 2 Name
+        <input id="p2Name" placeholder="PT-210 / RawBT">
+      </label>
+      <label>Printer 2 Mode
+        <select id="p2Mode">
+          <option value="browser">Browser Print (PDF/System)</option>
+          <option value="rawbt">RawBT / ESC-POS (58mm)</option>
+        </select>
+      </label>
+    </div>
+    <div class="row">
+      <button class="green" type="button" onclick="savePrinterSettings(true)">Save Printers</button>
+      <button class="blue" type="button" onclick="testActivePrinter()">Test Active Printer</button>
+    </div>
+    <small id="printerInfo" class="muted"></small>
+  </div>
+  <div class="panel stack">
+    <p>Data is saved in this browser only. Download backups regularly. Restore replaces current data.</p>
+    <button class="green" onclick="backup()">Download JSON backup</button>
+    <label>Restore backup<input id="restore" type="file" accept=".json,application/json"></label>
+    <p>Use the dashboard to print statements or export CSV. Browser printing can also save as PDF.</p>
+  </div>
+</section>
 </main>
 <div id="receipt-area"></div><div id="print-report"></div>
 <script>
@@ -67,9 +110,64 @@ const round=n=>Math.round((n+Number.EPSILON)*100)/100;
 function load(k){try{return JSON.parse(localStorage.getItem('rs_v4_'+k)||'[]')}catch(e){$('notice').textContent='Storage could not be read. Check browser settings.';return []}}
 let products=load('products'),sales=load('sales'),expenses=load('expenses'),staff=load('staff');
 let salaryLog=load('salaryLog'),cart=[],editId=null;
+const defaultPrinters={active:'printer1',printer1:{name:'Poslogic BL-58T',mode:'rawbt'},printer2:{name:'PT-210 / System Print',mode:'browser'}};
+let printers={...defaultPrinters,printer1:{...defaultPrinters.printer1},printer2:{...defaultPrinters.printer2}};
 if(!salaryLog.length)salaryLog=staff.filter(s=>s.paidMonth&&s.paidAmount>0).map(s=>({id:uid(),staffId:s.id,name:s.name,month:s.paidMonth,date:s.paidMonth+'-01',amt:s.paidAmount}));
-function save(){try{localStorage.setItem('rs_v4_data',JSON.stringify({products,sales,expenses,staff,salaryLog}));return true}catch(e){alert('Storage full or unavailable. Export a backup immediately.');return false}}
-try{const raw=localStorage.getItem('rs_v4_data');if(raw){const d=JSON.parse(raw);products=d.products||[];sales=d.sales||[];expenses=d.expenses||[];staff=d.staff||[];salaryLog=d.salaryLog||[]}}catch(e){$('notice').textContent='Saved data could not be read. Restore a backup.'}
+function save(){try{localStorage.setItem('rs_v4_data',JSON.stringify({products,sales,expenses,staff,salaryLog,printers}));return true}catch(e){alert('Storage full or unavailable. Export a backup immediately.');return false}}
+try{const raw=localStorage.getItem('rs_v4_data');if(raw){const d=JSON.parse(raw);products=d.products||[];sales=d.sales||[];expenses=d.expenses||[];staff=d.staff||[];salaryLog=d.salaryLog||[];if(d.printers){printers={active:d.printers.active||'printer1',printer1:{...defaultPrinters.printer1,...(d.printers.printer1||{})},printer2:{...defaultPrinters.printer2,...(d.printers.printer2||{})}}}}}catch(e){$('notice').textContent='Saved data could not be read. Restore a backup.'}
+
+function syncPrinterInputs(){
+  if(!$('activePrinter'))return;
+  $('activePrinter').value=printers.active||'printer1';
+  $('p1Name').value=printers.printer1.name||'';
+  $('p1Mode').value=printers.printer1.mode||'rawbt';
+  $('p2Name').value=printers.printer2.name||'';
+  $('p2Mode').value=printers.printer2.mode||'browser';
+  const cur=printers[printers.active]||printers.printer1;
+  $('printerInfo').textContent=`Active: ${cur.name || printers.active} (${cur.mode.toUpperCase()} · 58mm)`;
+}
+function savePrinterSettings(showAlert){
+  printers.active=$('activePrinter').value==='printer2'?'printer2':'printer1';
+  printers.printer1={name:($('p1Name').value||'').trim()||'Poslogic BL-58T',mode:$('p1Mode').value==='browser'?'browser':'rawbt'};
+  printers.printer2={name:($('p2Name').value||'').trim()||'PT-210 / System Print',mode:$('p2Mode').value==='rawbt'?'rawbt':'browser'};
+  save();syncPrinterInputs();
+  if(showAlert)alert('Printer settings saved.');
+}
+function buildRawbtText(s){
+  const tk=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' tk';
+  const lines=[
+    'BATA - Rakib Shoe',
+    'Alongkar Shopping Complex',
+    'Underground Floor, Shop 30',
+    'Pahartoli Chattogram',
+    'Tel: 01750804210',
+    'bKash: 01975657103',
+    '--------------------------------',
+    'C.NAME : '+s.customer,
+    'ART NO : '+s.artNos,
+    'Amount : '+tk(s.amount),
+    'Discount : '+(s.discPct||0)+'%',
+    'Size No : '+s.sizes,
+    'Pair No : '+(s.pairs||1)+' pair',
+    'Total Bill : '+tk(s.total),
+    'Date : '+s.date
+  ];
+  if(Number(s.due)>0){lines.push('Paid : '+tk(s.paid));lines.push('Due : '+tk(s.due));}
+  lines.push('--------------------------------','You will come again','Thank You........','','');
+  return lines.join('\n');
+}
+function sendToRawbt(s){
+  const txt=buildRawbtText(s);
+  const url='rawbt:base64,'+btoa(unescape(encodeURIComponent(txt)));
+  window.location.href=url;
+}
+function testActivePrinter(){
+  const sample={customer:'Test Customer',artNos:'8-25',amount:799,discPct:0,sizes:'41',pairs:1,total:799,paid:799,due:0,date:gb(dateISO())};
+  const cur=printers[printers.active]||printers.printer1;
+  if(cur.mode==='rawbt')sendToRawbt(sample);
+  else receipt(sample,{autoPrint:true});
+}
+
 function theme(){document.body.classList.toggle('light')}
 const tabs=[['dashboard','Dashboard'],['pos','POS'],['products','Inventory'],['sales','Sales'],['dues','Dues'],['expenses','Expenses'],['salaries','Staff'],['settings','Settings']];
 $('nav').innerHTML=tabs.map(([id,name])=>`<button data-tab="${id}" onclick="tab('${id}')">${name}</button>`).join('');
@@ -90,27 +188,33 @@ function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;editId
 function photo(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),scale=Math.min(1,500/Math.max(img.width,img.height));c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));c.getContext('2d').drawImage(img,0,0,c.width,c.height);resolve(c.toDataURL('image/jpeg',0.75))};img.onerror=reject;img.src=r.result};r.onerror=reject;r.readAsDataURL(file)})}
 $('productForm').onsubmit=async e=>{e.preventDefault();const old=products.find(p=>p.id===editId);const p={id:old?old.id:uid(),name:$('pname').value.trim(),art:$('part').value.trim(),size:$('psize').value.trim(),colour:$('pcolour').value.trim(),cost:+$('pcost').value,price:+$('pprice').value,stock:+$('pstock').value,image:old?.image||''};if(!p.name||!p.art||!p.size||!p.colour)return alert('Fill all fields');const file=$('pimage').files[0];try{if(file)p.image=await photo(file)}catch(err){return alert('Unable to read photo')};if(old)Object.assign(old,p);else products.unshift(p);if(cart.some(c=>c.id===p.id))cart=cart.filter(c=>c.id!==p.id);save();resetProduct();render()};
 function delProduct(id){if(confirm('Delete this variant?')){products=products.filter(p=>p.id!==id);cart=cart.filter(c=>c.id!==id);save();render()}}
-function checkout(){if(!cart.length)return alert('Cart is empty');const t=totals();if(!t.valid)return alert('Discount must be 0–100');const paid=$('paid').value===''?t.total:Number($('paid').value);if(!Number.isFinite(paid)||paid<0||paid>t.total)return alert('Paid amount must be between zero and total');const customer=$('customer').value.trim()||'Walk-in';if(paid<t.total&&customer==='Walk-in')return alert('Enter customer name or phone for a due sale');if(cart.some(c=>{const p=products.find(p=>p.id===c.id);return !p||p.stock<c.qty||p.price!==c.price||p.cost!==c.cost}))return alert('Stock or price changed. Rebuild cart.');const iso=dateISO();const s={id:uid(),iso,date:gb(iso),month:iso.slice(0,7),customer,method:$('method').value,items:cart.map(c=>({...c,image:undefined})),artNos:cart.map(c=>c.art).join(', '),sizes:cart.map(c=>c.size).join(', '),pairs:sum(cart,c=>c.qty),amount:t.sub,cost:round(sum(cart,c=>c.cost*c.qty)),discPct:t.pct,total:t.total,paid:round(paid),due:round(t.total-paid)};cart.forEach(c=>products.find(p=>p.id===c.id).stock-=c.qty);sales.unshift(s);const ok=save();cart=[];$('customer').value='';$('paid').value='';$('discount').value=0;render();if(ok)receipt(s)}
-function receipt(s){
+function checkout(){if(!cart.length)return alert('Cart is empty');const t=totals();if(!t.valid)return alert('Discount must be 0–100');const paid=$('paid').value===''?t.total:Number($('paid').value);if(!Number.isFinite(paid)||paid<0||paid>t.total)return alert('Paid amount must be between zero and total');const customer=$('customer').value.trim()||'Walk-in';if(paid<t.total&&customer==='Walk-in')return alert('Enter customer name or phone for a due sale');if(cart.some(c=>{const p=products.find(p=>p.id===c.id);return !p||p.stock<c.qty||p.price!==c.price||p.cost!==c.cost}))return alert('Stock or price changed. Rebuild cart.');const iso=dateISO();const s={id:uid(),iso,date:gb(iso),month:iso.slice(0,7),customer,method:$('method').value,items:cart.map(c=>({...c,image:undefined})),artNos:cart.map(c=>c.art).join(', '),sizes:cart.map(c=>c.size).join(', '),pairs:sum(cart,c=>c.qty),amount:t.sub,cost:round(sum(cart,c=>c.cost*c.qty)),discPct:t.pct,total:t.total,paid:round(paid),due:round(t.total-paid)};cart.forEach(c=>products.find(p=>p.id===c.id).stock-=c.qty);sales.unshift(s);const ok=save();cart=[];$('customer').value='';$('paid').value='';$('discount').value=0;render();if(ok)receipt(s,{autoPrint:true})}
+window.__lastReceiptSale=null;
+function receipt(s,opts={}){
+ window.__lastReceiptSale=s;
  const area=$('receipt-area');
  const line=(label,value)=>`<div class="rline">* ${label} : ${esc(value)}</div>`;
  const tk=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' tk';
- area.innerHTML=`<div class="receipt-tools"><button onclick="printReceiptNow()">Print Receipt</button><button onclick="closeReceipt()">Close</button></div>
+ const cur=printers[printers.active]||printers.printer1;
+ area.innerHTML=`<div class="receipt-tools"><button onclick="printReceiptNow()">Print (Browser)</button><button class="rawbt" onclick="printReceiptRawbt()">Print (RawBT 58mm)</button><button onclick="closeReceipt()">Close</button></div>
  <div class="receipt-paper"><div class="center"><div class="brand">BATA</div><div class="brand">Rakib Shoe</div><div>Alongkar Shopping Complex</div><div>Underground Floor</div><div>Shop No: 30</div><div>Pahartoli Chattogram</div><div>Tel: 01750804210</div><div>bKash: 01975657103</div></div>
  <div class="rule"></div><div>Exchange available (item for item).</div><div>No Cash Back system.</div><div>Used shoes are not returnable.</div><div class="rule"></div>
  ${line('C.NAME',s.customer)}${line('ART NO',s.artNos)}${line('Amount',tk(s.amount))}${line('Discount',(s.discPct||0)+'%')}${line('Size No',s.sizes)}${line('Pair No',(s.pairs||1)+' pair')}${line('Total Bill',tk(s.total))}${line('Date',s.date)}
  ${Number(s.due)>0?line('Paid',tk(s.paid))+line('Due',tk(s.due)):''}
- <div class="rule"></div><div class="center">You will come again</div><div class="center">Thank You........</div></div>`;
- area.classList.add('open'); document.body.classList.add('print-receipt');
+ <div class="rule"></div><div class="center">Printer: ${esc(cur.name||printers.active)}</div><div class="center">You will come again</div><div class="center">Thank You........</div></div>`;
+ area.classList.add('open');
+ if(opts.autoPrint&&cur.mode==='rawbt'){sendToRawbt(s);return;}
+ document.body.classList.add('print-receipt');
  requestAnimationFrame(()=>requestAnimationFrame(()=>printReceiptNow()));
 }
+function printReceiptRawbt(){if(window.__lastReceiptSale)sendToRawbt(window.__lastReceiptSale)}
 function printReceiptNow(){
  document.body.classList.remove('print-report');document.body.classList.add('print-receipt');
  const paper=document.querySelector('#receipt-area .receipt-paper');if(paper)paper.getBoundingClientRect();
- try{window.print()}catch(e){alert('Print could not open. Try Chrome menu > Share > Print.');}
+ try{window.print()}catch(e){alert('Print could not open. Try Print (RawBT 58mm) or Chrome menu > Share > Print.');}
 }
 function closeReceipt(){document.body.classList.remove('print-receipt');$('receipt-area').classList.remove('open');$('receipt-area').innerHTML=''}
-function reprint(id){const s=sales.find(s=>s.id===id);if(s)receipt(s)}
+function reprint(id){const s=sales.find(s=>s.id===id);if(s)receipt(s,{autoPrint:false})}
 function printMode(mode){
   document.body.classList.remove('print-report','print-receipt');
   document.body.classList.add(mode);
@@ -124,15 +228,15 @@ function collect(id){const s=sales.find(s=>s.id===id);if(!s||s.due<=0)return;con
 $('expenseForm').onsubmit=e=>{e.preventDefault();const iso=$('edate').value;expenses.unshift({id:uid(),cat:$('ecat').value.trim(),amt:+$('eamt').value,iso,date:gb(iso),month:iso.slice(0,7)});save();$('ecat').value='';$('eamt').value='';render()};
 $('staffForm').onsubmit=e=>{e.preventDefault();staff.push({id:uid(),name:$('sname').value.trim(),role:$('srole').value.trim(),salary:+$('salary').value});save();e.target.reset();render()};
 function paySalary(id){const st=staff.find(s=>s.id===id),iso=dateISO(),m=iso.slice(0,7);if(!st||salaryLog.some(l=>l.staffId===id&&l.month===m))return;if(!confirm('Mark salary paid for '+st.name+'?'))return;salaryLog.push({id:uid(),staffId:id,name:st.name,month:m,date:iso,amt:st.salary});save();render()}
-function render(){const day=$('day').value||dateISO(),month=$('month').value||dateISO().slice(0,7),d=data(day,false),m=data(month,true);tiles('daily',summary(d));tiles('monthly',[...summary(m),['All customer dues',money(sum(sales,s=>s.due))],['Stock pairs',sum(products,p=>p.stock)]]);posGrid();cartView();
+function render(){const day=$('day').value||dateISO(),month=$('month').value||dateISO().slice(0,7),d=data(day,false),m=data(month,true);tiles('daily',summary(d));tiles('monthly',[...summary(m),['All customer dues',money(sum(sales,s=>s.due))],['Stock pairs',sum(products,p=>p.stock)]]);posGrid();cartView();syncPrinterInputs();
 $('inventory').innerHTML=products.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.art)}</td><td>${esc(p.size)}</td><td>${esc(p.colour)}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td>${esc(p.stock)}</td><td><button onclick="editProduct(${Number(p.id)})">Edit</button> <button class="red" onclick="delProduct(${Number(p.id)})">Delete</button></td></tr>`).join('');
 $('salesRows').innerHTML=sales.map(s=>`<tr><td>${esc(s.date)}</td><td>${esc(s.customer)}</td><td>${esc(s.artNos)}</td><td>${money(s.total)}</td><td>${money(s.paid??s.total)}</td><td>${money(s.due)}</td><td><button onclick="reprint(${Number(s.id)})">Print receipt</button></td></tr>`).join('');
 $('dueRows').innerHTML=sales.filter(s=>s.due>0).map(s=>`<tr><td>${esc(s.date)}</td><td>${esc(s.customer)}</td><td>${money(s.total)}</td><td>${money(s.paid)}</td><td>${money(s.due)}</td><td><button onclick="collect(${Number(s.id)})">Collect</button></td></tr>`).join('')||'<tr><td colspan="6">No pending dues</td></tr>';
 $('expenseRows').innerHTML=expenses.map(e=>`<tr><td>${esc(e.date)}</td><td>${esc(e.cat)}</td><td>${money(e.amt)}</td></tr>`).join('');
 $('staffRows').innerHTML=staff.map(s=>{const paid=salaryLog.some(l=>l.staffId===s.id&&l.month===dateISO().slice(0,7));return `<tr><td>${esc(s.name)}</td><td>${esc(s.role)}</td><td>${money(s.salary)}</td><td>${paid?'Paid':'Pending'}</td><td><button ${paid?'disabled':''} onclick="paySalary(${Number(s.id)})">Pay salary</button></td></tr>`}).join('')}
 function download(name,content,type){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}
-function backup(){download('rakib-shoe-'+dateISO()+'.json',JSON.stringify({version:5,products,sales,expenses,staff,salaryLog},null,2),'application/json')}
-$('restore').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!['products','sales','expenses','staff'].every(k=>Array.isArray(d[k])))throw Error();if(!confirm('Replace current data with this backup?'))return;products=d.products;sales=d.sales;expenses=d.expenses;staff=d.staff;salaryLog=Array.isArray(d.salaryLog)?d.salaryLog:staff.filter(s=>s.paidMonth&&s.paidAmount>0).map(s=>({id:uid(),staffId:s.id,name:s.name,month:s.paidMonth,date:s.paidMonth+'-01',amt:s.paidAmount}));cart=[];resetProduct();save();render();alert('Backup restored')}catch(err){alert('Invalid backup file')}finally{e.target.value=''}};
+function backup(){download('rakib-shoe-'+dateISO()+'.json',JSON.stringify({version:5,products,sales,expenses,staff,salaryLog,printers},null,2),'application/json')}
+$('restore').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!['products','sales','expenses','staff'].every(k=>Array.isArray(d[k])))throw Error();if(!confirm('Replace current data with this backup?'))return;products=d.products;sales=d.sales;expenses=d.expenses;staff=d.staff;salaryLog=Array.isArray(d.salaryLog)?d.salaryLog:staff.filter(s=>s.paidMonth&&s.paidAmount>0).map(s=>({id:uid(),staffId:s.id,name:s.name,month:s.paidMonth,date:s.paidMonth+'-01',amt:s.paidAmount}));if(d.printers){printers={active:d.printers.active||'printer1',printer1:{...defaultPrinters.printer1,...(d.printers.printer1||{})},printer2:{...defaultPrinters.printer2,...(d.printers.printer2||{})}}}cart=[];resetProduct();save();render();alert('Backup restored')}catch(err){alert('Invalid backup file')}finally{e.target.value=''}};
 function rows(d){return [...d.ss.map(s=>['Sale',s.date,s.customer+' / '+s.artNos,s.total]),...d.ee.map(e=>['Expense',e.date,e.cat,e.amt]),...d.ll.map(l=>['Salary',l.date,l.name,l.amt])]}
 function report(monthly){const period=monthly?$('month').value:$('day').value;if(!period)return;const d=data(period,monthly);const rs=rows(d);$('print-report').innerHTML=`<h1>Rakib Shoe — ${monthly?'Monthly':'Daily'} Statement</h1><p>${esc(period)}</p>${summary(d).map(([a,b])=>`<p>${esc(a)}: ${esc(b)}</p>`).join('')}<table><thead><tr><th>Type</th><th>Date</th><th>Details</th><th>Amount</th></tr></thead><tbody>${rs.length?rs.map(r=>'<tr>'+r.map(v=>`<td>${esc(v)}</td>`).join('')+'</tr>').join(''):'<tr><td colspan="4">No transactions for this period</td></tr>'}</tbody></table>`;printMode('print-report')}
 function csv(){const m=$('month').value;if(!m)return;const d=data(m,true);const rs=[['Section','Date','Details','Amount BDT'],...summary(d).map(([a,b])=>['Summary',m,a,b]),...rows(d)];const quote=v=>{let s=String(v??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};download('rakib-shoe-'+m+'.csv','\ufeff'+rs.map(r=>r.map(quote).join(',')).join('\r\n'),'text/csv;charset=utf-8')}
