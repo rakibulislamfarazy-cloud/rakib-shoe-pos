@@ -102,7 +102,7 @@
   </form>
   <div class="panel scroll">
     <table>
-      <thead><tr><th>Name</th><th>Role</th><th>Monthly</th><th>Paid (Month)</th><th>Due (Month)</th><th>Pay Weekly / Partial</th></tr></thead>
+      <thead><tr><th>Name</th><th>Role</th><th>Monthly</th><th>Paid (Month)</th><th>Due (Month)</th><th>Pay / Month Slip / Edit</th></tr></thead>
       <tbody id="staffRows"></tbody>
     </table>
   </div>
@@ -113,7 +113,7 @@
     </div>
     <div class="scroll">
       <table>
-        <thead><tr><th>Date</th><th>Staff</th><th>Type</th><th>Amount</th><th>Slip</th></tr></thead>
+        <thead><tr><th>Date</th><th>Staff</th><th>Type</th><th>Amount</th><th>Action</th></tr></thead>
         <tbody id="salaryLogRows"></tbody>
       </table>
     </div>
@@ -205,14 +205,8 @@ async function bulkAddVariants(){
   for(const sz of sizes){
     for(const col of colours){
       const existing=products.find(p=>p.art.toLowerCase()===art.toLowerCase()&&String(p.size).toLowerCase()===sz.toLowerCase()&&String(p.colour).toLowerCase()===col.toLowerCase());
-      if(existing){
-        existing.name=name;existing.cost=cost;existing.price=price;existing.stock=Number(existing.stock||0)+stock;
-        if(img)existing.image=img;
-        updated++;
-      }else{
-        products.unshift({id:uid()+added,name,art,size:sz,colour:col,cost,price,stock,image:img});
-        added++;
-      }
+      if(existing){existing.name=name;existing.cost=cost;existing.price=price;existing.stock=Number(existing.stock||0)+stock;if(img)existing.image=img;updated++}
+      else{products.unshift({id:uid()+added,name,art,size:sz,colour:col,cost,price,stock,image:img});added++}
     }
   }
   save();render();
@@ -253,6 +247,13 @@ function buildRawbtSlip(slip){
   const tm=slip.time||timeNow();
   return ['Rakib Shoe - SALARY SLIP','Pahartoli, Chattogram','--------------------------------','Slip # : '+slip.id,'Date : '+gb(slip.date),'Time : '+tm,'Month : '+slip.month,'Staff : '+slip.name,'Role : '+(slip.role||'Staff'),'Type : '+(slip.kind||'Weekly/Partial'),'Monthly Sal : '+tk(slip.monthlySalary),'Paid Now : '+tk(slip.amt),'Paid (Month) : '+tk(slip.paidMonthTotal),'Due (Month) : '+tk(slip.dueMonthTotal),'--------------------------------','','________________________','Staff Signature','',''].join('\n');
 }
+function buildRawbtMonthSlip(info){
+  const tk=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' tk';
+  const lines=['Rakib Shoe - MONTH SLIP','Pahartoli, Chattogram','--------------------------------','Month : '+info.month,'Date : '+gb(dateISO()),'Time : '+timeNow(),'Staff : '+info.name,'Role : '+info.role,'Monthly Sal : '+tk(info.monthlySalary),'--------------------------------'];
+  info.entries.forEach((e,i)=>lines.push(`${i+1}. ${gb(e.date)} (${e.kind||'Partial'}) : ${tk(e.amt)}`));
+  lines.push('--------------------------------','Total Paid : '+tk(info.paidMonthTotal),'Remaining Due : '+tk(info.dueMonthTotal),'','','________________________','Staff Signature','','');
+  return lines.join('\n');
+}
 function testActivePrinter(){
   const sample={customer:'Test Customer',artNos:'8-25',amount:799,discPct:0,sizes:'41',pairs:1,total:799,paid:799,due:0,date:gb(dateISO()),time:timeNow()};
   const cur=printers[printers.active]||printers.printer1;
@@ -283,12 +284,9 @@ function delProduct(id){if(confirm('Delete this variant?')){products=products.fi
 function checkout(){if(!cart.length)return alert('Cart is empty');const t=totals();if(!t.valid)return alert('Discount must be 0–100');const paid=$('paid').value===''?t.total:Number($('paid').value);if(!Number.isFinite(paid)||paid<0||paid>t.total)return alert('Paid amount must be between zero and total');const customer=$('customer').value.trim()||'Walk-in';if(paid<t.total&&customer==='Walk-in')return alert('Enter customer name or phone for a due sale');if(cart.some(c=>{const p=products.find(p=>p.id===c.id);return !p||p.stock<c.qty||p.price!==c.price||p.cost!==c.cost}))return alert('Stock or price changed. Rebuild cart.');const iso=dateISO(),tm=timeNow();const s={id:uid(),iso,date:gb(iso),time:tm,month:iso.slice(0,7),customer,method:$('method').value,items:cart.map(c=>({...c,image:undefined})),artNos:cart.map(c=>c.art).join(', '),sizes:cart.map(c=>c.size).join(', '),pairs:sum(cart,c=>c.qty),amount:t.sub,cost:round(sum(cart,c=>c.cost*c.qty)),discPct:t.pct,total:t.total,paid:round(paid),due:round(t.total-paid)};cart.forEach(c=>products.find(p=>p.id===c.id).stock-=c.qty);sales.unshift(s);const ok=save();cart=[];$('customer').value='';$('paid').value='';$('discount').value=0;render();if(ok)receipt(s,{autoPrint:true})}
 window.__lastPrintPayload=null;
 function receipt(s,opts={}){
- const tm=s.time||timeNow();
- const fullSale={...s,time:tm};
+ const tm=s.time||timeNow(),fullSale={...s,time:tm};
  window.__lastPrintPayload={type:'receipt',data:fullSale};
- const area=$('receipt-area');
- const line=(label,value)=>`<div class="rline">* ${label} : ${esc(value)}</div>`;
- const tk=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' tk';
+ const area=$('receipt-area'),line=(label,value)=>`<div class="rline">* ${label} : ${esc(value)}</div>`,tk=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' tk';
  area.innerHTML=`<div class="receipt-tools"><button onclick="printReceiptNow()">Print (Browser)</button><button class="rawbt" onclick="printPayloadRawbt()">Print (RawBT 58mm)</button><button onclick="closeReceipt()">Close</button></div>
  <div class="receipt-paper"><div class="center"><div class="brand">BATA</div><div class="brand">Rakib Shoe</div><div>Alongkar Shopping Complex</div><div>Underground Floor</div><div>Shop No: 30</div><div>Pahartoli Chattogram</div><div>Tel: 01750804210</div><div>bKash: 01975657103</div></div>
  <div class="rule"></div><div>Exchange available (item for item).</div><div>No Cash Back system.</div><div>Used shoes are not returnable.</div><div class="rule"></div>
@@ -302,19 +300,14 @@ function receipt(s,opts={}){
  requestAnimationFrame(()=>requestAnimationFrame(()=>printReceiptNow()));
 }
 function printSalarySlip(slipId,opts={}){
- const slip=salaryLog.find(l=>l.id===slipId);
- if(!slip)return;
- const st=staff.find(s=>s.id===slip.staffId)||{};
- const month=slip.month||dateISO().slice(0,7);
- const tm=slip.time||timeNow();
+ const slip=salaryLog.find(l=>l.id===slipId);if(!slip)return;
+ const st=staff.find(s=>s.id===slip.staffId)||{},month=slip.month||dateISO().slice(0,7),tm=slip.time||timeNow();
  const monthlySalary=Number(slip.monthlySalary ?? st.salary ?? slip.amt ?? 0);
  const paidMonthTotal=round(sum(salaryLog.filter(l=>l.staffId===slip.staffId&&l.month===month),l=>l.amt));
  const dueMonthTotal=round(Math.max(0,monthlySalary-paidMonthTotal));
  const fullSlip={...slip,time:tm,role:st.role||slip.role||'Staff',monthlySalary,paidMonthTotal,dueMonthTotal};
  window.__lastPrintPayload={type:'slip',data:fullSlip};
- const area=$('receipt-area');
- const line=(label,value)=>`<div class="rline">* ${label} : ${esc(value)}</div>`;
- const tk=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' tk';
+ const area=$('receipt-area'),line=(label,value)=>`<div class="rline">* ${label} : ${esc(value)}</div>`,tk=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' tk';
  area.innerHTML=`<div class="receipt-tools"><button onclick="printReceiptNow()">Print Slip (Browser)</button><button class="rawbt" onclick="printPayloadRawbt()">Print Slip (RawBT 58mm)</button><button onclick="closeReceipt()">Close</button></div>
  <div class="receipt-paper"><div class="center"><div class="brand">Rakib Shoe</div><div>Pahartoli, Chattogram</div><div><strong>SALARY PAYMENT SLIP</strong></div></div>
  <div class="rule"></div>
@@ -328,10 +321,34 @@ function printSalarySlip(slipId,opts={}){
  document.body.classList.add('print-receipt');
  requestAnimationFrame(()=>requestAnimationFrame(()=>printReceiptNow()));
 }
+function printMonthSalarySlip(staffId,opts={}){
+ const st=staff.find(s=>s.id===staffId);if(!st)return;
+ const month=$('salMonth').value||dateISO().slice(0,7);
+ const entries=salaryLog.filter(l=>l.staffId===staffId&&l.month===month).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+ const monthlySalary=Number(st.salary||0);
+ const paidMonthTotal=round(sum(entries,l=>l.amt));
+ const dueMonthTotal=round(Math.max(0,monthlySalary-paidMonthTotal));
+ const info={staffId,name:st.name,role:st.role||'Staff',month,monthlySalary,paidMonthTotal,dueMonthTotal,entries};
+ window.__lastPrintPayload={type:'month_slip',data:info};
+ const area=$('receipt-area'),line=(label,value)=>`<div class="rline">* ${label} : ${esc(value)}</div>`,tk=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' tk';
+ const rowsHtml=entries.length?entries.map((e,i)=>`<div class="rline">${i+1}. ${esc(gb(e.date||dateISO()))} (${esc(e.kind||'Partial')}) : ${esc(tk(e.amt))}</div>`).join(''):'<div class="rline">No payments recorded</div>';
+ area.innerHTML=`<div class="receipt-tools"><button onclick="printReceiptNow()">Print Month Slip</button><button class="rawbt" onclick="printPayloadRawbt()">Print (RawBT 58mm)</button><button onclick="closeReceipt()">Close</button></div>
+ <div class="receipt-paper"><div class="center"><div class="brand">Rakib Shoe</div><div>Pahartoli, Chattogram</div><div><strong>MONTHLY SALARY SLIP</strong></div></div>
+ <div class="rule"></div>
+ ${line('Month',month)}${line('Staff',info.name)}${line('Role',info.role)}${line('Monthly Sal',tk(monthlySalary))}
+ <div class="rule"></div>${rowsHtml}<div class="rule"></div>
+ ${line('Total Paid',tk(paidMonthTotal))}${line('Due (Month)',tk(dueMonthTotal))}
+ <div class="sig-box">Staff Signature &amp; Date</div></div>`;
+ area.classList.add('open');
+ const cur=printers[printers.active]||printers.printer1;
+ if(opts.autoPrint&&cur.mode==='rawbt'){sendRawbtText(buildRawbtMonthSlip(info));return;}
+ document.body.classList.add('print-receipt');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>printReceiptNow()));
+}
 function printPayloadRawbt(){
- const p=window.__lastPrintPayload;
- if(!p)return;
+ const p=window.__lastPrintPayload;if(!p)return;
  if(p.type==='slip')sendRawbtText(buildRawbtSlip(p.data));
+ else if(p.type==='month_slip')sendRawbtText(buildRawbtMonthSlip(p.data));
  else sendRawbtText(buildRawbtReceipt(p.data));
 }
 function printReceiptNow(){
@@ -342,10 +359,8 @@ function printReceiptNow(){
 function closeReceipt(){document.body.classList.remove('print-receipt');$('receipt-area').classList.remove('open');$('receipt-area').innerHTML=''}
 function reprint(id){const s=sales.find(s=>s.id===id);if(s)receipt(s,{autoPrint:false})}
 function printMode(mode){
-  document.body.classList.remove('print-report','print-receipt');
-  document.body.classList.add(mode);
-  let finished=false;
-  const cleanup=()=>{if(finished)return;finished=true;document.body.classList.remove(mode);window.removeEventListener('afterprint',cleanup)};
+  document.body.classList.remove('print-report','print-receipt');document.body.classList.add(mode);
+  let finished=false;const cleanup=()=>{if(finished)return;finished=true;document.body.classList.remove(mode);window.removeEventListener('afterprint',cleanup)};
   window.addEventListener('afterprint',cleanup,{once:true});
   requestAnimationFrame(()=>setTimeout(()=>{try{window.print()}catch(e){cleanup();alert('Print could not start. Open this page in Chrome and use the browser menu > Print.')}},250));
   setTimeout(()=>{if(!finished && !window.matchMedia('print').matches)cleanup()},120000);
@@ -353,23 +368,43 @@ function printMode(mode){
 function collect(id){const s=sales.find(s=>s.id===id);if(!s||s.due<=0)return;const v=prompt('Collect from '+s.customer+' (max '+s.due+')');if(v===null)return;const n=Number(v);if(!Number.isFinite(n)||n<=0||n>s.due)return alert('Invalid amount');s.paid=round((s.paid||0)+n);s.due=round(s.due-n);(s.collections??=[]).push({date:dateISO(),amt:n});save();render()}
 $('expenseForm').onsubmit=e=>{e.preventDefault();const iso=$('edate').value;expenses.unshift({id:uid(),cat:$('ecat').value.trim(),amt:+$('eamt').value,iso,date:gb(iso),month:iso.slice(0,7)});save();$('ecat').value='';$('eamt').value='';render()};
 $('staffForm').onsubmit=e=>{e.preventDefault();staff.push({id:uid(),name:$('sname').value.trim(),role:$('srole').value.trim(),salary:+$('salary').value});save();e.target.reset();render()};
+function editStaff(id){
+  const st=staff.find(s=>s.id===id);if(!st)return;
+  const name=prompt('Staff name:',st.name);if(name===null||!name.trim())return;
+  const role=prompt('Role:',st.role);if(role===null||!role.trim())return;
+  const salRaw=prompt('Monthly salary (৳):',String(st.salary));if(salRaw===null)return;
+  const sal=Number(salRaw);if(!Number.isFinite(sal)||sal<=0)return alert('Invalid salary');
+  st.name=name.trim();st.role=role.trim();st.salary=round(sal);
+  save();render();
+}
 function paySalaryPartial(id,presetAmt){
-  const st=staff.find(s=>s.id===id);
-  if(!st)return;
-  const iso=dateISO(),tm=timeNow(),m=iso.slice(0,7);
+  const st=staff.find(s=>s.id===id);if(!st)return;
+  const iso=dateISO(),tm=timeNow(),m=$('salMonth').value||iso.slice(0,7);
   const paidSoFar=round(sum(salaryLog.filter(l=>l.staffId===id&&l.month===m),l=>l.amt));
   const remaining=round(Math.max(0,Number(st.salary||0)-paidSoFar));
   const defaultVal=presetAmt?Math.min(presetAmt,remaining||presetAmt):remaining;
-  const raw=prompt(`${st.name} (Monthly: ${st.salary}, Paid ${m}: ${paidSoFar}, Due: ${remaining})\nEnter weekly / partial amount (৳):`,String(defaultVal||''));
+  const raw=prompt(`${st.name} (${m} Monthly: ${st.salary}, Paid: ${paidSoFar}, Due: ${remaining})\nEnter weekly / partial amount (৳):`,String(defaultVal||''));
   if(raw===null)return;
-  const amt=Number(raw);
-  if(!Number.isFinite(amt)||amt<=0)return alert('Enter a valid amount');
+  const amt=Number(raw);if(!Number.isFinite(amt)||amt<=0)return alert('Enter a valid amount');
   const kind=amt<remaining?'Weekly/Partial':(paidSoFar>0?'Final Settlement':'Full Month');
   const entry={id:uid(),staffId:id,name:st.name,role:st.role||'Staff',monthlySalary:Number(st.salary||0),month:m,date:iso,time:tm,amt:round(amt),kind};
   salaryLog.unshift(entry);
-  const ok=save();
-  render();
+  const ok=save();render();
   if(ok&&confirm('Salary saved. Print Salary Slip now?'))printSalarySlip(entry.id,{autoPrint:false});
+}
+function editSalaryLog(id){
+  const l=salaryLog.find(x=>x.id===id);if(!l)return;
+  const amtRaw=prompt(`Edit amount for ${l.name} (${l.month}):`,String(l.amt));if(amtRaw===null)return;
+  const amt=Number(amtRaw);if(!Number.isFinite(amt)||amt<=0)return alert('Invalid amount');
+  const dateRaw=prompt('Edit date (YYYY-MM-DD):',l.date||dateISO());if(dateRaw===null||!/^\d{4}-\d{2}-\d{2}$/.test(dateRaw.trim()))return alert('Invalid date');
+  const kindRaw=prompt('Type (Weekly/Partial, Final Settlement, Full Month):',l.kind||'Partial');if(kindRaw===null)return;
+  l.amt=round(amt);l.date=dateRaw.trim();l.month=l.date.slice(0,7);l.kind=(kindRaw.trim()||'Partial');
+  save();render();
+}
+function delSalaryLog(id){
+  const l=salaryLog.find(x=>x.id===id);if(!l)return;
+  if(!confirm(`Delete ${l.name}'s salary entry of ${money(l.amt)}?`))return;
+  salaryLog=salaryLog.filter(x=>x.id!==id);save();render();
 }
 function renderSalaries(){
   const m=$('salMonth').value||dateISO().slice(0,7);
@@ -377,10 +412,10 @@ function renderSalaries(){
     const paid=round(sum(salaryLog.filter(l=>l.staffId===s.id&&l.month===m),l=>l.amt));
     const due=round(Math.max(0,Number(s.salary||0)-paid));
     const badge=due===0&&Number(s.salary)>0?'<span class="badge ok">Paid</span>':(paid>0?'<span class="badge warn">Partial</span>':'<span class="badge">Pending</span>');
-    return `<tr><td>${esc(s.name)}</td><td>${esc(s.role)}</td><td>${money(s.salary)}</td><td>${money(paid)} ${badge}</td><td>${money(due)}</td><td class="row"><button class="green" onclick="paySalaryPartial(${Number(s.id)})">Pay</button><button onclick="paySalaryPartial(${Number(s.id)},5000)">5k</button><button onclick="paySalaryPartial(${Number(s.id)},3000)">3k</button></td></tr>`;
+    return `<tr><td>${esc(s.name)}</td><td>${esc(s.role)}</td><td>${money(s.salary)}</td><td>${money(paid)} ${badge}</td><td>${money(due)}</td><td class="row"><button class="green" onclick="paySalaryPartial(${Number(s.id)})">Pay</button><button onclick="paySalaryPartial(${Number(s.id)},5000)">5k</button><button onclick="paySalaryPartial(${Number(s.id)},3000)">3k</button><button class="blue" onclick="printMonthSalarySlip(${Number(s.id)})">Month Slip</button><button onclick="editStaff(${Number(s.id)})">Edit</button></td></tr>`;
   }).join('')||'<tr><td colspan="6">No staff added</td></tr>';
   const logs=salaryLog.filter(l=>!m||(l.month===m));
-  $('salaryLogRows').innerHTML=logs.map(l=>`<tr><td>${esc(gb(l.date||dateISO()))}</td><td>${esc(l.name)}</td><td>${esc(l.kind||'Partial')}</td><td>${money(l.amt)}</td><td><button onclick="printSalarySlip(${Number(l.id)})">Slip / Print</button></td></tr>`).join('')||'<tr><td colspan="5">No salary payments for this month</td></tr>';
+  $('salaryLogRows').innerHTML=logs.map(l=>`<tr><td>${esc(gb(l.date||dateISO()))}</td><td>${esc(l.name)}</td><td>${esc(l.kind||'Partial')}</td><td>${money(l.amt)}</td><td class="row"><button onclick="printSalarySlip(${Number(l.id)})">Slip</button><button onclick="editSalaryLog(${Number(l.id)})">Edit</button><button class="red" onclick="delSalaryLog(${Number(l.id)})">Del</button></td></tr>`).join('')||'<tr><td colspan="5">No salary payments for this month</td></tr>';
 }
 function render(){const day=$('day').value||dateISO(),month=$('month').value||dateISO().slice(0,7),d=data(day,false),m=data(month,true);tiles('daily',summary(d));tiles('monthly',[...summary(m),['All customer dues',money(sum(sales,s=>s.due))],['Stock pairs',sum(products,p=>p.stock)]]);posGrid();cartView();syncPrinterInputs();updateBulkPreview();renderSalaries();
 $('inventory').innerHTML=products.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.art)}</td><td>${esc(p.size)}</td><td>${esc(p.colour)}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td>${esc(p.stock)}</td><td><button onclick="editProduct(${Number(p.id)})">Edit</button> <button class="red" onclick="delProduct(${Number(p.id)})">Delete</button></td></tr>`).join('');
