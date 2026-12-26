@@ -4,10 +4,16 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rakib Shoe — POS</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font:15px/1.5 Arial,sans-serif;background:#0b1120;color:#e2e8f0}body.light{background:#f1f5f9;color:#172033}header,nav{background:#0f172a;color:white;padding:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}header{position:sticky;top:0;z-index:5;justify-content:space-between}h1,h2,h3,p{margin:0 0 8px}h1{font-size:21px}h2{font-size:23px}small,.muted{color:#94a3b8}button,input,select{font:inherit;border:1px solid #64748b;border-radius:9px;padding:9px;color:inherit;background:transparent;max-width:100%}input,select{background:#1e293b;color:white;min-width:0}select option{background:#1e293b}button{cursor:pointer;background:#334155;color:white}button:hover{filter:brightness(1.15)}button:disabled{opacity:.5;cursor:not-allowed}.green,.active{background:#059669;color:white;border-color:#059669}.red{background:#be123c}.blue{background:#0369a1}main{max-width:1200px;margin:auto;padding:16px 14px 90px}.panel,.tile{background:#111c30;border:1px solid #334155;border-radius:14px;padding:15px;margin-bottom:12px}.light .panel,.light .tile{background:white;border-color:#cbd5e1}.light input,.light select{background:white;color:#172033}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.stack{display:grid;gap:9px}.split{display:grid;grid-template-columns:2fr 1fr;gap:14px}.hidden,[hidden]{display:none!important}.tile strong{font-size:22px;color:#34d399;display:block}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:left;padding:9px;border-bottom:1px solid #64748b}th{font-size:13px;color:#94a3b8}.product{display:flex;flex-direction:column;align-items:stretch;text-align:left;background:#1e293b}.product img{width:100%;height:100px;object-fit:cover;border-radius:7px}.light .product{background:#334155}.product b{color:#6ee7b7}.line{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #475569}.danger{color:#fb7185}label{font-size:13px;display:grid;gap:4px}#receipt-area{display:none}#print-report{display:none}nav{position:sticky;top:66px;z-index:4}nav button{font-size:13px;padding:7px 10px}#notice{color:#fbbf24;font-size:13px}.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;border:1px solid #64748b}.badge.ok{border-color:#10b981;color:#6ee7b7}.badge.warn{border-color:#f59e0b;color:#fcd34d}.size-box{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px}.size-item{display:flex;align-items:center;gap:6px;background:#0f172a;border:1px solid #475569;border-radius:9px;padding:6px 8px}.light .size-item{background:#f8fafc;border-color:#cbd5e1}.size-item span{font-weight:700;min-width:34px}.size-item input{width:100%;padding:6px;border-radius:7px}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 Arial,sans-serif;background:#0b1120;color:#e2e8f0}body.light{background:#f1f5f9;color:#172033}header,nav{background:#0f172a;color:white;padding:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}header{position:sticky;top:0;z-index:5;justify-content:space-between}h1,h2,h3,p{margin:0 0 8px}h1{font-size:21px}h2{font-size:23px}small,.muted{color:#94a3b8}button,input,select{font:inherit;border:1px solid #64748b;border-radius:9px;padding:9px;color:inherit;background:transparent;max-width:100%}input,select{background:#1e293b;color:white;min-width:0}select option{background:#1e293b}button{cursor:pointer;background:#334155;color:white}button:hover{filter:brightness(1.15)}button:disabled{opacity:.5;cursor:not-allowed}.green,.active{background:#059669;color:white;border-color:#059669}.red{background:#be123c}.blue{background:#0369a1}main{max-width:1200px;margin:auto;padding:16px 14px 90px}.panel,.tile{background:#111c30;border:1px solid #334155;border-radius:14px;padding:15px;margin-bottom:12px}.light .panel,.light .tile{background:white;border-color:#cbd5e1}.light input,.light select{background:white;color:#172033}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.stack{display:grid;gap:9px}.split{display:grid;grid-template-columns:2fr 1fr;gap:14px}.hidden,[hidden]{display:none!important}.tile strong{font-size:22px;color:#34d399;display:block}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:left;padding:9px;border-bottom:1px solid #64748b}th{font-size:13px;color:#94a3b8}.product{display:flex;flex-direction:column;align-items:stretch;text-align:left;background:#1e293b}.product img{width:100%;height:100px;object-fit:cover;border-radius:7px}.light .product{background:#334155}.product b{color:#6ee7b7}.line{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #475569}.danger{color:#fb7185}label{font-size:13px;display:grid;gap:4px}#receipt-area,#print-report{display:none}nav{position:sticky;top:66px;z-index:4}nav button{font-size:13px;padding:7px 10px}#notice{color:#fbbf24;font-size:13px}.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;border:1px solid #64748b}.badge.ok{border-color:#10b981;color:#6ee7b7}.badge.warn{border-color:#f59e0b;color:#fcd34d}.size-box{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px}.size-item{display:flex;align-items:center;gap:6px;background:#0f172a;border:1px solid #475569;border-radius:9px;padding:6px 8px}.light .size-item{background:#f8fafc;border-color:#cbd5e1}.size-item span{font-weight:700;min-width:34px}.size-item input{width:100%;padding:6px;border-radius:7px}
 @media(max-width:750px){.split{grid-template-columns:1fr}nav{position:static}main{padding:10px 10px 40px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 #receipt-area.open{display:block;position:fixed;inset:0;z-index:10000;background:#e2e8f0;color:#111;overflow:auto;padding:14px}
+#print-report.open{display:block;position:fixed;inset:0;z-index:10001;background:#ffffff;color:#000000;overflow:auto;padding:16px}
+.report-tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 auto 14px}
+.report-paper{background:#fff;color:#000;max-width:860px;margin:0 auto;padding:12px;border:1px solid #cbd5e1;border-radius:8px}
+.report-paper h1,.report-paper p,.report-paper th,.report-paper td{color:#000!important;background:#fff!important}
+.report-paper table{width:100%;border-collapse:collapse;white-space:normal;margin-top:10px}
+.report-paper th,.report-paper td{border:1px solid #333;padding:7px;text-align:left;font-size:13px}
 .receipt-tools{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 auto 14px;max-width:92mm}
 .receipt-tools button{background:#334155;color:white}
 .receipt-tools button.rawbt{background:#0369a1}
@@ -22,22 +28,19 @@
 @media print{
   html,body{background:#fff!important;color:#000!important;margin:0!important;padding:0!important;width:100%!important;height:auto!important;overflow:visible!important}
   header,nav,main,#notice{display:none!important}
-  #receipt-area,#print-report{display:none!important}
+  body.print-receipt #print-report{display:none!important}
   body.print-receipt #receipt-area,
   body.print-receipt #receipt-area.open{display:block!important;position:static!important;inset:auto!important;overflow:visible!important;background:#fff!important;color:#000!important;width:58mm!important;max-width:58mm!important;padding:0!important;margin:0!important}
   body.print-receipt .receipt-tools{display:none!important}
   body.print-receipt .receipt-paper{display:block!important;width:56mm!important;max-width:56mm!important;margin:0!important;padding:1mm 1mm!important;background:#fff!important;color:#000!important;font:700 10pt/1.32 "Courier New",Arial,sans-serif!important;overflow:visible!important;-webkit-font-smoothing:none!important;filter:contrast(180%)!important}
   body.print-receipt .receipt-paper .brand{font-size:14pt!important;font-weight:900!important}
-  body.print-report #print-report{display:block!important;position:static!important;width:100%!important;padding:6mm!important;margin:0!important;background:#fff!important;color:#000!important;font:12pt/1.45 Arial,sans-serif!important}
-  body.print-report #print-report h1,
-  body.print-report #print-report p,
-  body.print-report #print-report table,
-  body.print-report #print-report td,
-  body.print-report #print-report th{color:#000!important;background:#fff!important}
-  body.print-report #print-report table{width:100%!important;border-collapse:collapse!important;white-space:normal!important;margin-top:8px!important}
-  body.print-report #print-report td,
-  body.print-report #print-report th{border:1px solid #333!important;padding:6px!important;text-align:left!important}
-  @page{size:auto;margin:0}
+
+  body.print-report #receipt-area{display:none!important}
+  body.print-report #print-report,
+  body.print-report #print-report.open{display:block!important;position:static!important;inset:auto!important;overflow:visible!important;width:100%!important;max-width:100%!important;margin:0!important;padding:6mm!important;background:#fff!important;color:#000!important;font:12pt/1.45 Arial,sans-serif!important}
+  body.print-report .report-tools{display:none!important}
+  body.print-report .report-paper{border:none!important;padding:0!important;margin:0!important;max-width:100%!important;width:100%!important}
+  @page{size:auto;margin:6mm}
 }
 </style>
 </head>
@@ -46,7 +49,33 @@
 <nav id="nav"></nav>
 <main>
 <div id="notice"></div>
-<section id="dashboard"><h2>Business Overview</h2><div class="row"><label>Daily report date<input type="date" id="day" onchange="render()"></label><button onclick="report(false)">Daily Print / PDF</button><button class="green" onclick="tab('pos')">New Bill</button></div><h3>Selected day</h3><div class="grid" id="daily"></div><h3>Monthly overview</h3><div class="row"><input type="month" id="month" onchange="render()"><button onclick="report(true)">Monthly Print / PDF</button><button onclick="csv()">Export CSV</button></div><div class="grid" id="monthly"></div></section>
+<section id="dashboard">
+  <h2>Business Overview</h2>
+  <div class="row">
+    <label>Daily report date<input type="date" id="day" onchange="render()"></label>
+    <span id="dayStatus" class="badge">Open Day</span>
+    <button onclick="report(false)">Daily Print / PDF</button>
+    <button class="red" onclick="endDay(true)">End Day &amp; Print</button>
+    <button class="green" onclick="tab('pos')">New Bill</button>
+  </div>
+  <h3>Selected day</h3>
+  <div class="grid" id="daily"></div>
+  <h3>Monthly overview</h3>
+  <div class="row"><input type="month" id="month" onchange="render()"><button onclick="report(true)">Monthly Print / PDF</button><button onclick="csv()">Export CSV</button></div>
+  <div class="grid" id="monthly"></div>
+  <div class="panel">
+    <div class="row" style="justify-content:space-between">
+      <h3>Saved Daily Reports Archive (Never Auto-Deleted)</h3>
+      <label>Filter archive month<input type="month" id="archiveMonth" onchange="renderClosedArchive()"></label>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Date</th><th>Closed At</th><th>Sales</th><th>Gross</th><th>Expenses</th><th>Salaries</th><th>Net</th><th>Bills</th><th>Action</th></tr></thead>
+        <tbody id="closedDayRows"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
 <section id="pos" hidden><h2>POS Billing</h2><div class="split"><div class="panel"><div class="row" style="margin-bottom:10px"><input id="search" placeholder="Search name, art, size, colour" oninput="posGrid()" style="flex:1;min-width:180px"><select id="posCat" onchange="posGrid()"><option value="All">All Categories</option><option value="Gents">Gents</option><option value="Ladies">Ladies</option><option value="Baby">Baby</option></select></div><div id="posGrid" class="grid"></div></div><div class="panel stack"><h3>Checkout</h3><div id="cart"></div><label>Customer name / phone<input id="customer" placeholder="Customer name or phone"></label><label>Discount %<input id="discount" type="number" min="0" max="100" value="0" oninput="cartView()"></label><label>Payment method<select id="method"><option>Cash</option><option>bKash</option><option>Nagad</option><option>Mixed</option></select></label><label>Paid now (blank = full)<input id="paid" type="number" min="0" placeholder="Auto full"></label><div id="total"></div><button class="green" onclick="checkout()">Complete Sale &amp; Print Receipt</button></div></div></section>
 <section id="products" hidden>
   <h2>Inventory &amp; Sizes</h2>
@@ -172,6 +201,10 @@
     <p>Data is saved in this browser only. Download backups regularly. Restore replaces current data.</p>
     <button class="green" onclick="backup()">Download JSON backup</button>
     <label>Restore backup<input id="restore" type="file" accept=".json,application/json"></label>
+    <div class="row">
+      <button class="red" type="button" onclick="resetSalesOnly()">Reset Sales Only (Archive Kept)</button>
+      <button class="red" type="button" onclick="resetAllData()">Reset Everything (Fresh Start)</button>
+    </div>
     <p>Use the dashboard to print statements or export CSV. Browser printing can also save as PDF.</p>
   </div>
 </section>
@@ -190,12 +223,60 @@ const sum=(a,f)=>a.reduce((n,x)=>n+Number(f(x)||0),0);
 const round=n=>Math.round((n+Number.EPSILON)*100)/100;
 function load(k){try{return JSON.parse(localStorage.getItem('rs_v4_'+k)||'[]')}catch(e){$('notice').textContent='Storage could not be read. Check browser settings.';return []}}
 let products=load('products'),sales=load('sales'),expenses=load('expenses'),staff=load('staff');
-let salaryLog=load('salaryLog'),cart=[],editId=null;
+let salaryLog=load('salaryLog'),closedDays=[],cart=[],editId=null;
 const defaultPrinters={active:'printer1',printer1:{name:'Poslogic BL-58T',mode:'rawbt'},printer2:{name:'PT-210 / System Print',mode:'browser'}};
 let printers={...defaultPrinters,printer1:{...defaultPrinters.printer1},printer2:{...defaultPrinters.printer2}};
 if(!salaryLog.length)salaryLog=staff.filter(s=>s.paidMonth&&s.paidAmount>0).map(s=>({id:uid(),staffId:s.id,name:s.name,month:s.paidMonth,date:s.paidMonth+'-01',time:'12:00 PM',amt:s.paidAmount,kind:'Monthly'}));
-function save(){try{localStorage.setItem('rs_v4_data',JSON.stringify({products,sales,expenses,staff,salaryLog,printers}));return true}catch(e){alert('Storage full or unavailable. Export a backup immediately.');return false}}
-try{const raw=localStorage.getItem('rs_v4_data');if(raw){const d=JSON.parse(raw);products=d.products||[];sales=d.sales||[];expenses=d.expenses||[];staff=d.staff||[];salaryLog=d.salaryLog||[];if(d.printers){printers={active:d.printers.active||'printer1',printer1:{...defaultPrinters.printer1,...(d.printers.printer1||{})},printer2:{...defaultPrinters.printer2,...(d.printers.printer2||{})}}}}}catch(e){$('notice').textContent='Saved data could not be read. Restore a backup.'}
+function save(){try{localStorage.setItem('rs_v4_data',JSON.stringify({products,sales,expenses,staff,salaryLog,closedDays,printers}));return true}catch(e){alert('Storage full or unavailable. Export a backup immediately.');return false}}
+try{const raw=localStorage.getItem('rs_v4_data');if(raw){const d=JSON.parse(raw);products=d.products||[];sales=d.sales||[];expenses=d.expenses||[];staff=d.staff||[];salaryLog=d.salaryLog||[];closedDays=Array.isArray(d.closedDays)?d.closedDays:[];if(d.printers){printers={active:d.printers.active||'printer1',printer1:{...defaultPrinters.printer1,...(d.printers.printer1||{})},printer2:{...defaultPrinters.printer2,...(d.printers.printer2||{})}}}}}catch(e){$('notice').textContent='Saved data could not be read. Restore a backup.'}
+
+function nextISO(iso){const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10)}
+function endDay(shouldPrint){
+  const iso=$('day').value||dateISO();
+  const d=data(iso,false);
+  const existing=closedDays.findIndex(x=>x.date===iso);
+  const rec={date:iso,closedAt:timeNow(),revenue:d.revenue,gross:d.gross,exp:d.exp,sal:d.sal,net:d.net,bills:d.ss.length,due:d.due};
+  if(existing>=0){if(!confirm(`${gb(iso)} is already in archive. Update snapshot?`))return;closedDays[existing]=rec;}
+  else closedDays.unshift(rec);
+  save();
+  if(shouldPrint)report(false);
+  if(iso===dateISO()){
+    const next=nextISO(iso);
+    $('day').value=next;
+    $('month').value=next.slice(0,7);
+  }
+  render();
+  alert(`Day ${gb(iso)} archived permanently. New day accounting is ready.`);
+}
+function reopenDay(iso){
+  if(!confirm(`Open ${gb(iso)} for editing? (Archive copy stays safe)`))return;
+  $('day').value=iso;
+  render();
+}
+function viewArchivedDay(iso){
+  $('day').value=iso;
+  report(false);
+}
+function exportDayCsv(iso){
+  const d=data(iso,false);
+  const rs=[['Section','Date','Details','Amount BDT'],...summary(d).map(([a,b])=>['Summary',iso,a,b]),...rows(d)];
+  const quote=v=>{let s=String(v??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+  download('rakib-shoe-day-'+iso+'.csv','\ufeff'+rs.map(r=>r.map(quote).join(',')).join('\r\n'),'text/csv;charset=utf-8');
+}
+function renderClosedArchive(){
+  const m=$('archiveMonth')?.value||'';
+  const list=closedDays.filter(c=>!m||String(c.date||'').startsWith(m));
+  $('closedDayRows').innerHTML=list.map(c=>`<tr><td>${esc(gb(c.date))}</td><td>${esc(c.closedAt||'-')}</td><td>${money(c.revenue)}</td><td>${money(c.gross)}</td><td>${money(c.exp)}</td><td>${money(c.sal)}</td><td>${money(c.net)}</td><td>${esc(c.bills)}</td><td class="row"><button onclick="viewArchivedDay('${esc(c.date)}')">View/PDF</button><button onclick="exportDayCsv('${esc(c.date)}')">CSV</button><button onclick="reopenDay('${esc(c.date)}')">Open</button></td></tr>`).join('')||'<tr><td colspan="9">No archived daily reports yet</td></tr>';
+}
+
+function resetSalesOnly(){
+  if(!confirm('Clear ALL sales & customer dues (set daily/monthly sales to 0)? Staff, Inventory & Archived Daily Reports stay safe.'))return;
+  sales=[];cart=[];save();render();alert('Sales and dues reset to 0. Archived reports kept.');
+}
+function resetAllData(){
+  if(!confirm('Clear EVERYTHING including archived daily reports?'))return;
+  sales=[];expenses=[];products=[];salaryLog=[];closedDays=[];cart=[];resetProduct();save();render();alert('All data cleared.');
+}
 
 const CATEGORY_SIZES={
   Gents:['39','40','41','42','43','44'],
@@ -349,6 +430,7 @@ function receipt(s,opts={}){
  area.classList.add('open');
  const cur=printers[printers.active]||printers.printer1;
  if(opts.autoPrint&&cur.mode==='rawbt'){sendRawbtText(buildRawbtReceipt(fullSale));return;}
+ document.body.classList.remove('print-report');
  document.body.classList.add('print-receipt');
  requestAnimationFrame(()=>requestAnimationFrame(()=>printReceiptNow()));
 }
@@ -371,6 +453,7 @@ function printSalarySlip(slipId,opts={}){
  area.classList.add('open');
  const cur=printers[printers.active]||printers.printer1;
  if(opts.autoPrint&&cur.mode==='rawbt'){sendRawbtText(buildRawbtSlip(fullSlip));return;}
+ document.body.classList.remove('print-report');
  document.body.classList.add('print-receipt');
  requestAnimationFrame(()=>requestAnimationFrame(()=>printReceiptNow()));
 }
@@ -395,6 +478,7 @@ function printMonthSalarySlip(staffId,opts={}){
  area.classList.add('open');
  const cur=printers[printers.active]||printers.printer1;
  if(opts.autoPrint&&cur.mode==='rawbt'){sendRawbtText(buildRawbtMonthSlip(info));return;}
+ document.body.classList.remove('print-report');
  document.body.classList.add('print-receipt');
  requestAnimationFrame(()=>requestAnimationFrame(()=>printReceiptNow()));
 }
@@ -411,13 +495,6 @@ function printReceiptNow(){
 }
 function closeReceipt(){document.body.classList.remove('print-receipt');$('receipt-area').classList.remove('open');$('receipt-area').innerHTML=''}
 function reprint(id){const s=sales.find(s=>s.id===id);if(s)receipt(s,{autoPrint:false})}
-function printMode(mode){
-  document.body.classList.remove('print-report','print-receipt');document.body.classList.add(mode);
-  let finished=false;const cleanup=()=>{if(finished)return;finished=true;document.body.classList.remove(mode);window.removeEventListener('afterprint',cleanup)};
-  window.addEventListener('afterprint',cleanup,{once:true});
-  requestAnimationFrame(()=>setTimeout(()=>{try{window.print()}catch(e){cleanup();alert('Print could not start. Open this page in Chrome and use the browser menu > Print.')}},250));
-  setTimeout(()=>{if(!finished && !window.matchMedia('print').matches)cleanup()},120000);
-}
 function collect(id){const s=sales.find(s=>s.id===id);if(!s||s.due<=0)return;const v=prompt('Collect from '+s.customer+' (max '+s.due+')');if(v===null)return;const n=Number(v);if(!Number.isFinite(n)||n<=0||n>s.due)return alert('Invalid amount');s.paid=round((s.paid||0)+n);s.due=round(s.due-n);(s.collections??=[]).push({date:dateISO(),amt:n});save();render()}
 $('expenseForm').onsubmit=e=>{e.preventDefault();const iso=$('edate').value;expenses.unshift({id:uid(),cat:$('ecat').value.trim(),amt:+$('eamt').value,iso,date:gb(iso),month:iso.slice(0,7)});save();$('ecat').value='';$('eamt').value='';render()};
 $('staffForm').onsubmit=e=>{e.preventDefault();staff.push({id:uid(),name:$('sname').value.trim(),role:$('srole').value.trim(),salary:+$('salary').value});save();e.target.reset();render()};
@@ -470,16 +547,54 @@ function renderSalaries(){
   const logs=salaryLog.filter(l=>!m||(l.month===m));
   $('salaryLogRows').innerHTML=logs.map(l=>`<tr><td>${esc(gb(l.date||dateISO()))}</td><td>${esc(l.name)}</td><td>${esc(l.kind||'Partial')}</td><td>${money(l.amt)}</td><td class="row"><button onclick="printSalarySlip(${Number(l.id)})">Slip</button><button onclick="editSalaryLog(${Number(l.id)})">Edit</button><button class="red" onclick="delSalaryLog(${Number(l.id)})">Del</button></td></tr>`).join('')||'<tr><td colspan="5">No salary payments for this month</td></tr>';
 }
-function render(){const day=$('day').value||dateISO(),month=$('month').value||dateISO().slice(0,7),d=data(day,false),m=data(month,true);tiles('daily',summary(d));tiles('monthly',[...summary(m),['All customer dues',money(sum(sales,s=>s.due))],['Stock pairs',sum(products,p=>p.stock)]]);posGrid();cartView();syncPrinterInputs();updateBulkPreview();renderSalaries();
-$('inventory').innerHTML=products.map(p=>`<tr><td>${esc(p.category||'Gents')}</td><td>${esc(p.name)}</td><td>${esc(p.art)}</td><td>${esc(p.size)}</td><td>${esc(p.colour)}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td>${esc(p.stock)}</td><td><button onclick="editProduct(${Number(p.id)})">Edit</button> <button class="red" onclick="delProduct(${Number(p.id)})">Delete</button></td></tr>`).join('');
-$('salesRows').innerHTML=sales.map(s=>`<tr><td>${esc(s.date)}</td><td>${esc(s.customer)}</td><td>${esc(s.artNos)}</td><td>${money(s.total)}</td><td>${money(s.paid??s.total)}</td><td>${money(s.due)}</td><td><button onclick="reprint(${Number(s.id)})">Print receipt</button></td></tr>`).join('');
-$('dueRows').innerHTML=sales.filter(s=>s.due>0).map(s=>`<tr><td>${esc(s.date)}</td><td>${esc(s.customer)}</td><td>${money(s.total)}</td><td>${money(s.paid)}</td><td>${money(s.due)}</td><td><button onclick="collect(${Number(s.id)})">Collect</button></td></tr>`).join('')||'<tr><td colspan="6">No pending dues</td></tr>';
-$('expenseRows').innerHTML=expenses.map(e=>`<tr><td>${esc(e.date)}</td><td>${esc(e.cat)}</td><td>${money(e.amt)}</td></tr>`).join('');}
+function render(){
+  const day=$('day').value||dateISO(),month=$('month').value||dateISO().slice(0,7),d=data(day,false),m=data(month,true);
+  const isClosed=closedDays.some(x=>x.date===day);
+  $('dayStatus').textContent=isClosed?'Closed Day':'Open Day';
+  $('dayStatus').className='badge '+(isClosed?'ok':'warn');
+  tiles('daily',summary(d));
+  tiles('monthly',[...summary(m),['All customer dues',money(sum(sales,s=>s.due))],['Stock pairs',sum(products,p=>p.stock)]]);
+  renderClosedArchive();
+  posGrid();cartView();syncPrinterInputs();updateBulkPreview();renderSalaries();
+  $('inventory').innerHTML=products.map(p=>`<tr><td>${esc(p.category||'Gents')}</td><td>${esc(p.name)}</td><td>${esc(p.art)}</td><td>${esc(p.size)}</td><td>${esc(p.colour)}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td>${esc(p.stock)}</td><td><button onclick="editProduct(${Number(p.id)})">Edit</button> <button class="red" onclick="delProduct(${Number(p.id)})">Delete</button></td></tr>`).join('');
+  $('salesRows').innerHTML=sales.map(s=>`<tr><td>${esc(s.date)}</td><td>${esc(s.customer)}</td><td>${esc(s.artNos)}</td><td>${money(s.total)}</td><td>${money(s.paid??s.total)}</td><td>${money(s.due)}</td><td><button onclick="reprint(${Number(s.id)})">Print receipt</button></td></tr>`).join('');
+  $('dueRows').innerHTML=sales.filter(s=>s.due>0).map(s=>`<tr><td>${esc(s.date)}</td><td>${esc(s.customer)}</td><td>${money(s.total)}</td><td>${money(s.paid)}</td><td>${money(s.due)}</td><td><button onclick="collect(${Number(s.id)})">Collect</button></td></tr>`).join('')||'<tr><td colspan="6">No pending dues</td></tr>';
+  $('expenseRows').innerHTML=expenses.map(e=>`<tr><td>${esc(e.date)}</td><td>${esc(e.cat)}</td><td>${money(e.amt)}</td></tr>`).join('');
+}
 function download(name,content,type){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}
-function backup(){download('rakib-shoe-'+dateISO()+'.json',JSON.stringify({version:7,products,sales,expenses,staff,salaryLog,printers},null,2),'application/json')}
-$('restore').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!['products','sales','expenses','staff'].every(k=>Array.isArray(d[k])))throw Error();if(!confirm('Replace current data with this backup?'))return;products=d.products;sales=d.sales;expenses=d.expenses;staff=d.staff;salaryLog=Array.isArray(d.salaryLog)?d.salaryLog:staff.filter(s=>s.paidMonth&&s.paidAmount>0).map(s=>({id:uid(),staffId:s.id,name:s.name,month:s.paidMonth,date:s.paidMonth+'-01',time:'12:00 PM',amt:s.paidAmount,kind:'Monthly'}));if(d.printers){printers={active:d.printers.active||'printer1',printer1:{...defaultPrinters.printer1,...(d.printers.printer1||{})},printer2:{...defaultPrinters.printer2,...(d.printers.printer2||{})}}}cart=[];resetProduct();save();render();alert('Backup restored')}catch(err){alert('Invalid backup file')}finally{e.target.value=''}};
+function backup(){download('rakib-shoe-'+dateISO()+'.json',JSON.stringify({version:9,products,sales,expenses,staff,salaryLog,closedDays,printers},null,2),'application/json')}
+$('restore').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!['products','sales','expenses','staff'].every(k=>Array.isArray(d[k])))throw Error();if(!confirm('Replace current data with this backup?'))return;products=d.products;sales=d.sales;expenses=d.expenses;staff=d.staff;salaryLog=Array.isArray(d.salaryLog)?d.salaryLog:staff.filter(s=>s.paidMonth&&s.paidAmount>0).map(s=>({id:uid(),staffId:s.id,name:s.name,month:s.paidMonth,date:s.paidMonth+'-01',time:'12:00 PM',amt:s.paidAmount,kind:'Monthly'}));closedDays=Array.isArray(d.closedDays)?d.closedDays:[];if(d.printers){printers={active:d.printers.active||'printer1',printer1:{...defaultPrinters.printer1,...(d.printers.printer1||{})},printer2:{...defaultPrinters.printer2,...(d.printers.printer2||{})}}}cart=[];resetProduct();save();render();alert('Backup restored')}catch(err){alert('Invalid backup file')}finally{e.target.value=''}};
 function rows(d){return [...d.ss.map(s=>['Sale',s.date,s.customer+' / '+s.artNos,s.total]),...d.ee.map(e=>['Expense',e.date,e.cat,e.amt]),...d.ll.map(l=>['Salary',gb(l.date||dateISO()),l.name+' ('+(l.kind||'Partial')+')',l.amt])]}
-function report(monthly){const period=monthly?$('month').value:$('day').value;if(!period)return;const d=data(period,monthly);const rs=rows(d);$('print-report').innerHTML=`<h1>Rakib Shoe — ${monthly?'Monthly':'Daily'} Statement</h1><p>${esc(period)}</p>${summary(d).map(([a,b])=>`<p>${esc(a)}: ${esc(b)}</p>`).join('')}<table><thead><tr><th>Type</th><th>Date</th><th>Details</th><th>Amount</th></tr></thead><tbody>${rs.length?rs.map(r=>'<tr>'+r.map(v=>`<td>${esc(v)}</td>`).join('')+'</tr>').join(''):'<tr><td colspan="4">No transactions for this period</td></tr>'}</tbody></table>`;printMode('print-report')}
+
+function report(monthly){
+  const period=monthly?$('month').value:$('day').value;
+  if(!period)return alert('Select a date or month first.');
+  const d=data(period,monthly);
+  const rs=rows(d);
+  const box=$('print-report');
+  box.innerHTML=`<div class="report-tools"><button class="green" onclick="printReportNow()">Print / Save PDF</button><button onclick="closeReport()">Close</button></div><div class="report-paper"><h1>Rakib Shoe — ${monthly?'Monthly':'Daily'} Statement</h1><p><strong>Period:</strong> ${esc(period)} · <strong>Printed:</strong> ${esc(gb(dateISO()))} ${esc(timeNow())}</p>${summary(d).map(([a,b])=>`<p><strong>${esc(a)}:</strong> ${esc(b)}</p>`).join('')}<table><thead><tr><th>Type</th><th>Date</th><th>Details</th><th>Amount</th></tr></thead><tbody>${rs.length?rs.map(r=>'<tr>'+r.map(v=>`<td>${esc(v)}</td>`).join('')+'</tr>').join(''):'<tr><td colspan="4">No transactions for this period</td></tr>'}</tbody></table></div>`;
+  document.body.classList.remove('print-receipt');
+  document.body.classList.add('print-report');
+  box.style.display='block';
+  box.classList.add('open');
+  box.getBoundingClientRect();
+}
+function printReportNow(){
+  document.body.classList.remove('print-receipt');
+  document.body.classList.add('print-report');
+  const box=$('print-report');
+  box.style.display='block';
+  box.classList.add('open');
+  box.getBoundingClientRect();
+  try{window.print()}catch(e){alert('Print could not open. Use browser menu > Share > Print / Save as PDF.')}
+}
+function closeReport(){
+  document.body.classList.remove('print-report');
+  const box=$('print-report');
+  box.classList.remove('open');
+  box.style.display='none';
+  box.innerHTML='';
+}
 function csv(){const m=$('month').value;if(!m)return;const d=data(m,true);const rs=[['Section','Date','Details','Amount BDT'],...summary(d).map(([a,b])=>['Summary',m,a,b]),...rows(d)];const quote=v=>{let s=String(v??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};download('rakib-shoe-'+m+'.csv','\ufeff'+rs.map(r=>r.map(quote).join(',')).join('\r\n'),'text/csv;charset=utf-8')}
 tab('dashboard');
 </script>
