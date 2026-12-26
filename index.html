@@ -59,6 +59,7 @@ const round=n=>Math.round((n+Number.EPSILON)*100)/100;
 function load(k){try{return JSON.parse(localStorage.getItem('rs_v4_'+k)||'[]')}catch(e){$('notice').textContent='Storage could not be read. Check browser settings.';return []}}
 window.products=load('products');window.sales=load('sales');window.expenses=load('expenses');window.staff=load('staff');
 window.salaryLog=load('salaryLog');let cart=[],editId=null;
+window.pendingCloud=false;
 if(!window.salaryLog.length)window.salaryLog=window.staff.filter(s=>s.paidMonth&&s.paidAmount>0).map(s=>({id:uid(),staffId:s.id,name:s.name,month:s.paidMonth,date:s.paidMonth+'-01',amt:s.paidAmount}));
 try{const raw=localStorage.getItem('rs_v4_data');if(raw){const d=JSON.parse(raw);window.products=d.products||[];window.sales=d.sales||[];window.expenses=d.expenses||[];window.staff=d.staff||[];window.salaryLog=d.salaryLog||[]}}catch(e){$('notice').textContent='Saved data could not be read. Restore a backup.'}
 
@@ -68,7 +69,10 @@ function save(skipCloud){
   const payload={products:window.products,sales:window.sales,expenses:window.expenses,staff:window.staff,salaryLog:window.salaryLog};
   let ok=true;
   try{localStorage.setItem('rs_v4_data',JSON.stringify(payload))}catch(e){alert('Storage full or unavailable. Export a backup immediately.');ok=false}
-  if(!skipCloud && typeof window.pushCloud==='function')window.pushCloud(payload);
+  if(!skipCloud){
+    window.pendingCloud=true;
+    if(typeof window.pushCloud==='function')window.pushCloud(payload);
+  }
   return ok;
 }
 
@@ -170,36 +174,55 @@ function setPill(text, cls) {
   el.className = "sync-pill" + (cls ? " " + cls : "");
 }
 
+function getLocalPayload() {
+  return {
+    products: window.products || [],
+    sales: window.sales || [],
+    expenses: window.expenses || [],
+    staff: window.staff || [],
+    salaryLog: window.salaryLog || []
+  };
+}
+
 window.pushCloud = async function (payload) {
   if (applyingRemote) return;
+  const dataToPush = payload || getLocalPayload();
   const now = Date.now();
   lastPushedAt = now;
   setPill("Sync: Saving...", "");
   try {
     await setDoc(shopDoc, {
-      products: payload.products || [],
-      sales: payload.sales || [],
-      expenses: payload.expenses || [],
-      staff: payload.staff || [],
-      salaryLog: payload.salaryLog || [],
+      products: dataToPush.products || [],
+      sales: dataToPush.sales || [],
+      expenses: dataToPush.expenses || [],
+      staff: dataToPush.staff || [],
+      salaryLog: dataToPush.salaryLog || [],
       updatedAt: now
     }, { merge: true });
+    window.pendingCloud = false;
     setPill("Sync: Live", "ok");
   } catch (err) {
     console.warn("Firestore sync failed:", err);
+    window.pendingCloud = true;
     setPill("Sync: Offline", "err");
   }
 };
 
+function flushPendingCloud() {
+  if (window.pendingCloud && navigator.onLine) {
+    window.pushCloud(getLocalPayload());
+  }
+}
+
+window.addEventListener("online", flushPendingCloud);
+window.addEventListener("focus", flushPendingCloud);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") flushPendingCloud();
+});
+
 onSnapshot(shopDoc, (snap) => {
+  const local = getLocalPayload();
   if (!snap.exists()) {
-    const local = {
-      products: window.products || [],
-      sales: window.sales || [],
-      expenses: window.expenses || [],
-      staff: window.staff || [],
-      salaryLog: window.salaryLog || []
-    };
     if (local.products.length || local.sales.length || local.expenses.length || local.staff.length) {
       window.pushCloud(local);
     } else {
@@ -210,7 +233,15 @@ onSnapshot(shopDoc, (snap) => {
 
   const d = snap.data() || {};
   if (d.updatedAt && d.updatedAt === lastPushedAt) {
+    window.pendingCloud = false;
     setPill("Sync: Live", "ok");
+    return;
+  }
+
+  const remoteSales = Array.isArray(d.sales) ? d.sales : [];
+  if (window.pendingCloud && local.sales.length > remoteSales.length) {
+    setPill("Sync: Offline", "err");
+    window.pushCloud(local);
     return;
   }
 
