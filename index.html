@@ -12,22 +12,22 @@
 .receipt-tools button{background:#334155;color:white}
 .receipt-tools button.rawbt{background:#0369a1}
 .receipt-tools button:first-child{background:#059669}
-.receipt-paper{background:white;color:black;width:100%;max-width:72mm;margin:0 auto;padding:3mm 2mm;font:600 12pt/1.35 Arial,"Noto Sans Bengali",sans-serif;overflow-wrap:anywhere;text-align:left}
+.receipt-paper{background:white;color:#000;width:100%;max-width:58mm;margin:0 auto;padding:2mm 1.5mm;font:700 10.5pt/1.35 "Courier New",Arial,sans-serif;overflow-wrap:break-word;word-break:break-word;text-align:left;-webkit-font-smoothing:none;text-rendering:optimizeSpeed}
 .receipt-paper .center{text-align:center}
-.receipt-paper .brand{font-size:17pt;font-weight:800}
-.receipt-paper .rule{border-top:1px dashed black;margin:3mm 0}
-.receipt-paper .rline{margin:1mm 0}
-.receipt-paper .sig-box{margin-top:9mm;padding-top:2mm;border-top:1px solid #000;text-align:center;font-size:11pt}
+.receipt-paper .brand{font-size:15pt;font-weight:900;letter-spacing:.3px}
+.receipt-paper .rule{border-top:1.5px dashed #000;margin:2.5mm 0}
+.receipt-paper .rline{margin:1mm 0;white-space:normal}
+.receipt-paper .sig-box{margin-top:9mm;padding-top:2mm;border-top:1px solid #000;text-align:center;font-size:10.5pt}
 
 @media print{
   html,body{background:#fff!important;color:#000!important;margin:0!important;padding:0!important;width:100%!important;height:auto!important;overflow:visible!important}
   header,nav,main,#notice{display:none!important}
   #receipt-area,#print-report{display:none!important}
   body.print-receipt #receipt-area,
-  body.print-receipt #receipt-area.open{display:block!important;position:static!important;inset:auto!important;overflow:visible!important;background:#fff!important;color:#000!important;width:100%!important;max-width:76mm!important;padding:2mm!important;margin:0 auto!important;font:600 10pt/1.35 Arial,sans-serif!important}
+  body.print-receipt #receipt-area.open{display:block!important;position:static!important;inset:auto!important;overflow:visible!important;background:#fff!important;color:#000!important;width:58mm!important;max-width:58mm!important;padding:0!important;margin:0!important}
   body.print-receipt .receipt-tools{display:none!important}
-  body.print-receipt .receipt-paper{display:block!important;width:100%!important;max-width:72mm!important;margin:0 auto!important;padding:1mm 2mm!important;background:#fff!important;color:#000!important;font:600 12pt/1.35 Arial,"Noto Sans Bengali",sans-serif!important;overflow:visible!important}
-  body.print-receipt .receipt-paper .brand{font-size:17pt!important;font-weight:800!important}
+  body.print-receipt .receipt-paper{display:block!important;width:56mm!important;max-width:56mm!important;margin:0!important;padding:1mm 1mm!important;background:#fff!important;color:#000!important;font:700 10pt/1.32 "Courier New",Arial,sans-serif!important;overflow:visible!important;-webkit-font-smoothing:none!important;filter:contrast(180%)!important}
+  body.print-receipt .receipt-paper .brand{font-size:14pt!important;font-weight:900!important}
   body.print-report #print-report{display:block!important;position:static!important;width:100%!important;padding:6mm!important;margin:0!important;background:#fff!important;color:#000!important;font:12pt/1.45 Arial,sans-serif!important}
   body.print-report #print-report h1,
   body.print-report #print-report p,
@@ -37,7 +37,7 @@
   body.print-report #print-report table{width:100%!important;border-collapse:collapse!important;white-space:normal!important;margin-top:8px!important}
   body.print-report #print-report td,
   body.print-report #print-report th{border:1px solid #333!important;padding:6px!important;text-align:left!important}
-  @page{size:auto;margin:6mm}
+  @page{size:auto;margin:0}
 }
 </style>
 </head>
@@ -48,7 +48,47 @@
 <div id="notice"></div>
 <section id="dashboard"><h2>Business Overview</h2><div class="row"><label>Daily report date<input type="date" id="day" onchange="render()"></label><button onclick="report(false)">Daily Print / PDF</button><button class="green" onclick="tab('pos')">New Bill</button></div><h3>Selected day</h3><div class="grid" id="daily"></div><h3>Monthly overview</h3><div class="row"><input type="month" id="month" onchange="render()"><button onclick="report(true)">Monthly Print / PDF</button><button onclick="csv()">Export CSV</button></div><div class="grid" id="monthly"></div></section>
 <section id="pos" hidden><h2>POS Billing</h2><div class="split"><div class="panel"><input id="search" placeholder="Search name, art, size, colour" oninput="posGrid()" style="width:100%"><div id="posGrid" class="grid" style="margin-top:10px"></div></div><div class="panel stack"><h3>Checkout</h3><div id="cart"></div><label>Customer name / phone<input id="customer" placeholder="Customer name or phone"></label><label>Discount %<input id="discount" type="number" min="0" max="100" value="0" oninput="cartView()"></label><label>Payment method<select id="method"><option>Cash</option><option>bKash</option><option>Nagad</option><option>Mixed</option></select></label><label>Paid now (blank = full)<input id="paid" type="number" min="0" placeholder="Auto full"></label><div id="total"></div><button class="green" onclick="checkout()">Complete Sale &amp; Print Receipt</button></div></div></section>
-<section id="products" hidden><h2>Inventory &amp; Sizes</h2><div class="panel"><h3 id="productTitle">Add shoe variant</h3><form id="productForm" class="grid"><label>Name<input id="pname" required></label><label>ART NO<input id="part" required></label><label>Size<input id="psize" required></label><label>Colour<input id="pcolour" required></label><label>Cost (৳)<input id="pcost" type="number" min="0" step="0.01" required></label><label>Price (৳)<input id="pprice" type="number" min="0.01" step="0.01" required></label><label>Stock pairs<input id="pstock" type="number" min="0" step="1" required></label><label>Photo (optional)<input id="pimage" type="file" accept="image/*"></label><button class="green" type="submit">Save variant</button><button type="button" onclick="resetProduct()">Clear</button></form></div><div class="panel scroll"><table><thead><tr><th>Name</th><th>ART</th><th>Size</th><th>Colour</th><th>Cost</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead><tbody id="inventory"></tbody></table></div></section>
+<section id="products" hidden>
+  <h2>Inventory &amp; Sizes</h2>
+  <div class="panel stack">
+    <h3>Bulk Article Add (1-Click Sizes &amp; Colours)</h3>
+    <div class="grid">
+      <label>Name<input id="bname" placeholder="Bata Formal"></label>
+      <label>ART NO<input id="bart" placeholder="8-25"></label>
+      <label>Cost (৳)<input id="bcost" type="number" min="0" step="0.01" placeholder="500"></label>
+      <label>Price (৳)<input id="bprice" type="number" min="0.01" step="0.01" placeholder="799"></label>
+      <label>Stock per variant<input id="bstock" type="number" min="0" step="1" value="1"></label>
+      <label>Photo (optional)<input id="bimage" type="file" accept="image/*"></label>
+    </div>
+    <div class="grid">
+      <label>Sizes (comma separated)<input id="bsizes" placeholder="39, 40, 41, 42, 43, 44"></label>
+      <label>Colours (comma separated)<input id="bcolours" placeholder="Black, Brown, Tan"></label>
+    </div>
+    <div class="row">
+      <button type="button" onclick="setSizePreset('39,40,41,42,43,44')">Sizes 39–44</button>
+      <button type="button" onclick="setSizePreset('40,41,42,43,44,45')">Sizes 40–45</button>
+      <button type="button" onclick="setColourPreset('Black,Brown,Tan,Navy')">Colours B/Br/T/N</button>
+      <button class="green" type="button" onclick="bulkAddVariants()">Generate &amp; Add All Variants</button>
+    </div>
+    <small id="bulkPreview" class="muted">Enter sizes and colours to preview variant count.</small>
+  </div>
+  <div class="panel">
+    <h3 id="productTitle">Add / Edit single shoe variant</h3>
+    <form id="productForm" class="grid">
+      <label>Name<input id="pname" required></label>
+      <label>ART NO<input id="part" required></label>
+      <label>Size<input id="psize" required></label>
+      <label>Colour<input id="pcolour" required></label>
+      <label>Cost (৳)<input id="pcost" type="number" min="0" step="0.01" required></label>
+      <label>Price (৳)<input id="pprice" type="number" min="0.01" step="0.01" required></label>
+      <label>Stock pairs<input id="pstock" type="number" min="0" step="1" required></label>
+      <label>Photo (optional)<input id="pimage" type="file" accept="image/*"></label>
+      <button class="green" type="submit">Save variant</button>
+      <button type="button" onclick="resetProduct()">Clear</button>
+    </form>
+  </div>
+  <div class="panel scroll"><table><thead><tr><th>Name</th><th>ART</th><th>Size</th><th>Colour</th><th>Cost</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead><tbody id="inventory"></tbody></table></div>
+</section>
 <section id="sales" hidden><h2>Sales History</h2><div class="panel scroll"><table><thead><tr><th>Date</th><th>Customer</th><th>ART</th><th>Total</th><th>Paid</th><th>Due</th><th>Receipt</th></tr></thead><tbody id="salesRows"></tbody></table></div></section>
 <section id="dues" hidden><h2>Customer Dues</h2><div class="panel scroll"><table><thead><tr><th>Date</th><th>Customer</th><th>Total</th><th>Paid</th><th>Due</th><th>Collect</th></tr></thead><tbody id="dueRows"></tbody></table></div></section>
 <section id="expenses" hidden><h2>Expenses</h2><form id="expenseForm" class="panel row"><label>Category<input id="ecat" required></label><label>Amount (৳)<input id="eamt" type="number" min="0.01" step="0.01" required></label><label>Date<input id="edate" type="date" required></label><button class="green">Add expense</button></form><div class="panel scroll"><table><thead><tr><th>Date</th><th>Category</th><th>Amount</th></tr></thead><tbody id="expenseRows"></tbody></table></div></section>
@@ -126,6 +166,7 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'৳'+Number(n||0).toLocaleString('en-BD',{maximumFractionDigits:2});
 const dateISO=()=>{const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dhaka',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const p=t=>parts.find(x=>x.type===t).value;return p('year')+'-'+p('month')+'-'+p('day')};
+const timeNow=()=>new Intl.DateTimeFormat('en-BD',{timeZone:'Asia/Dhaka',hour:'2-digit',minute:'2-digit',hour12:true}).format(new Date());
 const gb=iso=>iso.split('-').reverse().join('/');
 const uid=()=>Date.now()+Math.floor(Math.random()*1000);
 const sum=(a,f)=>a.reduce((n,x)=>n+Number(f(x)||0),0);
@@ -135,9 +176,48 @@ let products=load('products'),sales=load('sales'),expenses=load('expenses'),staf
 let salaryLog=load('salaryLog'),cart=[],editId=null;
 const defaultPrinters={active:'printer1',printer1:{name:'Poslogic BL-58T',mode:'rawbt'},printer2:{name:'PT-210 / System Print',mode:'browser'}};
 let printers={...defaultPrinters,printer1:{...defaultPrinters.printer1},printer2:{...defaultPrinters.printer2}};
-if(!salaryLog.length)salaryLog=staff.filter(s=>s.paidMonth&&s.paidAmount>0).map(s=>({id:uid(),staffId:s.id,name:s.name,month:s.paidMonth,date:s.paidMonth+'-01',amt:s.paidAmount,kind:'Monthly'}));
+if(!salaryLog.length)salaryLog=staff.filter(s=>s.paidMonth&&s.paidAmount>0).map(s=>({id:uid(),staffId:s.id,name:s.name,month:s.paidMonth,date:s.paidMonth+'-01',time:'12:00 PM',amt:s.paidAmount,kind:'Monthly'}));
 function save(){try{localStorage.setItem('rs_v4_data',JSON.stringify({products,sales,expenses,staff,salaryLog,printers}));return true}catch(e){alert('Storage full or unavailable. Export a backup immediately.');return false}}
 try{const raw=localStorage.getItem('rs_v4_data');if(raw){const d=JSON.parse(raw);products=d.products||[];sales=d.sales||[];expenses=d.expenses||[];staff=d.staff||[];salaryLog=d.salaryLog||[];if(d.printers){printers={active:d.printers.active||'printer1',printer1:{...defaultPrinters.printer1,...(d.printers.printer1||{})},printer2:{...defaultPrinters.printer2,...(d.printers.printer2||{})}}}}}catch(e){$('notice').textContent='Saved data could not be read. Restore a backup.'}
+
+function parseList(v){return [...new Set(String(v||'').split(',').map(x=>x.trim()).filter(Boolean))]}
+function setSizePreset(v){$('bsizes').value=v;updateBulkPreview()}
+function setColourPreset(v){$('bcolours').value=v;updateBulkPreview()}
+function updateBulkPreview(){
+  if(!$('bulkPreview'))return;
+  const sizes=parseList($('bsizes').value),colours=parseList($('bcolours').value);
+  const count=sizes.length*colours.length;
+  $('bulkPreview').textContent=count?`Will generate ${count} variants (${sizes.length} sizes × ${colours.length} colours). Existing same ART+Size+Colour stock will be added.`:'Enter sizes and colours to preview variant count.';
+}
+['bsizes','bcolours','bstock'].forEach(id=>{const el=$(id);if(el)el.addEventListener('input',updateBulkPreview)});
+async function bulkAddVariants(){
+  const name=$('bname').value.trim(),art=$('bart').value.trim();
+  const cost=Number($('bcost').value),price=Number($('bprice').value),stock=Number($('bstock').value);
+  const sizes=parseList($('bsizes').value),colours=parseList($('bcolours').value);
+  if(!name||!art)return alert('Enter Name and ART NO');
+  if(!Number.isFinite(cost)||cost<0||!Number.isFinite(price)||price<=0)return alert('Enter valid Cost and Price');
+  if(!Number.isFinite(stock)||stock<0)return alert('Enter valid Stock');
+  if(!sizes.length||!colours.length)return alert('Enter at least one Size and one Colour');
+  let img='';
+  const file=$('bimage').files[0];
+  if(file){try{img=await photo(file)}catch(err){return alert('Unable to read photo')}}
+  let added=0,updated=0;
+  for(const sz of sizes){
+    for(const col of colours){
+      const existing=products.find(p=>p.art.toLowerCase()===art.toLowerCase()&&String(p.size).toLowerCase()===sz.toLowerCase()&&String(p.colour).toLowerCase()===col.toLowerCase());
+      if(existing){
+        existing.name=name;existing.cost=cost;existing.price=price;existing.stock=Number(existing.stock||0)+stock;
+        if(img)existing.image=img;
+        updated++;
+      }else{
+        products.unshift({id:uid()+added,name,art,size:sz,colour:col,cost,price,stock,image:img});
+        added++;
+      }
+    }
+  }
+  save();render();
+  alert(`Done: ${added} new variants added, ${updated} existing variants updated.`);
+}
 
 function syncPrinterInputs(){
   if(!$('activePrinter'))return;
@@ -162,17 +242,19 @@ function sendRawbtText(text){
 }
 function buildRawbtReceipt(s){
   const tk=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' tk';
-  const lines=['BATA - Rakib Shoe','Alongkar Shopping Complex','Underground Floor, Shop 30','Pahartoli Chattogram','Tel: 01750804210','bKash: 01975657103','--------------------------------','C.NAME : '+s.customer,'ART NO : '+s.artNos,'Amount : '+tk(s.amount),'Discount : '+(s.discPct||0)+'%','Size No : '+s.sizes,'Pair No : '+(s.pairs||1)+' pair','Total Bill : '+tk(s.total),'Date : '+s.date];
+  const tm=s.time||timeNow();
+  const lines=['BATA - Rakib Shoe','Alongkar Shopping Complex','Underground Floor, Shop 30','Pahartoli Chattogram','Tel: 01750804210','bKash: 01975657103','--------------------------------','C.NAME : '+s.customer,'ART NO : '+s.artNos,'Amount : '+tk(s.amount),'Discount : '+(s.discPct||0)+'%','Size No : '+s.sizes,'Pair No : '+(s.pairs||1)+' pair','Total Bill : '+tk(s.total),'Date : '+s.date,'Time : '+tm];
   if(Number(s.due)>0){lines.push('Paid : '+tk(s.paid));lines.push('Due : '+tk(s.due));}
-  lines.push('--------------------------------','You will come again','Thank You........','','');
+  lines.push('--------------------------------','Time: '+tm,'You will come again','Thank You........','','');
   return lines.join('\n');
 }
 function buildRawbtSlip(slip){
   const tk=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' tk';
-  return ['Rakib Shoe - SALARY SLIP','Pahartoli, Chattogram','--------------------------------','Slip # : '+slip.id,'Date : '+gb(slip.date),'Month : '+slip.month,'Staff : '+slip.name,'Role : '+(slip.role||'Staff'),'Type : '+(slip.kind||'Weekly/Partial'),'Monthly Sal : '+tk(slip.monthlySalary),'Paid Now : '+tk(slip.amt),'Paid (Month) : '+tk(slip.paidMonthTotal),'Due (Month) : '+tk(slip.dueMonthTotal),'--------------------------------','','________________________','Staff Signature','',''].join('\n');
+  const tm=slip.time||timeNow();
+  return ['Rakib Shoe - SALARY SLIP','Pahartoli, Chattogram','--------------------------------','Slip # : '+slip.id,'Date : '+gb(slip.date),'Time : '+tm,'Month : '+slip.month,'Staff : '+slip.name,'Role : '+(slip.role||'Staff'),'Type : '+(slip.kind||'Weekly/Partial'),'Monthly Sal : '+tk(slip.monthlySalary),'Paid Now : '+tk(slip.amt),'Paid (Month) : '+tk(slip.paidMonthTotal),'Due (Month) : '+tk(slip.dueMonthTotal),'--------------------------------','','________________________','Staff Signature','',''].join('\n');
 }
 function testActivePrinter(){
-  const sample={customer:'Test Customer',artNos:'8-25',amount:799,discPct:0,sizes:'41',pairs:1,total:799,paid:799,due:0,date:gb(dateISO())};
+  const sample={customer:'Test Customer',artNos:'8-25',amount:799,discPct:0,sizes:'41',pairs:1,total:799,paid:799,due:0,date:gb(dateISO()),time:timeNow()};
   const cur=printers[printers.active]||printers.printer1;
   if(cur.mode==='rawbt')sendRawbtText(buildRawbtReceipt(sample));
   else receipt(sample,{autoPrint:true});
@@ -193,27 +275,29 @@ function posGrid(){const q=$('search').value.toLowerCase();const list=products.f
 function addCart(id){const p=products.find(p=>p.id===id);if(!p)return;const c=cart.find(c=>c.id===id);if((c?c.qty:0)>=p.stock)return alert('Not enough stock');if(c)c.qty++;else cart.push({...p,qty:1});cartView()}
 function changeQty(i,n){const c=cart[i];if(!c)return;const p=products.find(p=>p.id===c.id);if(n>0&&(!p||c.qty>=p.stock))return alert('Not enough stock');c.qty+=n;if(c.qty<=0)cart.splice(i,1);cartView()}
 function cartView(){const t=totals();$('cart').innerHTML=cart.map((c,i)=>`<div class="line"><div>${esc(c.name)}<br><small>${esc(c.size)} · ${esc(c.colour)} · ${money(c.price*c.qty)}</small></div><div class="row"><button onclick="changeQty(${i},-1)">−</button>${c.qty}<button onclick="changeQty(${i},1)">+</button></div></div>`).join('')||'<small>Cart is empty</small>';$('total').innerHTML=`Subtotal: ${money(t.sub)}<br><strong>Total: ${money(t.total)}</strong>`}
-function resetProduct(){editId=null;$('productForm').reset();$('productTitle').textContent='Add shoe variant'}
+function resetProduct(){editId=null;$('productForm').reset();$('productTitle').textContent='Add / Edit single shoe variant'}
 function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;editId=id;[['pname','name'],['part','art'],['psize','size'],['pcolour','colour'],['pcost','cost'],['pprice','price'],['pstock','stock']].forEach(([a,b])=>$(a).value=p[b]);$('pimage').value='';$('productTitle').textContent='Edit variant';$('productTitle').scrollIntoView()}
 function photo(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),scale=Math.min(1,500/Math.max(img.width,img.height));c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));c.getContext('2d').drawImage(img,0,0,c.width,c.height);resolve(c.toDataURL('image/jpeg',0.75))};img.onerror=reject;img.src=r.result};r.onerror=reject;r.readAsDataURL(file)})}
 $('productForm').onsubmit=async e=>{e.preventDefault();const old=products.find(p=>p.id===editId);const p={id:old?old.id:uid(),name:$('pname').value.trim(),art:$('part').value.trim(),size:$('psize').value.trim(),colour:$('pcolour').value.trim(),cost:+$('pcost').value,price:+$('pprice').value,stock:+$('pstock').value,image:old?.image||''};if(!p.name||!p.art||!p.size||!p.colour)return alert('Fill all fields');const file=$('pimage').files[0];try{if(file)p.image=await photo(file)}catch(err){return alert('Unable to read photo')};if(old)Object.assign(old,p);else products.unshift(p);if(cart.some(c=>c.id===p.id))cart=cart.filter(c=>c.id!==p.id);save();resetProduct();render()};
 function delProduct(id){if(confirm('Delete this variant?')){products=products.filter(p=>p.id!==id);cart=cart.filter(c=>c.id!==id);save();render()}}
-function checkout(){if(!cart.length)return alert('Cart is empty');const t=totals();if(!t.valid)return alert('Discount must be 0–100');const paid=$('paid').value===''?t.total:Number($('paid').value);if(!Number.isFinite(paid)||paid<0||paid>t.total)return alert('Paid amount must be between zero and total');const customer=$('customer').value.trim()||'Walk-in';if(paid<t.total&&customer==='Walk-in')return alert('Enter customer name or phone for a due sale');if(cart.some(c=>{const p=products.find(p=>p.id===c.id);return !p||p.stock<c.qty||p.price!==c.price||p.cost!==c.cost}))return alert('Stock or price changed. Rebuild cart.');const iso=dateISO();const s={id:uid(),iso,date:gb(iso),month:iso.slice(0,7),customer,method:$('method').value,items:cart.map(c=>({...c,image:undefined})),artNos:cart.map(c=>c.art).join(', '),sizes:cart.map(c=>c.size).join(', '),pairs:sum(cart,c=>c.qty),amount:t.sub,cost:round(sum(cart,c=>c.cost*c.qty)),discPct:t.pct,total:t.total,paid:round(paid),due:round(t.total-paid)};cart.forEach(c=>products.find(p=>p.id===c.id).stock-=c.qty);sales.unshift(s);const ok=save();cart=[];$('customer').value='';$('paid').value='';$('discount').value=0;render();if(ok)receipt(s,{autoPrint:true})}
+function checkout(){if(!cart.length)return alert('Cart is empty');const t=totals();if(!t.valid)return alert('Discount must be 0–100');const paid=$('paid').value===''?t.total:Number($('paid').value);if(!Number.isFinite(paid)||paid<0||paid>t.total)return alert('Paid amount must be between zero and total');const customer=$('customer').value.trim()||'Walk-in';if(paid<t.total&&customer==='Walk-in')return alert('Enter customer name or phone for a due sale');if(cart.some(c=>{const p=products.find(p=>p.id===c.id);return !p||p.stock<c.qty||p.price!==c.price||p.cost!==c.cost}))return alert('Stock or price changed. Rebuild cart.');const iso=dateISO(),tm=timeNow();const s={id:uid(),iso,date:gb(iso),time:tm,month:iso.slice(0,7),customer,method:$('method').value,items:cart.map(c=>({...c,image:undefined})),artNos:cart.map(c=>c.art).join(', '),sizes:cart.map(c=>c.size).join(', '),pairs:sum(cart,c=>c.qty),amount:t.sub,cost:round(sum(cart,c=>c.cost*c.qty)),discPct:t.pct,total:t.total,paid:round(paid),due:round(t.total-paid)};cart.forEach(c=>products.find(p=>p.id===c.id).stock-=c.qty);sales.unshift(s);const ok=save();cart=[];$('customer').value='';$('paid').value='';$('discount').value=0;render();if(ok)receipt(s,{autoPrint:true})}
 window.__lastPrintPayload=null;
 function receipt(s,opts={}){
- window.__lastPrintPayload={type:'receipt',data:s};
+ const tm=s.time||timeNow();
+ const fullSale={...s,time:tm};
+ window.__lastPrintPayload={type:'receipt',data:fullSale};
  const area=$('receipt-area');
  const line=(label,value)=>`<div class="rline">* ${label} : ${esc(value)}</div>`;
  const tk=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' tk';
- const cur=printers[printers.active]||printers.printer1;
  area.innerHTML=`<div class="receipt-tools"><button onclick="printReceiptNow()">Print (Browser)</button><button class="rawbt" onclick="printPayloadRawbt()">Print (RawBT 58mm)</button><button onclick="closeReceipt()">Close</button></div>
  <div class="receipt-paper"><div class="center"><div class="brand">BATA</div><div class="brand">Rakib Shoe</div><div>Alongkar Shopping Complex</div><div>Underground Floor</div><div>Shop No: 30</div><div>Pahartoli Chattogram</div><div>Tel: 01750804210</div><div>bKash: 01975657103</div></div>
  <div class="rule"></div><div>Exchange available (item for item).</div><div>No Cash Back system.</div><div>Used shoes are not returnable.</div><div class="rule"></div>
- ${line('C.NAME',s.customer)}${line('ART NO',s.artNos)}${line('Amount',tk(s.amount))}${line('Discount',(s.discPct||0)+'%')}${line('Size No',s.sizes)}${line('Pair No',(s.pairs||1)+' pair')}${line('Total Bill',tk(s.total))}${line('Date',s.date)}
- ${Number(s.due)>0?line('Paid',tk(s.paid))+line('Due',tk(s.due)):''}
- <div class="rule"></div><div class="center">Printer: ${esc(cur.name||printers.active)}</div><div class="center">You will come again</div><div class="center">Thank You........</div></div>`;
+ ${line('C.NAME',fullSale.customer)}${line('ART NO',fullSale.artNos)}${line('Amount',tk(fullSale.amount))}${line('Discount',(fullSale.discPct||0)+'%')}${line('Size No',fullSale.sizes)}${line('Pair No',(fullSale.pairs||1)+' pair')}${line('Total Bill',tk(fullSale.total))}${line('Date',fullSale.date)}${line('Time',tm)}
+ ${Number(fullSale.due)>0?line('Paid',tk(fullSale.paid))+line('Due',tk(fullSale.due)):''}
+ <div class="rule"></div><div class="center">Time: ${esc(tm)}</div><div class="center">You will come again</div><div class="center">Thank You........</div></div>`;
  area.classList.add('open');
- if(opts.autoPrint&&cur.mode==='rawbt'){sendRawbtText(buildRawbtReceipt(s));return;}
+ const cur=printers[printers.active]||printers.printer1;
+ if(opts.autoPrint&&cur.mode==='rawbt'){sendRawbtText(buildRawbtReceipt(fullSale));return;}
  document.body.classList.add('print-receipt');
  requestAnimationFrame(()=>requestAnimationFrame(()=>printReceiptNow()));
 }
@@ -222,23 +306,24 @@ function printSalarySlip(slipId,opts={}){
  if(!slip)return;
  const st=staff.find(s=>s.id===slip.staffId)||{};
  const month=slip.month||dateISO().slice(0,7);
+ const tm=slip.time||timeNow();
  const monthlySalary=Number(slip.monthlySalary ?? st.salary ?? slip.amt ?? 0);
  const paidMonthTotal=round(sum(salaryLog.filter(l=>l.staffId===slip.staffId&&l.month===month),l=>l.amt));
  const dueMonthTotal=round(Math.max(0,monthlySalary-paidMonthTotal));
- const fullSlip={...slip,role:st.role||slip.role||'Staff',monthlySalary,paidMonthTotal,dueMonthTotal};
+ const fullSlip={...slip,time:tm,role:st.role||slip.role||'Staff',monthlySalary,paidMonthTotal,dueMonthTotal};
  window.__lastPrintPayload={type:'slip',data:fullSlip};
  const area=$('receipt-area');
  const line=(label,value)=>`<div class="rline">* ${label} : ${esc(value)}</div>`;
  const tk=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' tk';
- const cur=printers[printers.active]||printers.printer1;
  area.innerHTML=`<div class="receipt-tools"><button onclick="printReceiptNow()">Print Slip (Browser)</button><button class="rawbt" onclick="printPayloadRawbt()">Print Slip (RawBT 58mm)</button><button onclick="closeReceipt()">Close</button></div>
  <div class="receipt-paper"><div class="center"><div class="brand">Rakib Shoe</div><div>Pahartoli, Chattogram</div><div><strong>SALARY PAYMENT SLIP</strong></div></div>
  <div class="rule"></div>
- ${line('Slip #',fullSlip.id)}${line('Date',gb(fullSlip.date||dateISO()))}${line('Month',month)}${line('Staff',fullSlip.name)}${line('Role',fullSlip.role)}${line('Type',fullSlip.kind||'Weekly/Partial')}
+ ${line('Slip #',fullSlip.id)}${line('Date',gb(fullSlip.date||dateISO()))}${line('Time',tm)}${line('Month',month)}${line('Staff',fullSlip.name)}${line('Role',fullSlip.role)}${line('Type',fullSlip.kind||'Weekly/Partial')}
  <div class="rule"></div>
  ${line('Monthly Sal',tk(monthlySalary))}${line('Paid Now',tk(fullSlip.amt))}${line('Paid (Month)',tk(paidMonthTotal))}${line('Due (Month)',tk(dueMonthTotal))}
  <div class="sig-box">Staff Signature &amp; Date</div></div>`;
  area.classList.add('open');
+ const cur=printers[printers.active]||printers.printer1;
  if(opts.autoPrint&&cur.mode==='rawbt'){sendRawbtText(buildRawbtSlip(fullSlip));return;}
  document.body.classList.add('print-receipt');
  requestAnimationFrame(()=>requestAnimationFrame(()=>printReceiptNow()));
@@ -271,7 +356,7 @@ $('staffForm').onsubmit=e=>{e.preventDefault();staff.push({id:uid(),name:$('snam
 function paySalaryPartial(id,presetAmt){
   const st=staff.find(s=>s.id===id);
   if(!st)return;
-  const iso=dateISO(),m=iso.slice(0,7);
+  const iso=dateISO(),tm=timeNow(),m=iso.slice(0,7);
   const paidSoFar=round(sum(salaryLog.filter(l=>l.staffId===id&&l.month===m),l=>l.amt));
   const remaining=round(Math.max(0,Number(st.salary||0)-paidSoFar));
   const defaultVal=presetAmt?Math.min(presetAmt,remaining||presetAmt):remaining;
@@ -280,7 +365,7 @@ function paySalaryPartial(id,presetAmt){
   const amt=Number(raw);
   if(!Number.isFinite(amt)||amt<=0)return alert('Enter a valid amount');
   const kind=amt<remaining?'Weekly/Partial':(paidSoFar>0?'Final Settlement':'Full Month');
-  const entry={id:uid(),staffId:id,name:st.name,role:st.role||'Staff',monthlySalary:Number(st.salary||0),month:m,date:iso,amt:round(amt),kind};
+  const entry={id:uid(),staffId:id,name:st.name,role:st.role||'Staff',monthlySalary:Number(st.salary||0),month:m,date:iso,time:tm,amt:round(amt),kind};
   salaryLog.unshift(entry);
   const ok=save();
   render();
@@ -297,14 +382,14 @@ function renderSalaries(){
   const logs=salaryLog.filter(l=>!m||(l.month===m));
   $('salaryLogRows').innerHTML=logs.map(l=>`<tr><td>${esc(gb(l.date||dateISO()))}</td><td>${esc(l.name)}</td><td>${esc(l.kind||'Partial')}</td><td>${money(l.amt)}</td><td><button onclick="printSalarySlip(${Number(l.id)})">Slip / Print</button></td></tr>`).join('')||'<tr><td colspan="5">No salary payments for this month</td></tr>';
 }
-function render(){const day=$('day').value||dateISO(),month=$('month').value||dateISO().slice(0,7),d=data(day,false),m=data(month,true);tiles('daily',summary(d));tiles('monthly',[...summary(m),['All customer dues',money(sum(sales,s=>s.due))],['Stock pairs',sum(products,p=>p.stock)]]);posGrid();cartView();syncPrinterInputs();renderSalaries();
+function render(){const day=$('day').value||dateISO(),month=$('month').value||dateISO().slice(0,7),d=data(day,false),m=data(month,true);tiles('daily',summary(d));tiles('monthly',[...summary(m),['All customer dues',money(sum(sales,s=>s.due))],['Stock pairs',sum(products,p=>p.stock)]]);posGrid();cartView();syncPrinterInputs();updateBulkPreview();renderSalaries();
 $('inventory').innerHTML=products.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.art)}</td><td>${esc(p.size)}</td><td>${esc(p.colour)}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td>${esc(p.stock)}</td><td><button onclick="editProduct(${Number(p.id)})">Edit</button> <button class="red" onclick="delProduct(${Number(p.id)})">Delete</button></td></tr>`).join('');
 $('salesRows').innerHTML=sales.map(s=>`<tr><td>${esc(s.date)}</td><td>${esc(s.customer)}</td><td>${esc(s.artNos)}</td><td>${money(s.total)}</td><td>${money(s.paid??s.total)}</td><td>${money(s.due)}</td><td><button onclick="reprint(${Number(s.id)})">Print receipt</button></td></tr>`).join('');
 $('dueRows').innerHTML=sales.filter(s=>s.due>0).map(s=>`<tr><td>${esc(s.date)}</td><td>${esc(s.customer)}</td><td>${money(s.total)}</td><td>${money(s.paid)}</td><td>${money(s.due)}</td><td><button onclick="collect(${Number(s.id)})">Collect</button></td></tr>`).join('')||'<tr><td colspan="6">No pending dues</td></tr>';
 $('expenseRows').innerHTML=expenses.map(e=>`<tr><td>${esc(e.date)}</td><td>${esc(e.cat)}</td><td>${money(e.amt)}</td></tr>`).join('');}
 function download(name,content,type){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}
 function backup(){download('rakib-shoe-'+dateISO()+'.json',JSON.stringify({version:6,products,sales,expenses,staff,salaryLog,printers},null,2),'application/json')}
-$('restore').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!['products','sales','expenses','staff'].every(k=>Array.isArray(d[k])))throw Error();if(!confirm('Replace current data with this backup?'))return;products=d.products;sales=d.sales;expenses=d.expenses;staff=d.staff;salaryLog=Array.isArray(d.salaryLog)?d.salaryLog:staff.filter(s=>s.paidMonth&&s.paidAmount>0).map(s=>({id:uid(),staffId:s.id,name:s.name,month:s.paidMonth,date:s.paidMonth+'-01',amt:s.paidAmount,kind:'Monthly'}));if(d.printers){printers={active:d.printers.active||'printer1',printer1:{...defaultPrinters.printer1,...(d.printers.printer1||{})},printer2:{...defaultPrinters.printer2,...(d.printers.printer2||{})}}}cart=[];resetProduct();save();render();alert('Backup restored')}catch(err){alert('Invalid backup file')}finally{e.target.value=''}};
+$('restore').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!['products','sales','expenses','staff'].every(k=>Array.isArray(d[k])))throw Error();if(!confirm('Replace current data with this backup?'))return;products=d.products;sales=d.sales;expenses=d.expenses;staff=d.staff;salaryLog=Array.isArray(d.salaryLog)?d.salaryLog:staff.filter(s=>s.paidMonth&&s.paidAmount>0).map(s=>({id:uid(),staffId:s.id,name:s.name,month:s.paidMonth,date:s.paidMonth+'-01',time:'12:00 PM',amt:s.paidAmount,kind:'Monthly'}));if(d.printers){printers={active:d.printers.active||'printer1',printer1:{...defaultPrinters.printer1,...(d.printers.printer1||{})},printer2:{...defaultPrinters.printer2,...(d.printers.printer2||{})}}}cart=[];resetProduct();save();render();alert('Backup restored')}catch(err){alert('Invalid backup file')}finally{e.target.value=''}};
 function rows(d){return [...d.ss.map(s=>['Sale',s.date,s.customer+' / '+s.artNos,s.total]),...d.ee.map(e=>['Expense',e.date,e.cat,e.amt]),...d.ll.map(l=>['Salary',gb(l.date||dateISO()),l.name+' ('+(l.kind||'Partial')+')',l.amt])]}
 function report(monthly){const period=monthly?$('month').value:$('day').value;if(!period)return;const d=data(period,monthly);const rs=rows(d);$('print-report').innerHTML=`<h1>Rakib Shoe — ${monthly?'Monthly':'Daily'} Statement</h1><p>${esc(period)}</p>${summary(d).map(([a,b])=>`<p>${esc(a)}: ${esc(b)}</p>`).join('')}<table><thead><tr><th>Type</th><th>Date</th><th>Details</th><th>Amount</th></tr></thead><tbody>${rs.length?rs.map(r=>'<tr>'+r.map(v=>`<td>${esc(v)}</td>`).join('')+'</tr>').join(''):'<tr><td colspan="4">No transactions for this period</td></tr>'}</tbody></table>`;printMode('print-report')}
 function csv(){const m=$('month').value;if(!m)return;const d=data(m,true);const rs=[['Section','Date','Details','Amount BDT'],...summary(d).map(([a,b])=>['Summary',m,a,b]),...rows(d)];const quote=v=>{let s=String(v??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};download('rakib-shoe-'+m+'.csv','\ufeff'+rs.map(r=>r.map(quote).join(',')).join('\r\n'),'text/csv;charset=utf-8')}
