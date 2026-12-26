@@ -11,21 +11,19 @@
   <style>
     body { font-family: 'Inter', 'Hind Siliguri', sans-serif; }
     @media print {
-      body * { visibility: hidden; }
-      #receipt-area, #receipt-area * { visibility: visible; }
+      body { margin: 0; padding: 0; background: #fff; color: #000; }
+      body > :not(#receipt-area) { display: none !important; }
       #receipt-area {
-        position: fixed;
-        left: 0;
-        top: 0;
+        display: block !important;
         width: 48mm;
         padding: 2mm 1.5mm;
         font-size: 10px;
         line-height: 1.35;
         color: #000;
         background: #fff;
-        font-weight: 600;
+        font-weight: 700;
       }
-      @page { size: 48mm auto; margin: 0; }
+      @page { size: 58mm auto; margin: 0; }
     }
   </style>
 </head>
@@ -65,12 +63,16 @@
 
       <!-- DASHBOARD -->
       <section id="tab-dashboard" class="tab-content space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-2xl font-bold tracking-tight">Business Overview</h2>
             <p class="text-xs text-slate-400">Daily sales, profit, expenses, dues, staff salaries &amp; monthly summary</p>
           </div>
-          <button type="button" onclick="switchTab('pos')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow">+ New Bill &amp; Print</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="daily-date" type="date" class="px-3 py-2 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 text-xs font-medium" />
+            <button type="button" onclick="printDailyStatement()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold border border-slate-700">Daily PDF / Print</button>
+            <button type="button" onclick="switchTab('pos')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow">+ New Bill &amp; Print</button>
+          </div>
         </div>
 
         <div class="grid grid-cols-2 xl:grid-cols-6 gap-3.5">
@@ -117,7 +119,10 @@
           </div>
 
           <div class="bg-white dark:bg-[#111827] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3 text-sm">
-            <h3 class="font-bold text-base mb-2">Monthly Summary</h3>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <h3 class="font-bold text-base">Monthly Summary</h3>
+              <button type="button" onclick="printMonthlyStatement()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Monthly PDF</button>
+            </div>
             <div class="flex justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60"><span>Monthly Sales</span><strong id="month-sales" class="text-emerald-500">৳0</strong></div>
             <div class="flex justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60"><span>Monthly Expenses</span><strong id="month-expenses" class="text-rose-500">৳0</strong></div>
             <div class="flex justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60"><span>Monthly Salaries</span><strong id="month-salaries" class="text-sky-400">৳0</strong></div>
@@ -166,7 +171,7 @@
               </div>
             </div>
 
-            <button type="button" onclick="checkout(true)" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow">Complete Sale &amp; Print (48mm)</button>
+            <button type="button" onclick="checkout(true)" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow">Complete Sale &amp; RawBT Print</button>
             <button type="button" onclick="checkout(false)" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium">Complete Sale Only</button>
           </div>
         </div>
@@ -203,7 +208,7 @@
 
       <!-- SALES HISTORY -->
       <section id="tab-sales" class="tab-content hidden space-y-4">
-        <h2 class="text-xl font-bold">Sales History &amp; Safe Reprint</h2>
+        <h2 class="text-xl font-bold">Sales History &amp; Reprint</h2>
         <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 overflow-x-auto">
           <table class="w-full text-sm text-left">
             <thead class="bg-slate-50 dark:bg-slate-800/70 text-slate-500 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800">
@@ -262,7 +267,7 @@
         </div>
       </section>
 
-      <!-- SETTINGS, BACKUP & MONTHLY STATEMENT -->
+      <!-- SETTINGS, BACKUP & STATEMENTS -->
       <section id="tab-settings" class="tab-content hidden space-y-5">
         <div class="bg-white dark:bg-[#111827] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
           <h3 class="font-bold text-base">Backup &amp; Restore</h3>
@@ -277,12 +282,13 @@
         </div>
 
         <div class="bg-white dark:bg-[#111827] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
-          <h3 class="font-bold text-base">Monthly Statement (PDF / Print &amp; CSV)</h3>
-          <p class="text-xs text-slate-400">Generate a readable monthly statement for accounting, Excel/Google Sheets, or PDF saving.</p>
+          <h3 class="font-bold text-base">Daily &amp; Monthly Statements (PDF / Print &amp; CSV)</h3>
+          <p class="text-xs text-slate-400">Generate a readable daily or monthly statement for PDF saving, printing, or Excel/Google Sheets.</p>
           <div class="flex flex-wrap items-center gap-3">
             <input id="statement-month" type="month" onchange="renderStatementPreview()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-            <button type="button" onclick="printMonthlyStatement()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Print / Save PDF</button>
-            <button type="button" onclick="exportMonthlyCSV()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold">Export CSV (Excel)</button>
+            <button type="button" onclick="printDailyStatement()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold">Daily PDF / Print</button>
+            <button type="button" onclick="printMonthlyStatement()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Monthly PDF / Print</button>
+            <button type="button" onclick="exportMonthlyCSV()" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold">Export CSV (Excel)</button>
           </div>
           <div id="statement-preview" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-2 text-xs"></div>
         </div>
@@ -297,9 +303,10 @@
     <button type="button" onclick="switchTab('products')" class="mnav-btn flex flex-col items-center" data-tab="products">Stock</button>
     <button type="button" onclick="switchTab('dues')" class="mnav-btn flex flex-col items-center" data-tab="dues">Dues</button>
     <button type="button" onclick="switchTab('salaries')" class="mnav-btn flex flex-col items-center" data-tab="salaries">Salary</button>
+    <button type="button" onclick="switchTab('settings')" class="mnav-btn flex flex-col items-center" data-tab="settings">Stmt</button>
   </nav>
 
-  <!-- 48mm Thermal Receipt -->
+  <!-- Thermal Receipt Area -->
   <div id="receipt-area" class="hidden">
     <div style="text-align:center; font-weight:700; margin-bottom:4px;">
       <div style="font-size:13px;">BATA</div>
@@ -323,8 +330,17 @@
   </div>
 
   <script>
-    const CURRENT_MONTH = new Date().toISOString().slice(0, 7);
-    const TODAY_STR = new Date().toLocaleDateString('en-GB');
+    const nowObj = new Date();
+    const CURRENT_MONTH = nowObj.toISOString().slice(0, 7);
+    const TODAY_ISO = nowObj.toISOString().slice(0, 10);
+    const TODAY_STR = nowObj.toLocaleDateString('en-GB');
+
+    function isoToGbDate(isoStr) {
+      if (!isoStr) return TODAY_STR;
+      const parts = isoStr.split('-');
+      if (parts.length !== 3) return TODAY_STR;
+      return parts[2] + '/' + parts[1] + '/' + parts[0];
+    }
 
     function safeLoad(key, fallback) {
       try {
@@ -451,12 +467,38 @@
       document.getElementById('cart-total').innerText = '৳' + total;
     }
 
-    function reprintById(id) {
-      const sale = sales.find(s => s.id === id);
-      if (sale) printReceipt(sale);
+    function buildReceiptText(sale) {
+      return [
+        'BATA',
+        'Rakib Shoe',
+        'Alongkar ShoppingComplex',
+        'Under ground Floor',
+        'Shop No:30',
+        'Pahartoli Chottogram',
+        'Tell : 01750804210',
+        'Bkash : 01975657103',
+        '--------------------------------',
+        '* C.NAME : ' + sale.customer,
+        '* ART NO : ' + sale.artNos,
+        '* Amount : ' + sale.amount + 'tk',
+        '* Discount: ' + sale.discPct + '%',
+        '* Size No : ' + sale.sizes,
+        '* Pair No : ' + sale.pairs + 'pair',
+        '* Total Bil : ' + sale.total + 'tk',
+        '* Date No : ' + sale.date,
+        '--------------------------------',
+        'You will come again',
+        'Thank You........',
+        '\n\n'
+      ].join('\n');
     }
 
-    function printReceipt(sale) {
+    function reprintById(id, useSystemPrint) {
+      const sale = sales.find(s => s.id === id);
+      if (sale) printReceipt(sale, !!useSystemPrint);
+    }
+
+    function printReceipt(sale, forceSystemPrint) {
       document.getElementById('r-body').innerHTML =
         '<div>* C.NAME : ' + sale.customer + '</div>' +
         '<div>* ART NO : ' + sale.artNos + '</div>' +
@@ -466,6 +508,14 @@
         '<div>* Pair No : ' + sale.pairs + 'pair</div>' +
         '<div>* Total Bil : ' + sale.total + 'tk</div>' +
         '<div>* Date No : ' + sale.date + '</div>';
+
+      const isAndroid = /Android/i.test(navigator.userAgent);
+      if (isAndroid && !forceSystemPrint) {
+        const rawbtUrl = 'rawbt:data:text/plain;charset=utf-8,' + encodeURIComponent(buildReceiptText(sale));
+        window.location.href = rawbtUrl;
+        return;
+      }
+
       const area = document.getElementById('receipt-area');
       area.classList.remove('hidden');
       window.print();
@@ -508,7 +558,7 @@
       };
       sales.unshift(sale);
       saveAll();
-      if (shouldPrint) printReceipt(sale);
+      if (shouldPrint) printReceipt(sale, false);
 
       cart = [];
       document.getElementById('cust-phone').value = '';
@@ -589,6 +639,21 @@
       r.readAsText(file);
     }
 
+    function getDayData(isoStr) {
+      const gbDate = isoToGbDate(isoStr || TODAY_ISO);
+      const dSales = sales.filter(s => s.date === gbDate);
+      const dExpenses = expenses.filter(e => e.date === gbDate);
+
+      const salesTotal = dSales.reduce((a, b) => a + (b.total || 0), 0);
+      const costTotal = dSales.reduce((a, b) => a + (b.cost || 0), 0);
+      const dueTotal = dSales.reduce((a, b) => a + (b.due || 0), 0);
+      const expTotal = dExpenses.reduce((a, b) => a + (b.amt || 0), 0);
+      const grossProfit = salesTotal - costTotal;
+      const netProfit = grossProfit - expTotal;
+
+      return { gbDate, dSales, dExpenses, salesTotal, costTotal, dueTotal, expTotal, grossProfit, netProfit };
+    }
+
     function getMonthData(monthStr) {
       const m = monthStr || CURRENT_MONTH;
       const mSales = sales.filter(s => s.month === m);
@@ -604,6 +669,62 @@
       const netProfit = grossProfit - expTotal - salTotal;
 
       return { m, mSales, mExpenses, mStaff, salesTotal, costTotal, dueTotal, expTotal, salTotal, grossProfit, netProfit };
+    }
+
+    function openStatementWindow(title, periodLabel, cards, logRows) {
+      const win = window.open('', '_blank', 'width=820,height=920');
+      if (!win) return alert('Popup blocked — allow popups to print or save PDF.');
+
+      win.document.write(
+        '<html><head><title>' + title + ' - ' + periodLabel + '</title>' +
+        '<style>body{font-family:Arial,sans-serif;padding:24px;color:#111}h1,h3{margin:0 0 6px}table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}th{background:#f1f5f9}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.card{border:1px solid #cbd5e1;border-radius:8px;padding:10px}</style></head><body>' +
+        '<h1>Rakib Shoe — ' + title + '</h1>' +
+        '<div>Alongkar Shopping Complex, Under ground Floor, Shop No:30, Pahartoli, Chattogram | Period: <strong>' + periodLabel + '</strong></div>' +
+        '<div class="grid">' + cards + '</div>' +
+        '<h3>Transactions Log</h3>' +
+        '<table><thead><tr><th>Type</th><th>Date</th><th>Details</th><th>Amount (৳)</th></tr></thead><tbody>' + logRows + '</tbody></table>' +
+        '<script>window.print();<\/script></body></html>'
+      );
+      win.document.close();
+    }
+
+    function printDailyStatement() {
+      const dayInput = document.getElementById('daily-date');
+      const d = getDayData(dayInput && dayInput.value ? dayInput.value : TODAY_ISO);
+      const cards =
+        '<div class="card">Sales: <strong>৳' + d.salesTotal.toLocaleString() + '</strong></div>' +
+        '<div class="card">Gross Profit: <strong>৳' + d.grossProfit.toLocaleString() + '</strong></div>' +
+        '<div class="card">Expenses: <strong>৳' + d.expTotal.toLocaleString() + '</strong></div>' +
+        '<div class="card">Dues: <strong>৳' + d.dueTotal.toLocaleString() + '</strong></div>' +
+        '<div class="card">Bills: <strong>' + d.dSales.length + '</strong></div>' +
+        '<div class="card">Net Profit: <strong>৳' + d.netProfit.toLocaleString() + '</strong></div>';
+
+      const logRows = [
+        ...d.dSales.map(s => '<tr><td>Sale</td><td>' + s.date + '</td><td>' + s.customer + ' (ART: ' + s.artNos + ')</td><td>৳' + s.total + '</td></tr>'),
+        ...d.dExpenses.map(e => '<tr><td>Expense</td><td>' + e.date + '</td><td>' + e.cat + '</td><td>৳' + e.amt + '</td></tr>')
+      ].join('') || '<tr><td colspan="4">No sales or expenses recorded for this date.</td></tr>';
+
+      openStatementWindow('Daily Statement', d.gbDate, cards, logRows);
+    }
+
+    function printMonthlyStatement() {
+      const monthInput = document.getElementById('statement-month');
+      const d = getMonthData(monthInput && monthInput.value ? monthInput.value : CURRENT_MONTH);
+      const cards =
+        '<div class="card">Sales: <strong>৳' + d.salesTotal.toLocaleString() + '</strong></div>' +
+        '<div class="card">Gross Profit: <strong>৳' + d.grossProfit.toLocaleString() + '</strong></div>' +
+        '<div class="card">Expenses: <strong>৳' + d.expTotal.toLocaleString() + '</strong></div>' +
+        '<div class="card">Salaries: <strong>৳' + d.salTotal.toLocaleString() + '</strong></div>' +
+        '<div class="card">Pending Dues: <strong>৳' + d.dueTotal.toLocaleString() + '</strong></div>' +
+        '<div class="card">Net Profit: <strong>৳' + d.netProfit.toLocaleString() + '</strong></div>';
+
+      const logRows = [
+        ...d.mSales.map(s => '<tr><td>Sale</td><td>' + s.date + '</td><td>' + s.customer + ' (ART: ' + s.artNos + ')</td><td>৳' + s.total + '</td></tr>'),
+        ...d.mExpenses.map(e => '<tr><td>Expense</td><td>' + e.date + '</td><td>' + e.cat + '</td><td>৳' + e.amt + '</td></tr>'),
+        ...d.mStaff.map(st => '<tr><td>Salary</td><td>' + d.m + '</td><td>' + st.name + ' (' + st.role + ')</td><td>৳' + st.paidAmount + '</td></tr>')
+      ].join('') || '<tr><td colspan="4">No transactions recorded for this month.</td></tr>';
+
+      openStatementWindow('Monthly Statement', d.m, cards, logRows);
     }
 
     function renderStatementPreview() {
@@ -643,38 +764,6 @@
       a.href = URL.createObjectURL(blob);
       a.download = 'rakib-shoe-statement-' + d.m + '.csv';
       a.click();
-    }
-
-    function printMonthlyStatement() {
-      const monthInput = document.getElementById('statement-month');
-      const d = getMonthData(monthInput && monthInput.value ? monthInput.value : CURRENT_MONTH);
-      const win = window.open('', '_blank', 'width=800,height=900');
-      if (!win) return alert('Popup blocked — allow popups to print statement.');
-
-      const logRows = [
-        ...d.mSales.map(s => '<tr><td>Sale</td><td>' + s.date + '</td><td>' + s.customer + ' (ART: ' + s.artNos + ')</td><td>৳' + s.total + '</td></tr>'),
-        ...d.mExpenses.map(e => '<tr><td>Expense</td><td>' + e.date + '</td><td>' + e.cat + '</td><td>৳' + e.amt + '</td></tr>'),
-        ...d.mStaff.map(st => '<tr><td>Salary</td><td>' + d.m + '</td><td>' + st.name + ' (' + st.role + ')</td><td>৳' + st.paidAmount + '</td></tr>')
-      ].join('') || '<tr><td colspan="4">No transactions recorded for this month.</td></tr>';
-
-      win.document.write(
-        '<html><head><title>Rakib Shoe Statement ' + d.m + '</title>' +
-        '<style>body{font-family:Arial,sans-serif;padding:24px;color:#111}h1,h3{margin:0 0 6px}table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}th{background:#f1f5f9}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.card{border:1px solid #cbd5e1;border-radius:8px;padding:10px}</style></head><body>' +
-        '<h1>Rakib Shoe — Monthly Statement</h1>' +
-        '<div>Alongkar Shopping Complex, Under ground Floor, Shop No:30, Pahartoli, Chattogram | Month: <strong>' + d.m + '</strong></div>' +
-        '<div class="grid">' +
-          '<div class="card">Sales: <strong>৳' + d.salesTotal.toLocaleString() + '</strong></div>' +
-          '<div class="card">Gross Profit: <strong>৳' + d.grossProfit.toLocaleString() + '</strong></div>' +
-          '<div class="card">Expenses: <strong>৳' + d.expTotal.toLocaleString() + '</strong></div>' +
-          '<div class="card">Salaries: <strong>৳' + d.salTotal.toLocaleString() + '</strong></div>' +
-          '<div class="card">Pending Dues: <strong>৳' + d.dueTotal.toLocaleString() + '</strong></div>' +
-          '<div class="card">Net Profit: <strong>৳' + d.netProfit.toLocaleString() + '</strong></div>' +
-        '</div>' +
-        '<h3>Sales, Expenses &amp; Salaries Log</h3>' +
-        '<table><thead><tr><th>Type</th><th>Date</th><th>Details</th><th>Amount (৳)</th></tr></thead><tbody>' + logRows + '</tbody></table>' +
-        '<script>window.print();<\/script></body></html>'
-      );
-      win.document.close();
     }
 
     function renderPosGrid() {
@@ -719,17 +808,18 @@
     }
 
     function renderAll() {
-      const todaySales = sales.filter(s => s.date === TODAY_STR).reduce((a, b) => a + b.total, 0);
-      const todayCost = sales.filter(s => s.date === TODAY_STR).reduce((a, b) => a + b.cost, 0);
-      const todayExp = expenses.filter(e => e.date === TODAY_STR).reduce((a, b) => a + b.amt, 0);
+      const dayInput = document.getElementById('daily-date');
+      if (dayInput && !dayInput.value) dayInput.value = TODAY_ISO;
+      const day = getDayData(dayInput ? dayInput.value : TODAY_ISO);
+
       const totalDues = sales.reduce((a, b) => a + (b.due || 0), 0);
       const totalStock = products.reduce((a, b) => a + (b.stock || 0), 0);
       const d = getMonthData(CURRENT_MONTH);
 
-      document.getElementById('kpi-today-sales').innerText = '৳' + todaySales.toLocaleString();
-      document.getElementById('kpi-today-count').innerText = sales.filter(s => s.date === TODAY_STR).length + ' bills';
-      document.getElementById('kpi-gross-profit').innerText = '৳' + (todaySales - todayCost).toLocaleString();
-      document.getElementById('kpi-expenses').innerText = '৳' + todayExp.toLocaleString();
+      document.getElementById('kpi-today-sales').innerText = '৳' + day.salesTotal.toLocaleString();
+      document.getElementById('kpi-today-count').innerText = day.dSales.length + ' bills';
+      document.getElementById('kpi-gross-profit').innerText = '৳' + day.grossProfit.toLocaleString();
+      document.getElementById('kpi-expenses').innerText = '৳' + day.expTotal.toLocaleString();
       document.getElementById('kpi-dues').innerText = '৳' + totalDues.toLocaleString();
       document.getElementById('kpi-salaries').innerText = '৳' + d.salTotal.toLocaleString();
       document.getElementById('kpi-net-profit').innerText = '৳' + d.netProfit.toLocaleString();
@@ -766,7 +856,10 @@
           '<td class="p-3 font-bold text-emerald-500">৳' + s.total + '</td>' +
           '<td class="p-3">৳' + (s.paid ?? s.total) + '</td>' +
           '<td class="p-3 text-amber-500">৳' + (s.due ?? 0) + '</td>' +
-          '<td class="p-3"><button type="button" onclick="reprintById(' + s.id + ')" class="px-3 py-1 rounded-lg bg-slate-800 text-white text-xs">Print</button></td>' +
+          '<td class="p-3 flex gap-1.5">' +
+            '<button type="button" onclick="reprintById(' + s.id + ', false)" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs">RawBT</button>' +
+            '<button type="button" onclick="reprintById(' + s.id + ', true)" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white text-xs">Sys Print</button>' +
+          '</td>' +
         '</tr>'
       ).join('');
 
