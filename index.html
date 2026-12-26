@@ -4,33 +4,43 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rakib Shoe — POS</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font:15px/1.5 Arial,sans-serif;background:#0b1120;color:#e2e8f0}body.light{background:#f1f5f9;color:#172033}header,nav{background:#0f172a;color:white;padding:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}header{position:sticky;top:0;z-index:5;justify-content:space-between}h1,h2,h3,p{margin:0 0 8px}h1{font-size:21px}h2{font-size:23px}small,.muted{color:#94a3b8}button,input,select{font:inherit;border:1px solid #64748b;border-radius:9px;padding:9px;color:inherit;background:transparent;max-width:100%}input,select{background:#1e293b;color:white;min-width:0}select option{background:#1e293b}button{cursor:pointer;background:#334155;color:white}button:hover{filter:brightness(1.15)}button:disabled{opacity:.5;cursor:not-allowed}.green,.active{background:#059669;color:white;border-color:#059669}.red{background:#be123c}.blue{background:#0369a1}main{max-width:1200px;margin:auto;padding:16px 14px 90px}.panel,.tile{background:#111c30;border:1px solid #334155;border-radius:14px;padding:15px;margin-bottom:12px}.light .panel,.light .tile{background:white;border-color:#cbd5e1}.light input,.light select{background:white;color:#172033}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.stack{display:grid;gap:9px}.split{display:grid;grid-template-columns:2fr 1fr;gap:14px}.hidden,[hidden]{display:none!important}.tile strong{font-size:22px;color:#34d399;display:block}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:left;padding:9px;border-bottom:1px solid #64748b}th{font-size:13px;color:#94a3b8}.product{display:flex;flex-direction:column;align-items:stretch;text-align:left;background:#1e293b}.product img{width:100%;height:100px;object-fit:cover;border-radius:7px}.light .product{background:#334155}.product b{color:#6ee7b7}.line{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #475569}.danger{color:#fb7185}label{font-size:13px;display:grid;gap:4px}#receipt-area{display:none}#print-report{display:none}nav{position:sticky;top:66px;z-index:4}nav button{font-size:13px;padding:7px 10px}#notice{color:#fbbf24;font-size:13px} @media(max-width:750px){.split{grid-template-columns:1fr}nav{position:static}main{padding:10px 10px 40px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media print{html,body{background:#fff!important;color:#000!important;margin:0!important;padding:0!important;width:100%!important}body>*{display:none!important}body.print-receipt #receipt-area{display:block!important;width:100%!important;max-width:76mm!important;padding:2mm!important;margin:0!important;font:10pt/1.35 Arial,sans-serif!important;font-weight:600!important;color:#000!important;overflow-wrap:anywhere!important;word-break:break-word!important}body.print-report #print-report{display:block!important;padding:8px;color:#000}#print-report table{white-space:normal}#print-report td,#print-report th{border:1px solid #888}#receipt-area div{margin:0 0 2px} @page{size:auto;margin:0}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 Arial,sans-serif;background:#0b1120;color:#e2e8f0}body.light{background:#f1f5f9;color:#172033}header,nav{background:#0f172a;color:white;padding:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}header{position:sticky;top:0;z-index:5;justify-content:space-between}h1,h2,h3,p{margin:0 0 8px}h1{font-size:21px}h2{font-size:23px}small,.muted{color:#94a3b8}button,input,select{font:inherit;border:1px solid #64748b;border-radius:9px;padding:9px;color:inherit;background:transparent;max-width:100%}input,select{background:#1e293b;color:white;min-width:0}select option{background:#1e293b}button{cursor:pointer;background:#334155;color:white}button:hover{filter:brightness(1.15)}button:disabled{opacity:.5;cursor:not-allowed}.green,.active{background:#059669;color:white;border-color:#059669}.red{background:#be123c}.blue{background:#0369a1}main{max-width:1200px;margin:auto;padding:16px 14px 90px}.panel,.tile{background:#111c30;border:1px solid #334155;border-radius:14px;padding:15px;margin-bottom:12px}.light .panel,.light .tile{background:white;border-color:#cbd5e1}.light input,.light select{background:white;color:#172033}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.stack{display:grid;gap:9px}.split{display:grid;grid-template-columns:2fr 1fr;gap:14px}.hidden,[hidden]{display:none!important}.tile strong{font-size:22px;color:#34d399;display:block}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:left;padding:9px;border-bottom:1px solid #64748b}th{font-size:13px;color:#94a3b8}.product{display:flex;flex-direction:column;align-items:stretch;text-align:left;background:#1e293b}.product img{width:100%;height:100px;object-fit:cover;border-radius:7px}.light .product{background:#334155}.product b{color:#6ee7b7}.line{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #475569}.danger{color:#fb7185}label{font-size:13px;display:grid;gap:4px}#receipt-area{display:none}#print-report{display:none}nav{position:sticky;top:66px;z-index:4}nav button{font-size:13px;padding:7px 10px}#notice{color:#fbbf24;font-size:13px}
+@media(max-width:750px){.split{grid-template-columns:1fr}nav{position:static}main{padding:10px 10px 40px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 #receipt-area.open{display:block;position:fixed;inset:0;z-index:10000;background:#e2e8f0;color:#111;overflow:auto;padding:14px}
 .receipt-tools{display:flex;gap:10px;justify-content:center;margin:0 auto 14px;max-width:80mm}
 .receipt-tools button{background:#334155;color:white}
 .receipt-tools button:first-child{background:#059669}
-.receipt-paper{background:white;color:black;width:100%;max-width:72mm;margin:0 auto;padding:3mm 2mm;font:600 12pt/1.35 Arial,sans-serif;overflow-wrap:anywhere;text-align:left}
+.receipt-paper{background:white;color:black;width:100%;max-width:72mm;margin:0 auto;padding:3mm 2mm;font:600 12pt/1.35 Arial,"Noto Sans Bengali",sans-serif;overflow-wrap:anywhere;text-align:left}
 .receipt-paper .center{text-align:center}
 .receipt-paper .brand{font-size:17pt;font-weight:800}
 .receipt-paper .rule{border-top:1px dashed black;margin:3mm 0}
 .receipt-paper .rline{margin:1mm 0}
+
 @media print{
- body.print-receipt #receipt-area.open{display:block!important;position:static!important;inset:auto!important;overflow:visible!important;background:white!important;color:black!important;width:100%!important;max-width:none!important;padding:0!important;margin:0!important}
- body.print-receipt .receipt-tools{display:none!important}
- body.print-receipt .receipt-paper{display:block!important;width:100%!important;max-width:72mm!important;margin:0 auto!important;padding:1mm 2mm!important;background:white!important;color:black!important;font:600 12pt/1.35 Arial,sans-serif!important;overflow:visible!important}
- body.print-receipt .receipt-paper .brand{font-size:17pt!important;font-weight:800!important}
+  html,body{background:#fff!important;color:#000!important;margin:0!important;padding:0!important;width:100%!important;height:auto!important;overflow:visible!important}
+  header,nav,main,#notice{display:none!important}
+  #receipt-area,#print-report{display:none!important}
+  body.print-receipt #receipt-area,
+  body.print-receipt #receipt-area.open{display:block!important;position:static!important;inset:auto!important;overflow:visible!important;background:#fff!important;color:#000!important;width:100%!important;max-width:76mm!important;padding:2mm!important;margin:0 auto!important;font:600 10pt/1.35 Arial,sans-serif!important}
+  body.print-receipt .receipt-tools{display:none!important}
+  body.print-receipt .receipt-paper{display:block!important;width:100%!important;max-width:72mm!important;margin:0 auto!important;padding:1mm 2mm!important;background:#fff!important;color:#000!important;font:600 12pt/1.35 Arial,"Noto Sans Bengali",sans-serif!important;overflow:visible!important}
+  body.print-receipt .receipt-paper .brand{font-size:17pt!important;font-weight:800!important}
+  body.print-report #print-report{display:block!important;position:static!important;width:100%!important;padding:6mm!important;margin:0!important;background:#fff!important;color:#000!important;font:12pt/1.45 Arial,sans-serif!important}
+  body.print-report #print-report h1,
+  body.print-report #print-report p,
+  body.print-report #print-report table,
+  body.print-report #print-report td,
+  body.print-report #print-report th{color:#000!important;background:#fff!important}
+  body.print-report #print-report table{width:100%!important;border-collapse:collapse!important;white-space:normal!important;margin-top:8px!important}
+  body.print-report #print-report td,
+  body.print-report #print-report th{border:1px solid #333!important;padding:6px!important;text-align:left!important}
+  @page{size:auto;margin:6mm}
 }
 </style>
 </head>
 <body>
-<header>
-  <div><h1>Rakib Shoe</h1><small>Pahartoli, Chattogram · BDT</small></div>
-  <div class="row">
-    <button onclick="backup()">Backup</button>
-    <button onclick="theme()">Theme</button>
-  </div>
-</header>
+<header><div><h1>Rakib Shoe</h1><small>Pahartoli, Chattogram · BDT</small></div><div class="row"><button onclick="backup()">Backup</button><button onclick="theme()">Theme</button></div></header>
 <nav id="nav"></nav>
 <main>
 <div id="notice"></div>
@@ -41,10 +51,9 @@
 <section id="dues" hidden><h2>Customer Dues</h2><div class="panel scroll"><table><thead><tr><th>Date</th><th>Customer</th><th>Total</th><th>Paid</th><th>Due</th><th>Collect</th></tr></thead><tbody id="dueRows"></tbody></table></div></section>
 <section id="expenses" hidden><h2>Expenses</h2><form id="expenseForm" class="panel row"><label>Category<input id="ecat" required></label><label>Amount (৳)<input id="eamt" type="number" min="0.01" step="0.01" required></label><label>Date<input id="edate" type="date" required></label><button class="green">Add expense</button></form><div class="panel scroll"><table><thead><tr><th>Date</th><th>Category</th><th>Amount</th></tr></thead><tbody id="expenseRows"></tbody></table></div></section>
 <section id="salaries" hidden><h2>Staff &amp; Salaries</h2><form id="staffForm" class="panel row"><label>Name<input id="sname" required></label><label>Role<input id="srole" required></label><label>Monthly salary<input id="salary" type="number" min="0.01" step="0.01" required></label><button class="green">Add staff</button></form><div class="panel scroll"><table><thead><tr><th>Name</th><th>Role</th><th>Salary</th><th>Paid this month</th><th>Action</th></tr></thead><tbody id="staffRows"></tbody></table></div></section>
-<section id="settings" hidden><h2>Backup &amp; Settings</h2><div class="panel stack"><p>Data is saved in this browser only. Download JSON backups regularly. Restore replaces current data.</p><button class="green" onclick="backup()">Download JSON backup</button><label>Restore backup<input id="restore" type="file" accept=".json,application/json"></label><p>Use the dashboard to print statements or export CSV. Browser printing can also save as PDF.</p></div></section>
+<section id="settings" hidden><h2>Backup &amp; Settings</h2><div class="panel stack"><p>Data is saved in this browser only. Download backups regularly. Restore replaces current data.</p><button class="green" onclick="backup()">Download JSON backup</button><label>Restore backup<input id="restore" type="file" accept=".json,application/json"></label><p>Use the dashboard to print statements or export CSV. Browser printing can also save as PDF.</p></div></section>
 </main>
 <div id="receipt-area"></div><div id="print-report"></div>
-
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -59,13 +68,8 @@ function load(k){try{return JSON.parse(localStorage.getItem('rs_v4_'+k)||'[]')}c
 let products=load('products'),sales=load('sales'),expenses=load('expenses'),staff=load('staff');
 let salaryLog=load('salaryLog'),cart=[],editId=null;
 if(!salaryLog.length)salaryLog=staff.filter(s=>s.paidMonth&&s.paidAmount>0).map(s=>({id:uid(),staffId:s.id,name:s.name,month:s.paidMonth,date:s.paidMonth+'-01',amt:s.paidAmount}));
+function save(){try{localStorage.setItem('rs_v4_data',JSON.stringify({products,sales,expenses,staff,salaryLog}));return true}catch(e){alert('Storage full or unavailable. Export a backup immediately.');return false}}
 try{const raw=localStorage.getItem('rs_v4_data');if(raw){const d=JSON.parse(raw);products=d.products||[];sales=d.sales||[];expenses=d.expenses||[];staff=d.staff||[];salaryLog=d.salaryLog||[]}}catch(e){$('notice').textContent='Saved data could not be read. Restore a backup.'}
-
-function save(){
-  const payload={products,sales,expenses,staff,salaryLog};
-  try{localStorage.setItem('rs_v4_data',JSON.stringify(payload));return true}catch(e){alert('Storage full or unavailable. Export a backup immediately.');return false}
-}
-
 function theme(){document.body.classList.toggle('light')}
 const tabs=[['dashboard','Dashboard'],['pos','POS'],['products','Inventory'],['sales','Sales'],['dues','Dues'],['expenses','Expenses'],['salaries','Staff'],['settings','Settings']];
 $('nav').innerHTML=tabs.map(([id,name])=>`<button data-tab="${id}" onclick="tab('${id}')">${name}</button>`).join('');
@@ -83,7 +87,7 @@ function changeQty(i,n){const c=cart[i];if(!c)return;const p=products.find(p=>p.
 function cartView(){const t=totals();$('cart').innerHTML=cart.map((c,i)=>`<div class="line"><div>${esc(c.name)}<br><small>${esc(c.size)} · ${esc(c.colour)} · ${money(c.price*c.qty)}</small></div><div class="row"><button onclick="changeQty(${i},-1)">−</button>${c.qty}<button onclick="changeQty(${i},1)">+</button></div></div>`).join('')||'<small>Cart is empty</small>';$('total').innerHTML=`Subtotal: ${money(t.sub)}<br><strong>Total: ${money(t.total)}</strong>`}
 function resetProduct(){editId=null;$('productForm').reset();$('productTitle').textContent='Add shoe variant'}
 function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;editId=id;[['pname','name'],['part','art'],['psize','size'],['pcolour','colour'],['pcost','cost'],['pprice','price'],['pstock','stock']].forEach(([a,b])=>$(a).value=p[b]);$('pimage').value='';$('productTitle').textContent='Edit variant';$('productTitle').scrollIntoView()}
-function photo(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),scale=Math.min(1,360/Math.max(img.width,img.height));c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));c.getContext('2d').drawImage(img,0,0,c.width,c.height);resolve(c.toDataURL('image/jpeg',0.65))};img.onerror=reject;img.src=r.result};r.onerror=reject;r.readAsDataURL(file)})}
+function photo(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),scale=Math.min(1,500/Math.max(img.width,img.height));c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));c.getContext('2d').drawImage(img,0,0,c.width,c.height);resolve(c.toDataURL('image/jpeg',0.75))};img.onerror=reject;img.src=r.result};r.onerror=reject;r.readAsDataURL(file)})}
 $('productForm').onsubmit=async e=>{e.preventDefault();const old=products.find(p=>p.id===editId);const p={id:old?old.id:uid(),name:$('pname').value.trim(),art:$('part').value.trim(),size:$('psize').value.trim(),colour:$('pcolour').value.trim(),cost:+$('pcost').value,price:+$('pprice').value,stock:+$('pstock').value,image:old?.image||''};if(!p.name||!p.art||!p.size||!p.colour)return alert('Fill all fields');const file=$('pimage').files[0];try{if(file)p.image=await photo(file)}catch(err){return alert('Unable to read photo')};if(old)Object.assign(old,p);else products.unshift(p);if(cart.some(c=>c.id===p.id))cart=cart.filter(c=>c.id!==p.id);save();resetProduct();render()};
 function delProduct(id){if(confirm('Delete this variant?')){products=products.filter(p=>p.id!==id);cart=cart.filter(c=>c.id!==id);save();render()}}
 function checkout(){if(!cart.length)return alert('Cart is empty');const t=totals();if(!t.valid)return alert('Discount must be 0–100');const paid=$('paid').value===''?t.total:Number($('paid').value);if(!Number.isFinite(paid)||paid<0||paid>t.total)return alert('Paid amount must be between zero and total');const customer=$('customer').value.trim()||'Walk-in';if(paid<t.total&&customer==='Walk-in')return alert('Enter customer name or phone for a due sale');if(cart.some(c=>{const p=products.find(p=>p.id===c.id);return !p||p.stock<c.qty||p.price!==c.price||p.cost!==c.cost}))return alert('Stock or price changed. Rebuild cart.');const iso=dateISO();const s={id:uid(),iso,date:gb(iso),month:iso.slice(0,7),customer,method:$('method').value,items:cart.map(c=>({...c,image:undefined})),artNos:cart.map(c=>c.art).join(', '),sizes:cart.map(c=>c.size).join(', '),pairs:sum(cart,c=>c.qty),amount:t.sub,cost:round(sum(cart,c=>c.cost*c.qty)),discPct:t.pct,total:t.total,paid:round(paid),due:round(t.total-paid)};cart.forEach(c=>products.find(p=>p.id===c.id).stock-=c.qty);sales.unshift(s);const ok=save();cart=[];$('customer').value='';$('paid').value='';$('discount').value=0;render();if(ok)receipt(s)}
@@ -113,7 +117,7 @@ function printMode(mode){
   let finished=false;
   const cleanup=()=>{if(finished)return;finished=true;document.body.classList.remove(mode);window.removeEventListener('afterprint',cleanup)};
   window.addEventListener('afterprint',cleanup,{once:true});
-  requestAnimationFrame(()=>setTimeout(()=>{try{window.print()}catch(e){cleanup();alert('Print could not start. Open this page in Chrome and use the browser menu > Print.')}},150));
+  requestAnimationFrame(()=>setTimeout(()=>{try{window.print()}catch(e){cleanup();alert('Print could not start. Open this page in Chrome and use the browser menu > Print.')}},250));
   setTimeout(()=>{if(!finished && !window.matchMedia('print').matches)cleanup()},120000);
 }
 function collect(id){const s=sales.find(s=>s.id===id);if(!s||s.due<=0)return;const v=prompt('Collect from '+s.customer+' (max '+s.due+')');if(v===null)return;const n=Number(v);if(!Number.isFinite(n)||n<=0||n>s.due)return alert('Invalid amount');s.paid=round((s.paid||0)+n);s.due=round(s.due-n);(s.collections??=[]).push({date:dateISO(),amt:n});save();render()}
@@ -130,7 +134,7 @@ function download(name,content,type){const url=URL.createObjectURL(new Blob([con
 function backup(){download('rakib-shoe-'+dateISO()+'.json',JSON.stringify({version:5,products,sales,expenses,staff,salaryLog},null,2),'application/json')}
 $('restore').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!['products','sales','expenses','staff'].every(k=>Array.isArray(d[k])))throw Error();if(!confirm('Replace current data with this backup?'))return;products=d.products;sales=d.sales;expenses=d.expenses;staff=d.staff;salaryLog=Array.isArray(d.salaryLog)?d.salaryLog:staff.filter(s=>s.paidMonth&&s.paidAmount>0).map(s=>({id:uid(),staffId:s.id,name:s.name,month:s.paidMonth,date:s.paidMonth+'-01',amt:s.paidAmount}));cart=[];resetProduct();save();render();alert('Backup restored')}catch(err){alert('Invalid backup file')}finally{e.target.value=''}};
 function rows(d){return [...d.ss.map(s=>['Sale',s.date,s.customer+' / '+s.artNos,s.total]),...d.ee.map(e=>['Expense',e.date,e.cat,e.amt]),...d.ll.map(l=>['Salary',l.date,l.name,l.amt])]}
-function report(monthly){const period=monthly?$('month').value:$('day').value;if(!period)return;const d=data(period,monthly);$('print-report').innerHTML=`<h1>Rakib Shoe — ${monthly?'Monthly':'Daily'} Statement</h1><p>${esc(period)}</p>${summary(d).map(([a,b])=>`<p>${esc(a)}: ${esc(b)}</p>`).join('')}<table><thead><tr><th>Type</th><th>Date</th><th>Details</th><th>Amount</th></tr></thead><tbody>${rows(d).map(r=>'<tr>'+r.map(v=>`<td>${esc(v)}</td>`).join('')+'</tr>').join('')}</tbody></table>`;printMode('print-report')}
+function report(monthly){const period=monthly?$('month').value:$('day').value;if(!period)return;const d=data(period,monthly);const rs=rows(d);$('print-report').innerHTML=`<h1>Rakib Shoe — ${monthly?'Monthly':'Daily'} Statement</h1><p>${esc(period)}</p>${summary(d).map(([a,b])=>`<p>${esc(a)}: ${esc(b)}</p>`).join('')}<table><thead><tr><th>Type</th><th>Date</th><th>Details</th><th>Amount</th></tr></thead><tbody>${rs.length?rs.map(r=>'<tr>'+r.map(v=>`<td>${esc(v)}</td>`).join('')+'</tr>').join(''):'<tr><td colspan="4">No transactions for this period</td></tr>'}</tbody></table>`;printMode('print-report')}
 function csv(){const m=$('month').value;if(!m)return;const d=data(m,true);const rs=[['Section','Date','Details','Amount BDT'],...summary(d).map(([a,b])=>['Summary',m,a,b]),...rows(d)];const quote=v=>{let s=String(v??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};download('rakib-shoe-'+m+'.csv','\ufeff'+rs.map(r=>r.map(quote).join(',')).join('\r\n'),'text/csv;charset=utf-8')}
 tab('dashboard');
 </script>
