@@ -1,439 +1,621 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="bn" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rakib Shoe — Business Management System</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Inter', 'Hind Siliguri', sans-serif; }
+    .scrollbar-hide::-webkit-scrollbar { display: none; }
     @media print {
       body * { visibility: hidden; }
       #receipt-area, #receipt-area * { visibility: visible; }
       #receipt-area {
-        position: absolute;
+        position: fixed;
         left: 0;
         top: 0;
         width: 48mm;
-        padding: 2mm;
+        padding: 2mm 1.5mm;
         font-size: 10px;
-        line-height: 1.3;
+        line-height: 1.35;
         color: #000;
+        background: #fff;
+        font-weight: 600;
       }
       @page { size: 48mm auto; margin: 0; }
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
+<body class="bg-slate-100 dark:bg-[#0b1120] text-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors">
 
-  <!-- Top Header -->
-  <header class="bg-[#0F172A] text-white px-4 py-3 flex items-center justify-between shadow-md sticky top-0 z-30">
+  <!-- Top Navbar -->
+  <header class="bg-[#0f172a] text-white px-4 sm:px-6 py-3 border-b border-slate-800 sticky top-0 z-30 flex items-center justify-between gap-3">
     <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-lg bg-emerald-500 flex items-center justify-center font-bold text-lg">R</div>
+      <div class="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center font-bold text-lg shadow">RS</div>
       <div>
         <h1 class="font-bold text-base leading-tight">Rakib Shoe</h1>
-        <p class="text-[11px] text-slate-300">Business Management System</p>
+        <p class="text-[11px] text-slate-400">Pahartali, Chattogram · BDT (৳)</p>
       </div>
     </div>
+
     <div class="flex items-center gap-2 text-xs">
-      <span id="current-date" class="hidden sm:inline text-slate-300"></span>
-      <span class="bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 px-2 py-1 rounded-full">Online</span>
+      <span id="live-clock" class="hidden md:inline px-3 py-1.5 rounded-lg bg-slate-800/90 text-slate-300 border border-slate-700"></span>
+      <button onclick="toggleTheme()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 font-medium">🌗 Theme</button>
     </div>
   </header>
 
-  <!-- Main Container -->
-  <div class="flex-1 flex flex-col md:flex-row">
-    <!-- Desktop Sidebar -->
-    <aside class="hidden md:flex flex-col w-56 bg-[#0F172A] text-slate-300 p-3 gap-1 shrink-0">
-      <button onclick="switchTab('dashboard')" class="nav-btn active flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium bg-emerald-600 text-white" data-tab="dashboard">📊 Dashboard</button>
-      <button onclick="switchTab('pos')" class="nav-btn flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800" data-tab="pos">🛒 POS Billing</button>
-      <button onclick="switchTab('inventory')" class="nav-btn flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800" data-tab="inventory">👟 Inventory</button>
-      <button onclick="switchTab('sales')" class="nav-btn flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800" data-tab="sales">🧾 Sales History</button>
-      <button onclick="switchTab('customers')" class="nav-btn flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800" data-tab="customers">👥 Customers & Due</button>
-      <button onclick="switchTab('expenses')" class="nav-btn flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium hover:bg-slate-800" data-tab="expenses">💸 Expenses</button>
+  <div class="flex-1 flex flex-col lg:flex-row">
+    <!-- Sidebar -->
+    <aside class="hidden lg:flex flex-col w-60 bg-[#0f172a] text-slate-300 p-3 gap-1 border-r border-slate-800 shrink-0">
+      <button onclick="switchTab('dashboard')" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-emerald-600 text-white" data-tab="dashboard">📊 Dashboard</button>
+      <button onclick="switchTab('pos')" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800" data-tab="pos">🛒 POS Billing</button>
+      <button onclick="switchTab('products')" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800" data-tab="products">👟 Inventory & Sizes</button>
+      <button onclick="switchTab('sales')" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800" data-tab="sales">🧾 Sales History</button>
+      <button onclick="switchTab('expenses')" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800" data-tab="expenses">💸 Expenses</button>
+      <button onclick="switchTab('salaries')" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800" data-tab="salaries">👥 Staff & Salaries</button>
     </aside>
 
-    <!-- Content Area -->
-    <main class="flex-1 p-4 pb-24 md:pb-6 max-w-6xl w-full mx-auto">
+    <!-- Main Content -->
+    <main class="flex-1 p-4 sm:p-6 pb-24 lg:pb-8 max-w-7xl w-full mx-auto space-y-6">
 
-      <!-- DASHBOARD TAB -->
-      <section id="tab-dashboard" class="tab-content space-y-4">
-        <h2 class="text-xl font-bold text-slate-800">Business Overview</h2>
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-            <p class="text-xs text-slate-500">আজকের বিক্রি (Today's Sales)</p>
-            <p id="stat-today-sales" class="text-2xl font-bold text-slate-900 mt-1">৳0</p>
+      <!-- DASHBOARD -->
+      <section id="tab-dashboard" class="tab-content space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight">Business Overview</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Daily sales, profit, expenses, staff salaries & monthly summary</p>
           </div>
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-            <p class="text-xs text-slate-500">মোট স্টক (Stock Pairs)</p>
-            <p id="stat-stock-pairs" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
+          <button onclick="switchTab('pos')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow">+ New Bill & Receipt</button>
+        </div>
+
+        <!-- Daily KPI Cards -->
+        <div class="grid grid-cols-2 xl:grid-cols-5 gap-3.5">
+          <div class="bg-white dark:bg-[#111827] p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <p class="text-xs text-slate-500 dark:text-slate-400">Today's Sales</p>
+            <p id="kpi-today-sales" class="text-2xl font-bold text-emerald-500 mt-1">৳0</p>
+            <p id="kpi-today-count" class="text-[11px] text-slate-400 mt-1">0 bills</p>
           </div>
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-            <p class="text-xs text-slate-500">মোট বাকি (Customer Dues)</p>
-            <p id="stat-total-due" class="text-2xl font-bold text-amber-600 mt-1">৳0</p>
+          <div class="bg-white dark:bg-[#111827] p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <p class="text-xs text-slate-500 dark:text-slate-400">Gross Profit</p>
+            <p id="kpi-gross-profit" class="text-2xl font-bold mt-1">৳0</p>
+            <p class="text-[11px] text-slate-400 mt-1">Sales − COGS</p>
           </div>
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-            <p class="text-xs text-slate-500">আজকের খরচ (Expenses)</p>
-            <p id="stat-expenses" class="text-2xl font-bold text-rose-600 mt-1">৳0</p>
+          <div class="bg-white dark:bg-[#111827] p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <p class="text-xs text-slate-500 dark:text-slate-400">Expenses</p>
+            <p id="kpi-expenses" class="text-2xl font-bold text-rose-500 mt-1">৳0</p>
+            <p class="text-[11px] text-slate-400 mt-1">Operating cost</p>
+          </div>
+          <div class="bg-white dark:bg-[#111827] p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <p class="text-xs text-slate-500 dark:text-slate-400">Staff Salaries</p>
+            <p id="kpi-salaries" class="text-2xl font-bold text-amber-500 mt-1">৳0</p>
+            <p class="text-[11px] text-slate-400 mt-1">Paid this month</p>
+          </div>
+          <div class="col-span-2 xl:col-span-1 bg-white dark:bg-[#111827] p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <p class="text-xs text-slate-500 dark:text-slate-400">Net Profit</p>
+            <p id="kpi-net-profit" class="text-2xl font-bold text-emerald-400 mt-1">৳0</p>
+            <p class="text-[11px] text-slate-400 mt-1">After exp & salary</p>
           </div>
         </div>
 
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-          <h3 class="font-semibold text-slate-800 mb-3">সাম্প্রতিক বিক্রি (Recent Sales)</h3>
-          <div id="recent-sales-list" class="text-sm text-slate-500">এখনো কোনো বিক্রি হয়নি। POS Billing থেকে নতুন বিল করুন।</div>
+        <!-- Monthly Overview Cards + Chart -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="lg:col-span-2 bg-white dark:bg-[#111827] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-base">Monthly Overview (Sales vs Profit vs Expenses)</h3>
+              <span class="text-xs text-slate-400">BDT (৳)</span>
+            </div>
+            <div class="h-64">
+              <canvas id="monthlyChart"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-[#111827] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between space-y-4">
+            <h3 class="font-bold text-base">Monthly Summary</h3>
+            <div class="space-y-3 text-sm">
+              <div class="flex justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                <span class="text-slate-500 dark:text-slate-400">Monthly Sales</span>
+                <strong id="month-sales" class="text-emerald-500">৳0</strong>
+              </div>
+              <div class="flex justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                <span class="text-slate-500 dark:text-slate-400">Monthly Expenses</span>
+                <strong id="month-expenses" class="text-rose-500">৳0</strong>
+              </div>
+              <div class="flex justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+                <span class="text-slate-500 dark:text-slate-400">Monthly Salaries</span>
+                <strong id="month-salaries" class="text-amber-500">৳0</strong>
+              </div>
+              <div class="flex justify-between p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
+                <span class="font-semibold">Monthly Net Profit</span>
+                <strong id="month-net" class="text-emerald-400 text-base">৳0</strong>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- POS BILLING TAB -->
-      <section id="tab-pos" class="tab-content hidden space-y-4">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <!-- Product Selection -->
-          <div class="lg:col-span-2 space-y-3">
-            <input id="pos-search" oninput="renderPosProducts()" type="text" placeholder="🔍 জুতার নাম, সাইজ বা কালার দিয়ে খুঁজুন..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white" />
-            <div id="pos-product-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+      <!-- POS BILLING -->
+      <section id="tab-pos" class="tab-content hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="lg:col-span-2 space-y-4">
+            <input id="pos-search" oninput="renderPosGrid()" type="text" placeholder="🔍 Search shoe name, ART NO, size or colour..." class="w-full px-4 py-3 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <div id="pos-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5"></div>
           </div>
 
-          <!-- Cart Panel -->
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col gap-3 h-fit">
-            <h3 class="font-bold text-slate-800 border-b pb-2">🛒 কার্ট (Checkout)</h3>
-            <div id="cart-items" class="space-y-2 max-h-60 overflow-y-auto text-sm">
-              <p class="text-slate-400 text-center py-4">কার্ট খালি আছে</p>
-            </div>
+          <div class="bg-white dark:bg-[#111827] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3 h-fit">
+            <h3 class="font-bold text-base border-b border-slate-200 dark:border-slate-800 pb-2">🛒 Checkout & Receipt</h3>
+            <div id="cart-list" class="space-y-2 max-h-56 overflow-y-auto text-sm"></div>
 
-            <div class="border-t pt-3 space-y-2 text-sm">
-              <input id="sale-customer" type="text" placeholder="কাস্টমারের নাম (ঐচ্ছিক)" class="w-full px-3 py-2 border rounded-lg" />
-              <div class="flex justify-between items-center">
-                <span>ডিসকাউন্ট (৳):</span>
-                <input id="sale-discount" type="number" value="0" min="0" oninput="renderCart()" class="w-24 px-2 py-1 border rounded text-right" />
+            <div class="space-y-2 text-sm pt-2 border-t border-slate-200 dark:border-slate-800">
+              <input id="cust-phone" type="text" placeholder="C.NAME / Mobile (e.g. 01811173874)" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="text-[11px] text-slate-400">Discount (%)</label>
+                  <input id="disc-pct" type="number" min="0" max="100" value="0" oninput="renderCart()" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+                </div>
+                <div>
+                  <label class="text-[11px] text-slate-400">Payment</label>
+                  <select id="pay-method" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    <option value="Cash">Cash</option>
+                    <option value="bKash">bKash</option>
+                    <option value="Nagad">Nagad</option>
+                    <option value="Due">Due</option>
+                  </select>
+                </div>
               </div>
-              <div class="flex justify-between font-bold text-base text-slate-900">
-                <span>মোট বিল:</span>
-                <span id="cart-total">৳0</span>
-              </div>
-              <div class="flex justify-between items-center">
-                <span>পেমেন্ট মেথড:</span>
-                <select id="sale-method" class="px-2 py-1 border rounded">
-                  <option value="Cash">Cash</option>
-                  <option value="bKash">bKash</option>
-                  <option value="Nagad">Nagad</option>
-                  <option value="Due">Due (বাকি)</option>
-                </select>
-              </div>
-              <div class="flex justify-between items-center">
-                <span>জমা (Paid ৳):</span>
-                <input id="sale-paid" type="number" placeholder="0" class="w-24 px-2 py-1 border rounded text-right" />
+              <div class="flex justify-between items-center pt-1 text-base font-bold">
+                <span>Total Bil:</span>
+                <span id="cart-total" class="text-emerald-500">৳0</span>
               </div>
             </div>
 
-            <button onclick="completeSale(false)" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl transition">Complete Sale</button>
-            <button onclick="completeSale(true)" class="w-full bg-[#0F172A] hover:bg-slate-800 text-white font-semibold py-2.5 rounded-xl transition">Complete Sale & Print (48mm)</button>
+            <button onclick="checkout(true)" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow">Complete Sale & Print (48mm)</button>
+            <button onclick="checkout(false)" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium">Complete Sale Only</button>
           </div>
         </div>
       </section>
 
-      <!-- INVENTORY TAB -->
-      <section id="tab-inventory" class="tab-content hidden space-y-4">
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-          <h3 class="font-bold text-slate-800 mb-3">➕ নতুন জুতা যোগ করুন (Add Product Variant)</h3>
-          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-sm">
-            <input id="inv-name" placeholder="জুতার নাম (Bata Casual)" class="col-span-2 px-3 py-2 border rounded-lg" />
-            <input id="inv-size" placeholder="সাইজ (41)" class="px-3 py-2 border rounded-lg" />
-            <input id="inv-colour" placeholder="কালার (Black)" class="px-3 py-2 border rounded-lg" />
-            <input id="inv-cost" type="number" placeholder="কেনা দাম" class="px-3 py-2 border rounded-lg" />
-            <input id="inv-price" type="number" placeholder="বিক্রি দাম" class="px-3 py-2 border rounded-lg" />
-            <input id="inv-stock" type="number" placeholder="স্টক (জোড়া)" class="px-3 py-2 border rounded-lg" />
-            <button onclick="addProduct()" class="col-span-2 sm:col-span-1 bg-emerald-600 text-white font-semibold py-2 rounded-lg hover:bg-emerald-700">Save</button>
+      <!-- INVENTORY -->
+      <section id="tab-products" class="tab-content hidden space-y-5">
+        <div class="bg-white dark:bg-[#111827] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <h3 class="font-bold mb-3">➕ Add Shoe Variant</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5 text-sm">
+            <input id="p-name" placeholder="Name (Bata Casual)" class="col-span-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            <input id="p-art" placeholder="ART NO (e.g. 8-25)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            <input id="p-size" placeholder="Size (e.g. 41)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            <input id="p-colour" placeholder="Colour (Black)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            <input id="p-cost" type="number" placeholder="Cost (৳)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            <input id="p-price" type="number" placeholder="Price (৳)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            <input id="p-stock" type="number" placeholder="Pairs" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            <input id="p-img" type="file" accept="image/*" class="col-span-2 sm:col-span-2 px-2 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs" />
+            <button onclick="addProduct()" class="col-span-2 sm:col-span-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Save</button>
           </div>
         </div>
 
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+        <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 overflow-x-auto">
           <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 border-b text-slate-600">
+            <thead class="bg-slate-50 dark:bg-slate-800/70 text-slate-500 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800">
               <tr>
-                <th class="p-3">জুতা</th>
-                <th class="p-3">সাইজ</th>
-                <th class="p-3">কালার</th>
-                <th class="p-3">দাম</th>
-                <th class="p-3">স্টক</th>
+                <th class="p-3">Shoe</th>
+                <th class="p-3">ART NO</th>
+                <th class="p-3">Size</th>
+                <th class="p-3">Colour</th>
+                <th class="p-3">Cost</th>
+                <th class="p-3">Price</th>
+                <th class="p-3">Stock</th>
               </tr>
             </thead>
-            <tbody id="inventory-table" class="divide-y"></tbody>
+            <tbody id="inv-tbody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
           </table>
         </div>
       </section>
 
-      <!-- SALES HISTORY TAB -->
+      <!-- SALES HISTORY -->
       <section id="tab-sales" class="tab-content hidden space-y-4">
-        <h2 class="text-xl font-bold text-slate-800">Sales History</h2>
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-x-auto">
+        <h2 class="text-xl font-bold">Sales History & Reprint</h2>
+        <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 overflow-x-auto">
           <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 border-b text-slate-600">
+            <thead class="bg-slate-50 dark:bg-slate-800/70 text-slate-500 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800">
               <tr>
-                <th class="p-3">Invoice</th>
-                <th class="p-3">কাস্টমার</th>
-                <th class="p-3">মোট</th>
-                <th class="p-3">জমা</th>
-                <th class="p-3">বাকি</th>
-                <th class="p-3">মেথড</th>
+                <th class="p-3">Date</th>
+                <th class="p-3">C.NAME</th>
+                <th class="p-3">ART NO</th>
+                <th class="p-3">Pair</th>
+                <th class="p-3">Total Bil</th>
+                <th class="p-3">Receipt</th>
               </tr>
             </thead>
-            <tbody id="sales-table" class="divide-y"></tbody>
+            <tbody id="sales-tbody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
           </table>
         </div>
       </section>
 
-      <!-- CUSTOMERS TAB -->
-      <section id="tab-customers" class="tab-content hidden space-y-4">
-        <h2 class="text-xl font-bold text-slate-800">Customers & Due List</h2>
-        <div id="due-list" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm text-sm text-slate-600">কোনো বাকি নেই।</div>
-      </section>
-
-      <!-- EXPENSES TAB -->
-      <section id="tab-expenses" class="tab-content hidden space-y-4">
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-          <h3 class="font-bold text-slate-800 mb-3">💸 দৈনিক খরচ যুক্ত করুন</h3>
-          <div class="flex flex-wrap gap-2 text-sm">
-            <input id="exp-desc" placeholder="খরচের বিবরণ (যেমন: বিদ্যুৎ বিল)" class="flex-1 min-w-[160px] px-3 py-2 border rounded-lg" />
-            <input id="exp-amount" type="number" placeholder="টাকা" class="w-28 px-3 py-2 border rounded-lg" />
-            <button onclick="addExpense()" class="bg-rose-600 text-white px-4 py-2 rounded-lg font-semibold">Add</button>
+      <!-- EXPENSES -->
+      <section id="tab-expenses" class="tab-content hidden space-y-5">
+        <div class="bg-white dark:bg-[#111827] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <h3 class="font-bold mb-3">💸 Add Daily Expense</h3>
+          <div class="flex flex-wrap gap-2.5 text-sm">
+            <input id="e-cat" placeholder="Category (Rent, Electricity, Courier)" class="flex-1 min-w-[180px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            <input id="e-amt" type="number" placeholder="Amount (৳)" class="w-36 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            <button onclick="addExpense()" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold">Add Expense</button>
           </div>
         </div>
-        <div id="expense-list" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm text-sm space-y-2"></div>
+        <div id="expense-list" class="bg-white dark:bg-[#111827] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-200 dark:divide-slate-800 text-sm"></div>
+      </section>
+
+      <!-- STAFF & SALARIES -->
+      <section id="tab-salaries" class="tab-content hidden space-y-5">
+        <div class="bg-white dark:bg-[#111827] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+          <h3 class="font-bold mb-3">👥 Add Staff Member</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-sm">
+            <input id="s-name" placeholder="Staff Name" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            <input id="s-role" placeholder="Role (Salesman / Cashier)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            <input id="s-salary" type="number" placeholder="Monthly Salary (৳)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+            <button onclick="addStaff()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Add Staff</button>
+          </div>
+        </div>
+
+        <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 dark:bg-slate-800/70 text-slate-500 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800">
+              <tr>
+                <th class="p-3">Staff</th>
+                <th class="p-3">Role</th>
+                <th class="p-3">Monthly Salary</th>
+                <th class="p-3">Paid (This Month)</th>
+                <th class="p-3">Action</th>
+              </tr>
+            </thead>
+            <tbody id="staff-tbody" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
       </section>
     </main>
   </div>
 
-  <!-- Mobile Bottom Navigation -->
-  <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 flex justify-around py-2 z-40 text-[11px] font-medium">
-    <button onclick="switchTab('dashboard')" class="flex flex-col items-center text-emerald-600">📊<span>Home</span></button>
-    <button onclick="switchTab('pos')" class="flex flex-col items-center text-slate-600">🛒<span>POS</span></button>
-    <button onclick="switchTab('inventory')" class="flex flex-col items-center text-slate-600">👟<span>Stock</span></button>
-    <button onclick="switchTab('sales')" class="flex flex-col items-center text-slate-600">🧾<span>Sales</span></button>
-    <button onclick="switchTab('expenses')" class="flex flex-col items-center text-slate-600">💸<span>Expense</span></button>
+  <!-- Mobile Bottom Nav -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-[#0f172a] text-slate-300 border-t border-slate-800 flex justify-around py-2 text-[11px] z-40">
+    <button onclick="switchTab('dashboard')" class="flex flex-col items-center text-emerald-400">📊<span>Home</span></button>
+    <button onclick="switchTab('pos')" class="flex flex-col items-center">🛒<span>POS</span></button>
+    <button onclick="switchTab('products')" class="flex flex-col items-center">👟<span>Stock</span></button>
+    <button onclick="switchTab('expenses')" class="flex flex-col items-center">💸<span>Exp</span></button>
+    <button onclick="switchTab('salaries')" class="flex flex-col items-center">👥<span>Salary</span></button>
   </nav>
 
-  <!-- Hidden 48mm Thermal Receipt Template -->
+  <!-- 48mm Thermal Receipt Matching Uploaded Image -->
   <div id="receipt-area" class="hidden">
-    <div style="text-align:center; border-bottom:1px dashed #000; padding-bottom:4px; margin-bottom:4px;">
-      <strong style="font-size:13px;">RAKIB SHOE</strong><br/>
-      Footwear Store, Chattogram<br/>
-      Mobile: 01750804210
+    <div style="text-align:center; font-weight:700; margin-bottom:4px;">
+      <div style="font-size:13px;">BATA</div>
+      <div style="font-size:12px;">Rakib Shoe</div>
+      <div>Alongkar ShoppingComplex</div>
+      <div>Under ground Floor</div>
+      <div>Shop No:30</div>
+      <div>Pahartoli Chottogram</div>
+      <div>Tell :☎ 01750804210</div>
+      <div>Bkash :📞 01975657103</div>
     </div>
-    <div id="receipt-meta" style="margin-bottom:4px;"></div>
-    <div id="receipt-items" style="border-top:1px dashed #000; border-bottom:1px dashed #000; padding:4px 0;"></div>
-    <div id="receipt-totals" style="text-align:right; margin-top:4px;"></div>
-    <div style="text-align:center; margin-top:6px; font-size:9px;">
-      Exchange available for unused items.<br/>
-      Thank you for shopping!
+    <div style="font-size:9px; text-align:center; border-top:1px dashed #000; border-bottom:1px dashed #000; padding:3px 0; margin:4px 0;">
+      [Eaxcng]এর সকল প্রকার সুবিধা আছে;মাল এর পরিবর্তে মাল ।<br/>
+      Cash Backএর কোন system নাই!<br/>
+      ব্যবহার করা পণ্য ফেরত যোগ্য নয়।
+    </div>
+    <div id="r-body" style="font-size:10px; line-height:1.45;"></div>
+    <div style="text-align:center; margin-top:6px; font-size:10px;">
+      You will come again<br/>
+      Thank You........
     </div>
   </div>
 
   <script>
-    document.getElementById('current-date').innerText = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    const CURRENT_MONTH = new Date().toISOString().slice(0, 7);
+    const TODAY_STR = new Date().toLocaleDateString('en-GB');
 
-    // Local State (Firebase Firestore sync can be plugged in with your firebaseConfig)
-    let products = JSON.parse(localStorage.getItem('rs_products') || JSON.stringify([
-      { id: 1, name: 'Bata Casual', size: '40', colour: 'Black', cost: 650, price: 1000, stock: 5 },
-      { id: 2, name: 'Bata Casual', size: '41', colour: 'Black', cost: 650, price: 1000, stock: 4 },
-      { id: 3, name: 'Bata Casual', size: '41', colour: 'Brown', cost: 650, price: 1050, stock: 3 },
-      { id: 4, name: 'Apex Formal', size: '42', colour: 'Black', cost: 1100, price: 1650, stock: 6 }
+    let products = JSON.parse(localStorage.getItem('rs_v3_products') || JSON.stringify([
+      { id: 1, name: 'Bata Casual', art: '8-25', size: '41', colour: 'Black', cost: 520, price: 799, stock: 12, image: '' },
+      { id: 2, name: 'Apex Formal', art: '14-09', size: '42', colour: 'Brown', cost: 1150, price: 1650, stock: 8, image: '' }
     ]));
-    let sales = JSON.parse(localStorage.getItem('rs_sales') || '[]');
-    let expenses = JSON.parse(localStorage.getItem('rs_expenses') || '[]');
+    let sales = JSON.parse(localStorage.getItem('rs_v3_sales') || '[]');
+    let expenses = JSON.parse(localStorage.getItem('rs_v3_expenses') || '[]');
+    let staff = JSON.parse(localStorage.getItem('rs_v3_staff') || JSON.stringify([
+      { id: 1, name: 'Tareq', role: 'Salesman', salary: 14000, paidMonth: '', paidAmount: 0 }
+    ]));
     let cart = [];
+    let chart = null;
 
-    function saveData() {
-      localStorage.setItem('rs_products', JSON.stringify(products));
-      localStorage.setItem('rs_sales', JSON.stringify(sales));
-      localStorage.setItem('rs_expenses', JSON.stringify(expenses));
+    function saveAll() {
+      localStorage.setItem('rs_v3_products', JSON.stringify(products));
+      localStorage.setItem('rs_v3_sales', JSON.stringify(sales));
+      localStorage.setItem('rs_v3_expenses', JSON.stringify(expenses));
+      localStorage.setItem('rs_v3_staff', JSON.stringify(staff));
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+      renderChart();
     }
 
     function switchTab(tab) {
-      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-content').forEach(s => s.classList.add('hidden'));
       document.getElementById('tab-' + tab).classList.remove('hidden');
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.classList.toggle('bg-emerald-600', btn.dataset.tab === tab);
-        btn.classList.toggle('text-white', btn.dataset.tab === tab);
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('bg-emerald-600', b.dataset.tab === tab);
+        b.classList.toggle('text-white', b.dataset.tab === tab);
       });
       renderAll();
     }
 
     function addProduct() {
-      const name = document.getElementById('inv-name').value.trim();
-      const size = document.getElementById('inv-size').value.trim();
-      const colour = document.getElementById('inv-colour').value.trim();
-      const cost = Number(document.getElementById('inv-cost').value) || 0;
-      const price = Number(document.getElementById('inv-price').value) || 0;
-      const stock = Number(document.getElementById('inv-stock').value) || 0;
-      if (!name || !size || !price) return alert('নাম, সাইজ এবং বিক্রি দাম দিন!');
-      products.unshift({ id: Date.now(), name, size, colour: colour || 'Black', cost, price, stock });
-      saveData();
-      document.getElementById('inv-name').value = '';
-      document.getElementById('inv-size').value = '';
-      document.getElementById('inv-colour').value = '';
-      document.getElementById('inv-cost').value = '';
-      document.getElementById('inv-price').value = '';
-      document.getElementById('inv-stock').value = '';
-      renderAll();
+      const name = document.getElementById('p-name').value.trim();
+      const art = document.getElementById('p-art').value.trim() || 'N/A';
+      const size = document.getElementById('p-size').value.trim() || '41';
+      const colour = document.getElementById('p-colour').value.trim() || 'Black';
+      const cost = Number(document.getElementById('p-cost').value) || 0;
+      const price = Number(document.getElementById('p-price').value) || 0;
+      const stock = Number(document.getElementById('p-stock').value) || 0;
+      const file = document.getElementById('p-img').files?.[0];
+      if (!name || !price) return alert('Name and Price required');
+
+      const commit = (img) => {
+        products.unshift({ id: Date.now(), name, art, size, colour, cost, price, stock, image: img || '' });
+        saveAll();
+        ['p-name','p-art','p-size','p-colour','p-cost','p-price','p-stock'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('p-img').value = '';
+        renderAll();
+      };
+      if (file) {
+        const r = new FileReader();
+        r.onload = e => commit(e.target.result);
+        r.readAsDataURL(file);
+      } else commit('');
     }
 
     function addToCart(id) {
-      const prod = products.find(p => p.id === id);
-      if (!prod || prod.stock <= 0) return alert('স্টক শেষ!');
-      const existing = cart.find(c => c.id === id);
-      if (existing) {
-        if (existing.qty >= prod.stock) return alert('পর্যাপ্ত স্টক নেই!');
-        existing.qty++;
-      } else {
-        cart.push({ ...prod, qty: 1 });
-      }
-      renderCart();
-    }
-
-    function removeFromCart(id) {
-      cart = cart.filter(c => c.id !== id);
+      const p = products.find(x => x.id === id);
+      if (!p || p.stock <= 0) return alert('Out of stock');
+      const ex = cart.find(c => c.id === id);
+      if (ex) {
+        if (ex.qty >= p.stock) return alert('Max stock reached');
+        ex.qty++;
+      } else cart.push({ ...p, qty: 1 });
       renderCart();
     }
 
     function renderCart() {
-      const box = document.getElementById('cart-items');
+      const box = document.getElementById('cart-list');
       if (!cart.length) {
-        box.innerHTML = '<p class="text-slate-400 text-center py-4">কার্ট খালি আছে</p>';
+        box.innerHTML = '<p class="text-slate-400 text-center py-4">Cart is empty</p>';
         document.getElementById('cart-total').innerText = '৳0';
         return;
       }
-      let subtotal = 0;
-      box.innerHTML = cart.map(item => {
-        const line = item.price * item.qty;
-        subtotal += line;
-        return `<div class="flex justify-between items-center bg-slate-50 p-2 rounded-lg">
+      const sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const discPct = Number(document.getElementById('disc-pct').value) || 0;
+      const total = Math.max(Math.round(sub - (sub * discPct / 100)), 0);
+
+      box.innerHTML = cart.map((i, idx) => `
+        <div class="flex justify-between items-center bg-slate-50 dark:bg-slate-800/70 p-2.5 rounded-xl">
           <div>
-            <p class="font-medium">${item.name}</p>
-            <p class="text-xs text-slate-500">Size ${item.size} · ${item.colour} × ${item.qty}</p>
+            <p class="font-semibold">${i.name} (${i.art})</p>
+            <p class="text-xs text-slate-400">Size ${i.size} · ${i.colour} × ${i.qty}</p>
           </div>
           <div class="flex items-center gap-2">
-            <span class="font-semibold">৳${line}</span>
-            <button onclick="removeFromCart(${item.id})" class="text-rose-500 font-bold">×</button>
+            <span class="font-bold">৳${i.price * i.qty}</span>
+            <button onclick="cart.splice(${idx},1);renderCart()" class="text-rose-500 font-bold">×</button>
           </div>
-        </div>`;
-      }).join('');
-      const disc = Number(document.getElementById('sale-discount').value) || 0;
-      const total = Math.max(subtotal - disc, 0);
+        </div>
+      `).join('');
       document.getElementById('cart-total').innerText = '৳' + total;
-      if (!document.getElementById('sale-paid').value) {
-        document.getElementById('sale-paid').value = total;
-      }
     }
 
-    function completeSale(printReceipt) {
-      if (!cart.length) return alert('কার্টে অন্তত একটি জুতা যোগ করুন!');
-      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
-      const disc = Number(document.getElementById('sale-discount').value) || 0;
-      const total = Math.max(subtotal - disc, 0);
-      const paidInput = document.getElementById('sale-paid').value;
-      const paid = paidInput === '' ? total : Number(paidInput);
-      const due = Math.max(total - paid, 0);
-      const method = document.getElementById('sale-method').value;
-      const customer = document.getElementById('sale-customer').value.trim() || 'Walk-in';
-      const invNo = 'RS-' + String(sales.length + 1).padStart(4, '0');
+    function printReceipt(sale) {
+      document.getElementById('r-body').innerHTML = `
+        <div>* C.NAME : ${sale.customer}</div>
+        <div>* ART NO : ${sale.artNos}</div>
+        <div>* Amount : ${sale.amount}tk</div>
+        <div>* Discount: ${sale.discPct}%</div>
+        <div>* Size No : ${sale.sizes}</div>
+        <div>* Pair No : ${sale.pairs}pair</div>
+        <div>* Total Bil : ${sale.total}tk</div>
+        <div>* Date No : ${sale.date}</div>
+      `;
+      const area = document.getElementById('receipt-area');
+      area.classList.remove('hidden');
+      window.print();
+      area.classList.add('hidden');
+    }
+
+    function checkout(shouldPrint) {
+      if (!cart.length) return alert('Add items to cart first');
+      const amount = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const cost = cart.reduce((s, i) => s + (i.cost || 0) * i.qty, 0);
+      const pairs = cart.reduce((s, i) => s + i.qty, 0);
+      const discPct = Number(document.getElementById('disc-pct').value) || 0;
+      const total = Math.max(Math.round(amount - (amount * discPct / 100)), 0);
+      const customer = document.getElementById('cust-phone').value.trim() || 'Walk-in';
+      const method = document.getElementById('pay-method').value;
 
       cart.forEach(item => {
-        const p = products.find(pr => pr.id === item.id);
+        const p = products.find(x => x.id === item.id);
         if (p) p.stock = Math.max(p.stock - item.qty, 0);
       });
 
-      const sale = { invNo, date: new Date().toLocaleString('en-GB'), customer, items: [...cart], subtotal, disc, total, paid, due, method };
+      const sale = {
+        id: Date.now(),
+        month: CURRENT_MONTH,
+        date: TODAY_STR,
+        customer,
+        method,
+        artNos: cart.map(i => i.art).join(', '),
+        sizes: cart.map(i => i.size).join(', '),
+        pairs,
+        amount,
+        cost,
+        discPct,
+        total
+      };
       sales.unshift(sale);
-      saveData();
-
-      if (printReceipt) {
-        document.getElementById('receipt-meta').innerHTML = `Inv: ${sale.invNo}<br/>Date: ${sale.date}<br/>Cust: ${sale.customer}`;
-        document.getElementById('receipt-items').innerHTML = sale.items.map(i => `<div>${i.name} (${i.size}/${i.colour})<br/>${i.qty} x ৳${i.price} = ৳${i.qty * i.price}</div>`).join('');
-        document.getElementById('receipt-totals').innerHTML = `Disc: ৳${sale.disc}<br/><strong>Total: ৳${sale.total}</strong><br/>Paid (${sale.method}): ৳${sale.paid}<br/>Due: ৳${sale.due}`;
-        document.getElementById('receipt-area').classList.remove('hidden');
-        window.print();
-        document.getElementById('receipt-area').classList.add('hidden');
-      }
+      saveAll();
+      if (shouldPrint) printReceipt(sale);
 
       cart = [];
-      document.getElementById('sale-discount').value = 0;
-      document.getElementById('sale-paid').value = '';
-      document.getElementById('sale-customer').value = '';
-      alert('বিক্রি সফল হয়েছে! ইনভয়েস: ' + invNo);
+      document.getElementById('cust-phone').value = '';
+      document.getElementById('disc-pct').value = 0;
       renderAll();
     }
 
     function addExpense() {
-      const desc = document.getElementById('exp-desc').value.trim();
-      const amount = Number(document.getElementById('exp-amount').value) || 0;
-      if (!desc || !amount) return alert('বিবরণ ও টাকা লিখুন!');
-      expenses.unshift({ desc, amount, date: new Date().toLocaleDateString('en-GB') });
-      saveData();
-      document.getElementById('exp-desc').value = '';
-      document.getElementById('exp-amount').value = '';
+      const cat = document.getElementById('e-cat').value.trim();
+      const amt = Number(document.getElementById('e-amt').value) || 0;
+      if (!cat || !amt) return alert('Category and amount required');
+      expenses.unshift({ id: Date.now(), month: CURRENT_MONTH, date: TODAY_STR, cat, amt });
+      saveAll();
+      document.getElementById('e-cat').value = '';
+      document.getElementById('e-amt').value = '';
       renderAll();
     }
 
-    function renderPosProducts() {
+    function addStaff() {
+      const name = document.getElementById('s-name').value.trim();
+      const role = document.getElementById('s-role').value.trim() || 'Staff';
+      const salary = Number(document.getElementById('s-salary').value) || 0;
+      if (!name || !salary) return alert('Name and salary required');
+      staff.push({ id: Date.now(), name, role, salary, paidMonth: '', paidAmount: 0 });
+      saveAll();
+      ['s-name','s-role','s-salary'].forEach(id => document.getElementById(id).value = '');
+      renderAll();
+    }
+
+    function paySalary(id) {
+      const st = staff.find(s => s.id === id);
+      if (!st) return;
+      if (st.paidMonth === CURRENT_MONTH) return alert('Already paid for ' + CURRENT_MONTH);
+      st.paidMonth = CURRENT_MONTH;
+      st.paidAmount = st.salary;
+      saveAll();
+      renderAll();
+    }
+
+    function renderPosGrid() {
       const q = (document.getElementById('pos-search').value || '').toLowerCase();
-      const list = products.filter(p => `${p.name} ${p.size} ${p.colour}`.toLowerCase().includes(q));
-      document.getElementById('pos-product-grid').innerHTML = list.map(p => `
-        <button onclick="addToCart(${p.id})" class="bg-white p-3 rounded-xl border border-slate-200 hover:border-emerald-500 text-left shadow-sm transition">
-          <p class="font-semibold text-sm text-slate-800">${p.name}</p>
-          <p class="text-xs text-slate-500">Size: ${p.size} · ${p.colour}</p>
+      const list = products.filter(p => `${p.name} ${p.art} ${p.size} ${p.colour}`.toLowerCase().includes(q));
+      document.getElementById('pos-grid').innerHTML = list.map(p => `
+        <button onclick="addToCart(${p.id})" class="bg-white dark:bg-[#111827] p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-emerald-500 text-left transition">
+          ${p.image ? `<img src="${p.image}" class="w-full h-24 object-cover rounded-xl mb-2" />` : `<div class="w-full h-24 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-3xl mb-2">👟</div>`}
+          <p class="font-semibold text-sm truncate">${p.name}</p>
+          <p class="text-[11px] text-slate-400">ART: ${p.art} · Size ${p.size}</p>
           <div class="flex justify-between items-center mt-2">
-            <span class="font-bold text-emerald-700">৳${p.price}</span>
-            <span class="text-[11px] px-2 py-0.5 rounded-full ${p.stock <= 2 ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600'}">St: ${p.stock}</span>
+            <span class="font-bold text-emerald-500">৳${p.price}</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800">St: ${p.stock}</span>
           </div>
         </button>
       `).join('');
     }
 
-    function renderAll() {
-      const totalSales = sales.reduce((s, x) => s + x.total, 0);
-      const totalStock = products.reduce((s, x) => s + x.stock, 0);
-      const totalDue = sales.reduce((s, x) => s + x.due, 0);
-      const totalExp = expenses.reduce((s, x) => s + x.amount, 0);
+    function renderChart() {
+      const ctx = document.getElementById('monthlyChart').getContext('2d');
+      if (chart) chart.destroy();
+      const mSales = sales.filter(s => s.month === CURRENT_MONTH).reduce((a, b) => a + b.total, 0);
+      const mCost = sales.filter(s => s.month === CURRENT_MONTH).reduce((a, b) => a + b.cost, 0);
+      const mExp = expenses.filter(e => e.month === CURRENT_MONTH).reduce((a, b) => a + b.amt, 0);
+      const mSal = staff.filter(s => s.paidMonth === CURRENT_MONTH).reduce((a, b) => a + b.paidAmount, 0);
+      const mNet = (mSales - mCost) - mExp - mSal;
 
-      document.getElementById('stat-today-sales').innerText = '৳' + totalSales;
-      document.getElementById('stat-stock-pairs').innerText = totalStock;
-      document.getElementById('stat-total-due').innerText = '৳' + totalDue;
-      document.getElementById('stat-expenses').innerText = '৳' + totalExp;
-
-      renderPosProducts();
-      renderCart();
-
-      document.getElementById('inventory-table').innerHTML = products.map(p => `
-        <tr>
-          <td class="p-3 font-medium">${p.name}</td>
-          <td class="p-3">${p.size}</td>
-          <td class="p-3">${p.colour}</td>
-          <td class="p-3">৳${p.price}</td>
-          <td class="p-3 font-bold ${p.stock <= 2 ? 'text-rose-600' : 'text-emerald-600'}">${p.stock}</td>
-        </tr>
-      `).join('');
-
-      document.getElementById('sales-table').innerHTML = sales.map(s => `
-        <tr>
-          <td class="p-3 font-medium">${s.invNo}</td>
-          <td class="p-3">${s.customer}</td>
-          <td class="p-3">৳${s.total}</td>
-          <td class="p-3 text-emerald-600">৳${s.paid}</td>
-          <td class="p-3 text-amber-600">৳${s.due}</td>
-          <td class="p-3">${s.method}</td>
-        </tr>
-      `).join('');
-
-      const recentBox = document.getElementById('recent-sales-list');
-      recentBox.innerHTML = sales.length ? sales.slice(0, 5).map(s => `<div class="flex justify-between py-2 border-b last:border-0"><span>${s.invNo} — ${s.customer}</span><span class="font-bold">৳${s.total}</span></div>`).join('') : 'এখনো কোনো বিক্রি হয়নি। POS Billing থেকে নতুন বিল করুন।';
-
-      const dues = sales.filter(s => s.due > 0);
-      document.getElementById('due-list').innerHTML = dues.length ? dues.map(s => `<div class="flex justify-between py-2 border-b last:border-0"><span>${s.customer} (${s.invNo})</span><span class="font-bold text-amber-600">৳${s.due}</span></div>`).join('') : 'কোনো বাকি নেই।';
-
-      document.getElementById('expense-list').innerHTML = expenses.length ? expenses.map(e => `<div class="flex justify-between py-1 border-b last:border-0"><span>${e.desc} (${e.date})</span><span class="font-bold text-rose-600">৳${e.amount}</span></div>`).join('') : 'এখনো কোনো খরচ যোগ করা হয়নি।';
+      chart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Sales', 'Gross Profit', 'Expenses', 'Salaries', 'Net Profit'],
+          datasets: [{
+            data: [mSales, mSales - mCost, mExp, mSal, mNet],
+            backgroundColor: ['#10b981', '#3b82f6', '#f43f5e', '#f59e0b', '#22c55e'],
+            borderRadius: 10
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { ticks: { color: '#94a3b8' } }, x: { ticks: { color: '#94a3b8' } } }
+        }
+      });
     }
 
+    function renderAll() {
+      const todaySales = sales.filter(s => s.date === TODAY_STR).reduce((a, b) => a + b.total, 0);
+      const todayCost = sales.filter(s => s.date === TODAY_STR).reduce((a, b) => a + b.cost, 0);
+      const todayExp = expenses.filter(e => e.date === TODAY_STR).reduce((a, b) => a + b.amt, 0);
+
+      const mSales = sales.filter(s => s.month === CURRENT_MONTH).reduce((a, b) => a + b.total, 0);
+      const mCost = sales.filter(s => s.month === CURRENT_MONTH).reduce((a, b) => a + b.cost, 0);
+      const mExp = expenses.filter(e => e.month === CURRENT_MONTH).reduce((a, b) => a + b.amt, 0);
+      const mSal = staff.filter(s => s.paidMonth === CURRENT_MONTH).reduce((a, b) => a + b.paidAmount, 0);
+      const mNet = (mSales - mCost) - mExp - mSal;
+
+      document.getElementById('kpi-today-sales').innerText = '৳' + todaySales.toLocaleString();
+      document.getElementById('kpi-today-count').innerText = sales.filter(s => s.date === TODAY_STR).length + ' bills';
+      document.getElementById('kpi-gross-profit').innerText = '৳' + (todaySales - todayCost).toLocaleString();
+      document.getElementById('kpi-expenses').innerText = '৳' + todayExp.toLocaleString();
+      document.getElementById('kpi-salaries').innerText = '৳' + mSal.toLocaleString();
+      document.getElementById('kpi-net-profit').innerText = '৳' + mNet.toLocaleString();
+
+      document.getElementById('month-sales').innerText = '৳' + mSales.toLocaleString();
+      document.getElementById('month-expenses').innerText = '৳' + mExp.toLocaleString();
+      document.getElementById('month-salaries').innerText = '৳' + mSal.toLocaleString();
+      document.getElementById('month-net').innerText = '৳' + mNet.toLocaleString();
+
+      renderPosGrid();
+      renderCart();
+      renderChart();
+
+      document.getElementById('inv-tbody').innerHTML = products.map(p => `
+        <tr>
+          <td class="p-3 font-medium flex items-center gap-2">${p.image ? `<img src="${p.image}" class="w-9 h-9 rounded object-cover" />` : '👟'}<span>${p.name}</span></td>
+          <td class="p-3">${p.art}</td>
+          <td class="p-3">${p.size}</td>
+          <td class="p-3">${p.colour}</td>
+          <td class="p-3">৳${p.cost}</td>
+          <td class="p-3 text-emerald-500 font-semibold">৳${p.price}</td>
+          <td class="p-3 font-bold">${p.stock}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('sales-tbody').innerHTML = sales.map(s => `
+        <tr>
+          <td class="p-3">${s.date}</td>
+          <td class="p-3 font-medium">${s.customer}</td>
+          <td class="p-3">${s.artNos}</td>
+          <td class="p-3">${s.pairs} pair</td>
+          <td class="p-3 font-bold text-emerald-500">৳${s.total}</td>
+          <td class="p-3"><button onclick='printReceipt(${JSON.stringify(s)})' class="px-3 py-1 rounded-lg bg-slate-800 text-white text-xs">Print</button></td>
+        </tr>
+      `).join('');
+
+      document.getElementById('expense-list').innerHTML = expenses.length
+        ? expenses.map(e => `<div class="flex justify-between py-2.5"><span>${e.cat} <small class="text-slate-400">(${e.date})</small></span><strong class="text-rose-500">৳${e.amt}</strong></div>`).join('')
+        : '<p class="text-slate-400">No expenses recorded yet.</p>';
+
+      document.getElementById('staff-tbody').innerHTML = staff.map(st => {
+        const paid = st.paidMonth === CURRENT_MONTH;
+        return `
+          <tr>
+            <td class="p-3 font-semibold">${st.name}</td>
+            <td class="p-3">${st.role}</td>
+            <td class="p-3">৳${st.salary.toLocaleString()}</td>
+            <td class="p-3 ${paid ? 'text-emerald-500 font-semibold' : 'text-slate-400'}">${paid ? '৳' + st.paidAmount.toLocaleString() : 'Pending'}</td>
+            <td class="p-3">
+              <button onclick="paySalary(${st.id})" ${paid ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg text-xs font-semibold ${paid ? 'bg-slate-700 text-slate-400 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-700 text-white'}">${paid ? 'Paid' : 'Pay Salary'}</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    setInterval(() => {
+      document.getElementById('live-clock').innerText = new Date().toLocaleString('en-GB', { timeZone: 'Asia/Dhaka' });
+    }, 1000);
     renderAll();
   </script>
 </body>
