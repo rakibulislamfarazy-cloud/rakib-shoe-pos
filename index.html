@@ -262,7 +262,7 @@
         </div>
       </section>
 
-      <!-- SETTINGS & BACKUP -->
+      <!-- SETTINGS, BACKUP & MONTHLY STATEMENT -->
       <section id="tab-settings" class="tab-content hidden space-y-5">
         <div class="bg-white dark:bg-[#111827] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
           <h3 class="font-bold text-base">Backup &amp; Restore</h3>
@@ -274,6 +274,17 @@
               <input type="file" accept=".json" class="hidden" onchange="importBackup(event)" />
             </label>
           </div>
+        </div>
+
+        <div class="bg-white dark:bg-[#111827] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+          <h3 class="font-bold text-base">Monthly Statement (PDF / Print &amp; CSV)</h3>
+          <p class="text-xs text-slate-400">Generate a readable monthly statement for accounting, Excel/Google Sheets, or PDF saving.</p>
+          <div class="flex flex-wrap items-center gap-3">
+            <input id="statement-month" type="month" onchange="renderStatementPreview()" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+            <button type="button" onclick="printMonthlyStatement()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Print / Save PDF</button>
+            <button type="button" onclick="exportMonthlyCSV()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold">Export CSV (Excel)</button>
+          </div>
+          <div id="statement-preview" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-2 text-xs"></div>
         </div>
       </section>
     </main>
@@ -578,6 +589,94 @@
       r.readAsText(file);
     }
 
+    function getMonthData(monthStr) {
+      const m = monthStr || CURRENT_MONTH;
+      const mSales = sales.filter(s => s.month === m);
+      const mExpenses = expenses.filter(e => e.month === m);
+      const mStaff = staff.filter(s => s.paidMonth === m);
+
+      const salesTotal = mSales.reduce((a, b) => a + (b.total || 0), 0);
+      const costTotal = mSales.reduce((a, b) => a + (b.cost || 0), 0);
+      const dueTotal = mSales.reduce((a, b) => a + (b.due || 0), 0);
+      const expTotal = mExpenses.reduce((a, b) => a + (b.amt || 0), 0);
+      const salTotal = mStaff.reduce((a, b) => a + (b.paidAmount || 0), 0);
+      const grossProfit = salesTotal - costTotal;
+      const netProfit = grossProfit - expTotal - salTotal;
+
+      return { m, mSales, mExpenses, mStaff, salesTotal, costTotal, dueTotal, expTotal, salTotal, grossProfit, netProfit };
+    }
+
+    function renderStatementPreview() {
+      const preview = document.getElementById('statement-preview');
+      const monthInput = document.getElementById('statement-month');
+      if (!preview || !monthInput) return;
+      if (!monthInput.value) monthInput.value = CURRENT_MONTH;
+      const d = getMonthData(monthInput.value);
+
+      preview.innerHTML =
+        '<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">Sales: <strong class="text-emerald-500">৳' + d.salesTotal.toLocaleString() + '</strong></div>' +
+        '<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">Gross Profit: <strong>৳' + d.grossProfit.toLocaleString() + '</strong></div>' +
+        '<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">Expenses: <strong class="text-rose-500">৳' + d.expTotal.toLocaleString() + '</strong></div>' +
+        '<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">Salaries: <strong class="text-sky-400">৳' + d.salTotal.toLocaleString() + '</strong></div>' +
+        '<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">Dues: <strong class="text-amber-500">৳' + d.dueTotal.toLocaleString() + '</strong></div>' +
+        '<div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30">Net Profit: <strong class="text-emerald-400">৳' + d.netProfit.toLocaleString() + '</strong></div>';
+    }
+
+    function exportMonthlyCSV() {
+      const monthInput = document.getElementById('statement-month');
+      const d = getMonthData(monthInput && monthInput.value ? monthInput.value : CURRENT_MONTH);
+      const rows = [
+        ['Section', 'Date', 'Details', 'Amount (BDT)'],
+        ['Summary', d.m, 'Total Sales', d.salesTotal],
+        ['Summary', d.m, 'Gross Profit', d.grossProfit],
+        ['Summary', d.m, 'Total Expenses', d.expTotal],
+        ['Summary', d.m, 'Paid Staff Salaries', d.salTotal],
+        ['Summary', d.m, 'Pending Dues', d.dueTotal],
+        ['Summary', d.m, 'Net Profit', d.netProfit],
+        ...d.mSales.map(s => ['Sale', s.date, s.customer + ' (ART: ' + s.artNos + ')', s.total]),
+        ...d.mExpenses.map(e => ['Expense', e.date, e.cat, e.amt]),
+        ...d.mStaff.map(st => ['Salary', d.m, st.name + ' (' + st.role + ')', st.paidAmount])
+      ];
+      const csv = rows.map(r => r.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'rakib-shoe-statement-' + d.m + '.csv';
+      a.click();
+    }
+
+    function printMonthlyStatement() {
+      const monthInput = document.getElementById('statement-month');
+      const d = getMonthData(monthInput && monthInput.value ? monthInput.value : CURRENT_MONTH);
+      const win = window.open('', '_blank', 'width=800,height=900');
+      if (!win) return alert('Popup blocked — allow popups to print statement.');
+
+      const logRows = [
+        ...d.mSales.map(s => '<tr><td>Sale</td><td>' + s.date + '</td><td>' + s.customer + ' (ART: ' + s.artNos + ')</td><td>৳' + s.total + '</td></tr>'),
+        ...d.mExpenses.map(e => '<tr><td>Expense</td><td>' + e.date + '</td><td>' + e.cat + '</td><td>৳' + e.amt + '</td></tr>'),
+        ...d.mStaff.map(st => '<tr><td>Salary</td><td>' + d.m + '</td><td>' + st.name + ' (' + st.role + ')</td><td>৳' + st.paidAmount + '</td></tr>')
+      ].join('') || '<tr><td colspan="4">No transactions recorded for this month.</td></tr>';
+
+      win.document.write(
+        '<html><head><title>Rakib Shoe Statement ' + d.m + '</title>' +
+        '<style>body{font-family:Arial,sans-serif;padding:24px;color:#111}h1,h3{margin:0 0 6px}table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}th,td{border:1px solid #cbd5e1;padding:8px;text-align:left}th{background:#f1f5f9}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.card{border:1px solid #cbd5e1;border-radius:8px;padding:10px}</style></head><body>' +
+        '<h1>Rakib Shoe — Monthly Statement</h1>' +
+        '<div>Alongkar Shopping Complex, Under ground Floor, Shop No:30, Pahartoli, Chattogram | Month: <strong>' + d.m + '</strong></div>' +
+        '<div class="grid">' +
+          '<div class="card">Sales: <strong>৳' + d.salesTotal.toLocaleString() + '</strong></div>' +
+          '<div class="card">Gross Profit: <strong>৳' + d.grossProfit.toLocaleString() + '</strong></div>' +
+          '<div class="card">Expenses: <strong>৳' + d.expTotal.toLocaleString() + '</strong></div>' +
+          '<div class="card">Salaries: <strong>৳' + d.salTotal.toLocaleString() + '</strong></div>' +
+          '<div class="card">Pending Dues: <strong>৳' + d.dueTotal.toLocaleString() + '</strong></div>' +
+          '<div class="card">Net Profit: <strong>৳' + d.netProfit.toLocaleString() + '</strong></div>' +
+        '</div>' +
+        '<h3>Sales, Expenses &amp; Salaries Log</h3>' +
+        '<table><thead><tr><th>Type</th><th>Date</th><th>Details</th><th>Amount (৳)</th></tr></thead><tbody>' + logRows + '</tbody></table>' +
+        '<script>window.print();<\/script></body></html>'
+      );
+      win.document.close();
+    }
+
     function renderPosGrid() {
       const q = (document.getElementById('pos-search').value || '').toLowerCase();
       const list = products.filter(p => (p.name + ' ' + p.art + ' ' + p.size + ' ' + p.colour).toLowerCase().includes(q));
@@ -605,16 +704,12 @@
         const canvas = document.getElementById('monthlyChart');
         if (!canvas) return;
         if (chart) chart.destroy();
-        const mSales = sales.filter(s => s.month === CURRENT_MONTH).reduce((a, b) => a + b.total, 0);
-        const mCost = sales.filter(s => s.month === CURRENT_MONTH).reduce((a, b) => a + b.cost, 0);
-        const mExp = expenses.filter(e => e.month === CURRENT_MONTH).reduce((a, b) => a + b.amt, 0);
-        const mSal = staff.filter(s => s.paidMonth === CURRENT_MONTH).reduce((a, b) => a + b.paidAmount, 0);
-        const mNet = (mSales - mCost) - mExp - mSal;
+        const d = getMonthData(CURRENT_MONTH);
         chart = new Chart(canvas.getContext('2d'), {
           type: 'bar',
           data: {
             labels: ['Sales', 'Gross Profit', 'Expenses', 'Salaries', 'Net Profit'],
-            datasets: [{ data: [mSales, mSales - mCost, mExp, mSal, mNet], backgroundColor: ['#10b981', '#3b82f6', '#f43f5e', '#38bdf8', '#22c55e'], borderRadius: 10 }]
+            datasets: [{ data: [d.salesTotal, d.grossProfit, d.expTotal, d.salTotal, d.netProfit], backgroundColor: ['#10b981', '#3b82f6', '#f43f5e', '#38bdf8', '#22c55e'], borderRadius: 10 }]
           },
           options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { color: '#94a3b8' } }, x: { ticks: { color: '#94a3b8' } } } }
         });
@@ -629,30 +724,26 @@
       const todayExp = expenses.filter(e => e.date === TODAY_STR).reduce((a, b) => a + b.amt, 0);
       const totalDues = sales.reduce((a, b) => a + (b.due || 0), 0);
       const totalStock = products.reduce((a, b) => a + (b.stock || 0), 0);
-
-      const mSales = sales.filter(s => s.month === CURRENT_MONTH).reduce((a, b) => a + b.total, 0);
-      const mCost = sales.filter(s => s.month === CURRENT_MONTH).reduce((a, b) => a + b.cost, 0);
-      const mExp = expenses.filter(e => e.month === CURRENT_MONTH).reduce((a, b) => a + b.amt, 0);
-      const mSal = staff.filter(s => s.paidMonth === CURRENT_MONTH).reduce((a, b) => a + b.paidAmount, 0);
-      const mNet = (mSales - mCost) - mExp - mSal;
+      const d = getMonthData(CURRENT_MONTH);
 
       document.getElementById('kpi-today-sales').innerText = '৳' + todaySales.toLocaleString();
       document.getElementById('kpi-today-count').innerText = sales.filter(s => s.date === TODAY_STR).length + ' bills';
       document.getElementById('kpi-gross-profit').innerText = '৳' + (todaySales - todayCost).toLocaleString();
       document.getElementById('kpi-expenses').innerText = '৳' + todayExp.toLocaleString();
       document.getElementById('kpi-dues').innerText = '৳' + totalDues.toLocaleString();
-      document.getElementById('kpi-salaries').innerText = '৳' + mSal.toLocaleString();
-      document.getElementById('kpi-net-profit').innerText = '৳' + mNet.toLocaleString();
+      document.getElementById('kpi-salaries').innerText = '৳' + d.salTotal.toLocaleString();
+      document.getElementById('kpi-net-profit').innerText = '৳' + d.netProfit.toLocaleString();
 
-      document.getElementById('month-sales').innerText = '৳' + mSales.toLocaleString();
-      document.getElementById('month-expenses').innerText = '৳' + mExp.toLocaleString();
-      document.getElementById('month-salaries').innerText = '৳' + mSal.toLocaleString();
+      document.getElementById('month-sales').innerText = '৳' + d.salesTotal.toLocaleString();
+      document.getElementById('month-expenses').innerText = '৳' + d.expTotal.toLocaleString();
+      document.getElementById('month-salaries').innerText = '৳' + d.salTotal.toLocaleString();
       document.getElementById('month-stock').innerText = totalStock + ' pairs';
-      document.getElementById('month-net').innerText = '৳' + mNet.toLocaleString();
+      document.getElementById('month-net').innerText = '৳' + d.netProfit.toLocaleString();
 
       renderPosGrid();
       renderCart();
       renderChart();
+      renderStatementPreview();
 
       document.getElementById('inv-tbody').innerHTML = products.map(p =>
         '<tr>' +
