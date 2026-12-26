@@ -318,7 +318,7 @@
       <div>Tell : 01750804210</div>
       <div>Bkash : 01975657103</div>
     </div>
-    <div style="font-size:9px; text-align:center; border-top:1px dashed #000; border-bottom:1px dashed #000; padding:3px 0; margin:4px 0;">
+    <div style="font-size:9px; text-align:center; padding:2px 0; margin:3px 0;">
       [Eaxcng]এর সকল প্রকার সুবিধা আছে;মাল এর পরিবর্তে মাল ।<br/>
       Cash Backএর কোন system নাই!<br/>
       ব্যবহার করা পণ্য ফেরত যোগ্য নয়।
@@ -469,15 +469,17 @@
 
     function buildReceiptText(sale) {
       return [
-        'BATA',
-        'Rakib Shoe',
+        '      BATA',
+        '   Rakib Shoe',
         'Alongkar ShoppingComplex',
         'Under ground Floor',
-        'Shop No:30',
+        '    Shop No:30',
         'Pahartoli Chottogram',
         'Tell : 01750804210',
         'Bkash : 01975657103',
-        '--------------------------------',
+        '[Eaxcng]এর সকল প্রকার সুবিধা আছে;মাল এর পরিবর্তে মাল ।',
+        'Cash Backএর কোন system নাই!',
+        'ব্যবহার করা পণ্য ফেরত যোগ্য নয়।',
         '* C.NAME : ' + sale.customer,
         '* ART NO : ' + sale.artNos,
         '* Amount : ' + sale.amount + 'tk',
@@ -486,7 +488,6 @@
         '* Pair No : ' + sale.pairs + 'pair',
         '* Total Bil : ' + sale.total + 'tk',
         '* Date No : ' + sale.date,
-        '--------------------------------',
         'You will come again',
         'Thank You........',
         '\n\n'
@@ -511,7 +512,8 @@
 
       const isAndroid = /Android/i.test(navigator.userAgent);
       if (isAndroid && !forceSystemPrint) {
-        const rawbtUrl = 'rawbt:data:text/plain;charset=utf-8,' + encodeURIComponent(buildReceiptText(sale));
+        const text = buildReceiptText(sale);
+        const rawbtUrl = 'rawbt:data:text/plain;charset=utf-8,' + encodeURIComponent(text);
         window.location.href = rawbtUrl;
         return;
       }
