@@ -15,7 +15,8 @@
       #receipt-area, #receipt-area * { visibility: visible; }
       #receipt-area {
         position: fixed;
-        left: 0; top: 0;
+        left: 0;
+        top: 0;
         width: 48mm;
         padding: 2mm 1.5mm;
         font-size: 10px;
@@ -28,7 +29,7 @@
     }
   </style>
 </head>
-<body class="bg-slate-100 dark:bg-[#0b1120] text-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors">
+<body class="bg-slate-100 dark:bg-[#0b1120] text-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
 
   <!-- Top Navbar -->
   <header class="bg-[#0f172a] text-white px-4 sm:px-6 py-3 border-b border-slate-800 sticky top-0 z-30 flex items-center justify-between gap-3">
@@ -41,22 +42,22 @@
     </div>
     <div class="flex items-center gap-2 text-xs">
       <span id="live-clock" class="hidden md:inline px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 border border-slate-700"></span>
-      <button onclick="exportBackup()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-600/30 font-medium">💾 Backup</button>
-      <button onclick="toggleTheme()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 font-medium">🌗</button>
+      <button type="button" onclick="exportBackup()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 font-medium">Backup</button>
+      <button type="button" onclick="toggleTheme()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 font-medium">Theme</button>
     </div>
   </header>
 
   <div class="flex-1 flex flex-col lg:flex-row">
     <!-- Desktop Sidebar -->
     <aside class="hidden lg:flex flex-col w-60 bg-[#0f172a] text-slate-300 p-3 gap-1 border-r border-slate-800 shrink-0">
-      <button onclick="switchTab('dashboard')" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-emerald-600 text-white" data-tab="dashboard">📊 Dashboard</button>
-      <button onclick="switchTab('pos')" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800" data-tab="pos">🛒 POS Billing</button>
-      <button onclick="switchTab('products')" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800" data-tab="products">👟 Inventory & Sizes</button>
-      <button onclick="switchTab('sales')" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800" data-tab="sales">🧾 Sales History</button>
-      <button onclick="switchTab('dues')" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800" data-tab="dues">📒 Customers & Dues</button>
-      <button onclick="switchTab('expenses')" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800" data-tab="expenses">💸 Expenses</button>
-      <button onclick="switchTab('salaries')" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800" data-tab="salaries">👥 Staff & Salaries</button>
-      <button onclick="switchTab('settings')" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800" data-tab="settings">⚙️ Backup & Settings</button>
+      <button type="button" onclick="switchTab('dashboard')" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-emerald-600 text-white" data-tab="dashboard">Dashboard</button>
+      <button type="button" onclick="switchTab('pos')" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800" data-tab="pos">POS Billing</button>
+      <button type="button" onclick="switchTab('products')" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800" data-tab="products">Inventory &amp; Sizes</button>
+      <button type="button" onclick="switchTab('sales')" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800" data-tab="sales">Sales History</button>
+      <button type="button" onclick="switchTab('dues')" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800" data-tab="dues">Customers &amp; Dues</button>
+      <button type="button" onclick="switchTab('expenses')" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800" data-tab="expenses">Expenses</button>
+      <button type="button" onclick="switchTab('salaries')" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800" data-tab="salaries">Staff &amp; Salaries</button>
+      <button type="button" onclick="switchTab('settings')" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium hover:bg-slate-800" data-tab="settings">Backup &amp; Settings</button>
     </aside>
 
     <!-- Main Content -->
@@ -67,41 +68,41 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-2xl font-bold tracking-tight">Business Overview</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Daily sales, profit, expenses, dues, staff salaries & monthly summary</p>
+            <p class="text-xs text-slate-400">Daily sales, profit, expenses, dues, staff salaries &amp; monthly summary</p>
           </div>
-          <button onclick="switchTab('pos')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow">+ New Bill & Print</button>
+          <button type="button" onclick="switchTab('pos')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow">+ New Bill &amp; Print</button>
         </div>
 
         <div class="grid grid-cols-2 xl:grid-cols-6 gap-3.5">
           <div class="bg-white dark:bg-[#111827] p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-            <p class="text-xs text-slate-500 dark:text-slate-400">Today's Sales</p>
+            <p class="text-xs text-slate-400">Today's Sales</p>
             <p id="kpi-today-sales" class="text-xl font-bold text-emerald-500 mt-1">৳0</p>
             <p id="kpi-today-count" class="text-[11px] text-slate-400 mt-1">0 bills</p>
           </div>
           <div class="bg-white dark:bg-[#111827] p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-            <p class="text-xs text-slate-500 dark:text-slate-400">Gross Profit</p>
+            <p class="text-xs text-slate-400">Gross Profit</p>
             <p id="kpi-gross-profit" class="text-xl font-bold mt-1">৳0</p>
             <p class="text-[11px] text-slate-400 mt-1">Today</p>
           </div>
           <div class="bg-white dark:bg-[#111827] p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-            <p class="text-xs text-slate-500 dark:text-slate-400">Expenses</p>
+            <p class="text-xs text-slate-400">Expenses</p>
             <p id="kpi-expenses" class="text-xl font-bold text-rose-500 mt-1">৳0</p>
             <p class="text-[11px] text-slate-400 mt-1">Today</p>
           </div>
           <div class="bg-white dark:bg-[#111827] p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-            <p class="text-xs text-slate-500 dark:text-slate-400">Customer Dues</p>
+            <p class="text-xs text-slate-400">Customer Dues</p>
             <p id="kpi-dues" class="text-xl font-bold text-amber-500 mt-1">৳0</p>
             <p class="text-[11px] text-slate-400 mt-1">Total Receivable</p>
           </div>
           <div class="bg-white dark:bg-[#111827] p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-            <p class="text-xs text-slate-500 dark:text-slate-400">Staff Salaries</p>
+            <p class="text-xs text-slate-400">Staff Salaries</p>
             <p id="kpi-salaries" class="text-xl font-bold text-sky-400 mt-1">৳0</p>
             <p class="text-[11px] text-slate-400 mt-1">This month</p>
           </div>
           <div class="bg-white dark:bg-[#111827] p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-            <p class="text-xs text-slate-500 dark:text-slate-400">Monthly Net</p>
+            <p class="text-xs text-slate-400">Monthly Net</p>
             <p id="kpi-net-profit" class="text-xl font-bold text-emerald-400 mt-1">৳0</p>
-            <p class="text-[11px] text-slate-400 mt-1">After exp & salary</p>
+            <p class="text-[11px] text-slate-400 mt-1">After exp &amp; salary</p>
           </div>
         </div>
 
@@ -111,6 +112,7 @@
               <h3 class="font-bold text-base">Monthly Overview (Sales vs Profit vs Expenses)</h3>
               <span class="text-xs text-slate-400">BDT (৳)</span>
             </div>
+            <div id="chart-fallback" class="hidden text-xs text-slate-400 py-8 text-center">Chart library offline — summary cards below remain live.</div>
             <div class="h-64"><canvas id="monthlyChart"></canvas></div>
           </div>
 
@@ -129,12 +131,12 @@
       <section id="tab-pos" class="tab-content hidden space-y-5">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
           <div class="lg:col-span-2 space-y-4">
-            <input id="pos-search" oninput="renderPosGrid()" type="text" placeholder="🔍 Search shoe name, ART NO, size or colour..." class="w-full px-4 py-3 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input id="pos-search" oninput="renderPosGrid()" type="text" placeholder="Search shoe name, ART NO, size or colour..." class="w-full px-4 py-3 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             <div id="pos-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3.5"></div>
           </div>
 
           <div class="bg-white dark:bg-[#111827] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3 h-fit">
-            <h3 class="font-bold text-base border-b border-slate-200 dark:border-slate-800 pb-2">🛒 Checkout & Receipt</h3>
+            <h3 class="font-bold text-base border-b border-slate-200 dark:border-slate-800 pb-2">Checkout &amp; Receipt</h3>
             <div id="cart-list" class="space-y-2 max-h-56 overflow-y-auto text-sm"></div>
 
             <div class="space-y-2 text-sm pt-2 border-t border-slate-200 dark:border-slate-800">
@@ -164,8 +166,8 @@
               </div>
             </div>
 
-            <button onclick="checkout(true)" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow">Complete Sale & Print (48mm)</button>
-            <button onclick="checkout(false)" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium">Complete Sale Only</button>
+            <button type="button" onclick="checkout(true)" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow">Complete Sale &amp; Print (48mm)</button>
+            <button type="button" onclick="checkout(false)" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium">Complete Sale Only</button>
           </div>
         </div>
       </section>
@@ -173,7 +175,7 @@
       <!-- INVENTORY -->
       <section id="tab-products" class="tab-content hidden space-y-5">
         <div class="bg-white dark:bg-[#111827] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-          <h3 class="font-bold mb-3">➕ Add Shoe Variant</h3>
+          <h3 class="font-bold mb-3">Add Shoe Variant</h3>
           <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5 text-sm">
             <input id="p-name" placeholder="Name (Bata Casual)" class="col-span-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
             <input id="p-art" placeholder="ART NO (e.g. 8-25)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
@@ -183,7 +185,7 @@
             <input id="p-price" type="number" placeholder="Price (৳)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
             <input id="p-stock" type="number" placeholder="Pairs" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
             <input id="p-img" type="file" accept="image/*" class="col-span-2 sm:col-span-2 px-2 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs" />
-            <button onclick="addProduct()" class="col-span-2 sm:col-span-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Save</button>
+            <button type="button" onclick="addProduct()" class="col-span-2 sm:col-span-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Save</button>
           </div>
         </div>
 
@@ -201,7 +203,7 @@
 
       <!-- SALES HISTORY -->
       <section id="tab-sales" class="tab-content hidden space-y-4">
-        <h2 class="text-xl font-bold">Sales History & Safe Reprint</h2>
+        <h2 class="text-xl font-bold">Sales History &amp; Safe Reprint</h2>
         <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 overflow-x-auto">
           <table class="w-full text-sm text-left">
             <thead class="bg-slate-50 dark:bg-slate-800/70 text-slate-500 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800">
@@ -214,7 +216,7 @@
 
       <!-- CUSTOMERS & DUES -->
       <section id="tab-dues" class="tab-content hidden space-y-4">
-        <h2 class="text-xl font-bold">Customers & Due Collection</h2>
+        <h2 class="text-xl font-bold">Customers &amp; Due Collection</h2>
         <div class="bg-white dark:bg-[#111827] rounded-2xl border border-slate-200 dark:border-slate-800 overflow-x-auto">
           <table class="w-full text-sm text-left">
             <thead class="bg-slate-50 dark:bg-slate-800/70 text-slate-500 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800">
@@ -228,11 +230,11 @@
       <!-- EXPENSES -->
       <section id="tab-expenses" class="tab-content hidden space-y-5">
         <div class="bg-white dark:bg-[#111827] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-          <h3 class="font-bold mb-3">💸 Add Daily Expense</h3>
+          <h3 class="font-bold mb-3">Add Daily Expense</h3>
           <div class="flex flex-wrap gap-2.5 text-sm">
             <input id="e-cat" placeholder="Category (Rent, Electricity, Courier)" class="flex-1 min-w-[180px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
             <input id="e-amt" type="number" placeholder="Amount (৳)" class="w-36 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
-            <button onclick="addExpense()" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold">Add Expense</button>
+            <button type="button" onclick="addExpense()" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold">Add Expense</button>
           </div>
         </div>
         <div id="expense-list" class="bg-white dark:bg-[#111827] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-200 dark:divide-slate-800 text-sm"></div>
@@ -241,12 +243,12 @@
       <!-- STAFF & SALARIES -->
       <section id="tab-salaries" class="tab-content hidden space-y-5">
         <div class="bg-white dark:bg-[#111827] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-          <h3 class="font-bold mb-3">👥 Add Staff Member</h3>
+          <h3 class="font-bold mb-3">Add Staff Member</h3>
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-sm">
             <input id="s-name" placeholder="Staff Name" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
             <input id="s-role" placeholder="Role (Salesman / Cashier)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
             <input id="s-salary" type="number" placeholder="Monthly Salary (৳)" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
-            <button onclick="addStaff()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Add Staff</button>
+            <button type="button" onclick="addStaff()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Add Staff</button>
           </div>
         </div>
 
@@ -263,7 +265,453 @@
       <!-- SETTINGS & BACKUP -->
       <section id="tab-settings" class="tab-content hidden space-y-5">
         <div class="bg-white dark:bg-[#111827] p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
-          <h3 class="font-bold text-base">💾 Backup & Restore (Safe Daily Usage)</h3>
-          <p class="text-xs text-slate-400">Export your entire shop data as a JSON backup file before clearing browser history or switching phones.</p>
+          <h3 class="font-bold text-base">Backup &amp; Restore</h3>
+          <p class="text-xs text-slate-400">Export your entire shop data as a JSON backup file before clearing browser data or switching phones.</p>
           <div class="flex flex-wrap gap-3">
-            <button onclick="exportBackup()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text
+            <button type="button" onclick="exportBackup()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Download Backup (.json)</button>
+            <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold">
+              Restore Backup
+              <input type="file" accept=".json" class="hidden" onchange="importBackup(event)" />
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-[#0f172a] text-slate-300 border-t border-slate-800 flex justify-around py-2 text-[11px] z-40">
+    <button type="button" onclick="switchTab('dashboard')" class="mnav-btn flex flex-col items-center text-emerald-400" data-tab="dashboard">Home</button>
+    <button type="button" onclick="switchTab('pos')" class="mnav-btn flex flex-col items-center" data-tab="pos">POS</button>
+    <button type="button" onclick="switchTab('products')" class="mnav-btn flex flex-col items-center" data-tab="products">Stock</button>
+    <button type="button" onclick="switchTab('dues')" class="mnav-btn flex flex-col items-center" data-tab="dues">Dues</button>
+    <button type="button" onclick="switchTab('salaries')" class="mnav-btn flex flex-col items-center" data-tab="salaries">Salary</button>
+  </nav>
+
+  <!-- 48mm Thermal Receipt -->
+  <div id="receipt-area" class="hidden">
+    <div style="text-align:center; font-weight:700; margin-bottom:4px;">
+      <div style="font-size:13px;">BATA</div>
+      <div style="font-size:12px;">Rakib Shoe</div>
+      <div>Alongkar ShoppingComplex</div>
+      <div>Under ground Floor</div>
+      <div>Shop No:30</div>
+      <div>Pahartoli Chottogram</div>
+      <div>Tell : 01750804210</div>
+      <div>Bkash : 01975657103</div>
+    </div>
+    <div style="font-size:9px; text-align:center; border-top:1px dashed #000; border-bottom:1px dashed #000; padding:3px 0; margin:4px 0;">
+      [Eaxcng]এর সকল প্রকার সুবিধা আছে;মাল এর পরিবর্তে মাল ।<br/>
+      Cash Backএর কোন system নাই!<br/>
+      ব্যবহার করা পণ্য ফেরত যোগ্য নয়।
+    </div>
+    <div id="r-body" style="font-size:10px; line-height:1.45;"></div>
+    <div style="text-align:center; margin-top:6px; font-size:10px;">
+      You will come again<br/>Thank You........
+    </div>
+  </div>
+
+  <script>
+    const CURRENT_MONTH = new Date().toISOString().slice(0, 7);
+    const TODAY_STR = new Date().toLocaleDateString('en-GB');
+
+    function safeLoad(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    let products = safeLoad('rs_v4_products', [
+      { id: 1, name: 'Bata Casual', art: '8-25', size: '41', colour: 'Black', cost: 520, price: 799, stock: 12, image: '' },
+      { id: 2, name: 'Apex Formal', art: '14-09', size: '42', colour: 'Brown', cost: 1150, price: 1650, stock: 8, image: '' }
+    ]);
+    let sales = safeLoad('rs_v4_sales', []);
+    let expenses = safeLoad('rs_v4_expenses', []);
+    let staff = safeLoad('rs_v4_staff', [
+      { id: 1, name: 'Tareq', role: 'Salesman', salary: 14000, paidMonth: '', paidAmount: 0 }
+    ]);
+    let cart = [];
+    let chart = null;
+
+    function saveAll() {
+      try {
+        localStorage.setItem('rs_v4_products', JSON.stringify(products));
+        localStorage.setItem('rs_v4_sales', JSON.stringify(sales));
+        localStorage.setItem('rs_v4_expenses', JSON.stringify(expenses));
+        localStorage.setItem('rs_v4_staff', JSON.stringify(staff));
+      } catch (e) {
+        console.warn('Storage save skipped:', e);
+      }
+    }
+
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+      renderChart();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-content').forEach(s => s.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tab);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        const active = b.dataset.tab === tab;
+        b.classList.toggle('bg-emerald-600', active);
+        b.classList.toggle('text-white', active);
+      });
+      document.querySelectorAll('.mnav-btn').forEach(b => {
+        b.classList.toggle('text-emerald-400', b.dataset.tab === tab);
+      });
+      renderAll();
+    }
+
+    function addProduct() {
+      const name = document.getElementById('p-name').value.trim();
+      const art = document.getElementById('p-art').value.trim() || 'N/A';
+      const size = document.getElementById('p-size').value.trim() || '41';
+      const colour = document.getElementById('p-colour').value.trim() || 'Black';
+      const cost = Number(document.getElementById('p-cost').value) || 0;
+      const price = Number(document.getElementById('p-price').value) || 0;
+      const stock = Number(document.getElementById('p-stock').value) || 0;
+      const file = document.getElementById('p-img').files && document.getElementById('p-img').files[0];
+      if (!name || !price) return alert('Name and Price required');
+
+      const commit = (img) => {
+        products.unshift({ id: Date.now(), name, art, size, colour, cost, price, stock, image: img || '' });
+        saveAll();
+        ['p-name','p-art','p-size','p-colour','p-cost','p-price','p-stock'].forEach(id => { document.getElementById(id).value = ''; });
+        document.getElementById('p-img').value = '';
+        renderAll();
+      };
+      if (file) {
+        const r = new FileReader();
+        r.onload = e => commit(e.target.result);
+        r.readAsDataURL(file);
+      } else {
+        commit('');
+      }
+    }
+
+    function deleteProduct(id) {
+      if (!confirm('Delete this shoe variant?')) return;
+      products = products.filter(p => p.id !== id);
+      saveAll();
+      renderAll();
+    }
+
+    function addToCart(id) {
+      const p = products.find(x => x.id === id);
+      if (!p || p.stock <= 0) return alert('Out of stock');
+      const ex = cart.find(c => c.id === id);
+      if (ex) {
+        if (ex.qty >= p.stock) return alert('Max stock reached');
+        ex.qty += 1;
+      } else {
+        cart.push({ id: p.id, name: p.name, art: p.art, size: p.size, colour: p.colour, cost: p.cost, price: p.price, stock: p.stock, qty: 1 });
+      }
+      renderCart();
+    }
+
+    function removeCartItem(idx) {
+      cart.splice(idx, 1);
+      renderCart();
+    }
+
+    function renderCart() {
+      const box = document.getElementById('cart-list');
+      if (!cart.length) {
+        box.innerHTML = '<p class="text-slate-400 text-center py-4">Cart is empty</p>';
+        document.getElementById('cart-total').innerText = '৳0';
+        return;
+      }
+      const sub = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const discPct = Number(document.getElementById('disc-pct').value) || 0;
+      const total = Math.max(Math.round(sub - (sub * discPct / 100)), 0);
+
+      box.innerHTML = cart.map((i, idx) =>
+        '<div class="flex justify-between items-center bg-slate-50 dark:bg-slate-800/70 p-2.5 rounded-xl">' +
+          '<div><p class="font-semibold">' + i.name + ' (' + i.art + ')</p><p class="text-xs text-slate-400">Size ' + i.size + ' · ' + i.colour + ' × ' + i.qty + '</p></div>' +
+          '<div class="flex items-center gap-2"><span class="font-bold">৳' + (i.price * i.qty) + '</span><button type="button" onclick="removeCartItem(' + idx + ')" class="text-rose-500 font-bold">×</button></div>' +
+        '</div>'
+      ).join('');
+      document.getElementById('cart-total').innerText = '৳' + total;
+    }
+
+    function reprintById(id) {
+      const sale = sales.find(s => s.id === id);
+      if (sale) printReceipt(sale);
+    }
+
+    function printReceipt(sale) {
+      document.getElementById('r-body').innerHTML =
+        '<div>* C.NAME : ' + sale.customer + '</div>' +
+        '<div>* ART NO : ' + sale.artNos + '</div>' +
+        '<div>* Amount : ' + sale.amount + 'tk</div>' +
+        '<div>* Discount: ' + sale.discPct + '%</div>' +
+        '<div>* Size No : ' + sale.sizes + '</div>' +
+        '<div>* Pair No : ' + sale.pairs + 'pair</div>' +
+        '<div>* Total Bil : ' + sale.total + 'tk</div>' +
+        '<div>* Date No : ' + sale.date + '</div>';
+      const area = document.getElementById('receipt-area');
+      area.classList.remove('hidden');
+      window.print();
+      area.classList.add('hidden');
+    }
+
+    function checkout(shouldPrint) {
+      if (!cart.length) return alert('Add items to cart first');
+      const amount = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const cost = cart.reduce((s, i) => s + (i.cost || 0) * i.qty, 0);
+      const pairs = cart.reduce((s, i) => s + i.qty, 0);
+      const discPct = Number(document.getElementById('disc-pct').value) || 0;
+      const total = Math.max(Math.round(amount - (amount * discPct / 100)), 0);
+      const paidVal = document.getElementById('paid-now').value;
+      const paid = paidVal === '' ? total : Math.min(Number(paidVal), total);
+      const due = Math.max(total - paid, 0);
+      const customer = document.getElementById('cust-phone').value.trim() || 'Walk-in';
+      const method = document.getElementById('pay-method').value;
+
+      cart.forEach(item => {
+        const p = products.find(x => x.id === item.id);
+        if (p) p.stock = Math.max(p.stock - item.qty, 0);
+      });
+
+      const sale = {
+        id: Date.now(),
+        month: CURRENT_MONTH,
+        date: TODAY_STR,
+        customer,
+        method,
+        artNos: cart.map(i => i.art).join(', '),
+        sizes: cart.map(i => i.size).join(', '),
+        pairs,
+        amount,
+        cost,
+        discPct,
+        total,
+        paid,
+        due
+      };
+      sales.unshift(sale);
+      saveAll();
+      if (shouldPrint) printReceipt(sale);
+
+      cart = [];
+      document.getElementById('cust-phone').value = '';
+      document.getElementById('paid-now').value = '';
+      document.getElementById('disc-pct').value = 0;
+      renderAll();
+    }
+
+    function collectDue(id) {
+      const s = sales.find(x => x.id === id);
+      if (!s || s.due <= 0) return;
+      const amt = Number(prompt('Collect due from ' + s.customer + ' (Max ৳' + s.due + '):', s.due));
+      if (!amt || amt <= 0) return;
+      const collect = Math.min(amt, s.due);
+      s.paid += collect;
+      s.due -= collect;
+      saveAll();
+      renderAll();
+    }
+
+    function addExpense() {
+      const cat = document.getElementById('e-cat').value.trim();
+      const amt = Number(document.getElementById('e-amt').value) || 0;
+      if (!cat || !amt) return alert('Category and amount required');
+      expenses.unshift({ id: Date.now(), month: CURRENT_MONTH, date: TODAY_STR, cat, amt });
+      saveAll();
+      document.getElementById('e-cat').value = '';
+      document.getElementById('e-amt').value = '';
+      renderAll();
+    }
+
+    function addStaff() {
+      const name = document.getElementById('s-name').value.trim();
+      const role = document.getElementById('s-role').value.trim() || 'Staff';
+      const salary = Number(document.getElementById('s-salary').value) || 0;
+      if (!name || !salary) return alert('Name and salary required');
+      staff.push({ id: Date.now(), name, role, salary, paidMonth: '', paidAmount: 0 });
+      saveAll();
+      ['s-name','s-role','s-salary'].forEach(id => { document.getElementById(id).value = ''; });
+      renderAll();
+    }
+
+    function paySalary(id) {
+      const st = staff.find(s => s.id === id);
+      if (!st || st.paidMonth === CURRENT_MONTH) return;
+      st.paidMonth = CURRENT_MONTH;
+      st.paidAmount = st.salary;
+      saveAll();
+      renderAll();
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify({ products, sales, expenses, staff, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'rakib-shoe-backup-' + TODAY_STR.replace(/\//g, '-') + '.json';
+      a.click();
+    }
+
+    function importBackup(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try {
+          const d = JSON.parse(ev.target.result);
+          if (d.products) products = d.products;
+          if (d.sales) sales = d.sales;
+          if (d.expenses) expenses = d.expenses;
+          if (d.staff) staff = d.staff;
+          saveAll();
+          renderAll();
+          alert('Backup restored!');
+        } catch (err) {
+          alert('Invalid backup file');
+        }
+      };
+      r.readAsText(file);
+    }
+
+    function renderPosGrid() {
+      const q = (document.getElementById('pos-search').value || '').toLowerCase();
+      const list = products.filter(p => (p.name + ' ' + p.art + ' ' + p.size + ' ' + p.colour).toLowerCase().includes(q));
+      document.getElementById('pos-grid').innerHTML = list.map(p =>
+        '<button type="button" onclick="addToCart(' + p.id + ')" class="bg-white dark:bg-[#111827] p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-emerald-500 text-left transition">' +
+          (p.image ? '<img src="' + p.image + '" class="w-full h-24 object-cover rounded-xl mb-2" />' : '<div class="w-full h-24 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-xs font-semibold text-slate-400 mb-2">NO PHOTO</div>') +
+          '<p class="font-semibold text-sm truncate">' + p.name + '</p>' +
+          '<p class="text-[11px] text-slate-400">ART: ' + p.art + ' · Size ' + p.size + '</p>' +
+          '<div class="flex justify-between items-center mt-2">' +
+            '<span class="font-bold text-emerald-500">৳' + p.price + '</span>' +
+            '<span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800">St: ' + p.stock + '</span>' +
+          '</div>' +
+        '</button>'
+      ).join('');
+    }
+
+    function renderChart() {
+      const fallback = document.getElementById('chart-fallback');
+      try {
+        if (typeof Chart === 'undefined') {
+          if (fallback) fallback.classList.remove('hidden');
+          return;
+        }
+        if (fallback) fallback.classList.add('hidden');
+        const canvas = document.getElementById('monthlyChart');
+        if (!canvas) return;
+        if (chart) chart.destroy();
+        const mSales = sales.filter(s => s.month === CURRENT_MONTH).reduce((a, b) => a + b.total, 0);
+        const mCost = sales.filter(s => s.month === CURRENT_MONTH).reduce((a, b) => a + b.cost, 0);
+        const mExp = expenses.filter(e => e.month === CURRENT_MONTH).reduce((a, b) => a + b.amt, 0);
+        const mSal = staff.filter(s => s.paidMonth === CURRENT_MONTH).reduce((a, b) => a + b.paidAmount, 0);
+        const mNet = (mSales - mCost) - mExp - mSal;
+        chart = new Chart(canvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: ['Sales', 'Gross Profit', 'Expenses', 'Salaries', 'Net Profit'],
+            datasets: [{ data: [mSales, mSales - mCost, mExp, mSal, mNet], backgroundColor: ['#10b981', '#3b82f6', '#f43f5e', '#38bdf8', '#22c55e'], borderRadius: 10 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { color: '#94a3b8' } }, x: { ticks: { color: '#94a3b8' } } } }
+        });
+      } catch (e) {
+        if (fallback) fallback.classList.remove('hidden');
+      }
+    }
+
+    function renderAll() {
+      const todaySales = sales.filter(s => s.date === TODAY_STR).reduce((a, b) => a + b.total, 0);
+      const todayCost = sales.filter(s => s.date === TODAY_STR).reduce((a, b) => a + b.cost, 0);
+      const todayExp = expenses.filter(e => e.date === TODAY_STR).reduce((a, b) => a + b.amt, 0);
+      const totalDues = sales.reduce((a, b) => a + (b.due || 0), 0);
+      const totalStock = products.reduce((a, b) => a + (b.stock || 0), 0);
+
+      const mSales = sales.filter(s => s.month === CURRENT_MONTH).reduce((a, b) => a + b.total, 0);
+      const mCost = sales.filter(s => s.month === CURRENT_MONTH).reduce((a, b) => a + b.cost, 0);
+      const mExp = expenses.filter(e => e.month === CURRENT_MONTH).reduce((a, b) => a + b.amt, 0);
+      const mSal = staff.filter(s => s.paidMonth === CURRENT_MONTH).reduce((a, b) => a + b.paidAmount, 0);
+      const mNet = (mSales - mCost) - mExp - mSal;
+
+      document.getElementById('kpi-today-sales').innerText = '৳' + todaySales.toLocaleString();
+      document.getElementById('kpi-today-count').innerText = sales.filter(s => s.date === TODAY_STR).length + ' bills';
+      document.getElementById('kpi-gross-profit').innerText = '৳' + (todaySales - todayCost).toLocaleString();
+      document.getElementById('kpi-expenses').innerText = '৳' + todayExp.toLocaleString();
+      document.getElementById('kpi-dues').innerText = '৳' + totalDues.toLocaleString();
+      document.getElementById('kpi-salaries').innerText = '৳' + mSal.toLocaleString();
+      document.getElementById('kpi-net-profit').innerText = '৳' + mNet.toLocaleString();
+
+      document.getElementById('month-sales').innerText = '৳' + mSales.toLocaleString();
+      document.getElementById('month-expenses').innerText = '৳' + mExp.toLocaleString();
+      document.getElementById('month-salaries').innerText = '৳' + mSal.toLocaleString();
+      document.getElementById('month-stock').innerText = totalStock + ' pairs';
+      document.getElementById('month-net').innerText = '৳' + mNet.toLocaleString();
+
+      renderPosGrid();
+      renderCart();
+      renderChart();
+
+      document.getElementById('inv-tbody').innerHTML = products.map(p =>
+        '<tr>' +
+          '<td class="p-3 font-medium">' + p.name + '</td>' +
+          '<td class="p-3">' + p.art + '</td>' +
+          '<td class="p-3">' + p.size + '</td>' +
+          '<td class="p-3">' + p.colour + '</td>' +
+          '<td class="p-3">৳' + p.cost + '</td>' +
+          '<td class="p-3 text-emerald-500 font-semibold">৳' + p.price + '</td>' +
+          '<td class="p-3 font-bold">' + p.stock + '</td>' +
+          '<td class="p-3"><button type="button" onclick="deleteProduct(' + p.id + ')" class="text-rose-500 text-xs">Delete</button></td>' +
+        '</tr>'
+      ).join('');
+
+      document.getElementById('sales-tbody').innerHTML = sales.map(s =>
+        '<tr>' +
+          '<td class="p-3">' + s.date + '</td>' +
+          '<td class="p-3 font-medium">' + s.customer + '</td>' +
+          '<td class="p-3">' + s.artNos + '</td>' +
+          '<td class="p-3 font-bold text-emerald-500">৳' + s.total + '</td>' +
+          '<td class="p-3">৳' + (s.paid ?? s.total) + '</td>' +
+          '<td class="p-3 text-amber-500">৳' + (s.due ?? 0) + '</td>' +
+          '<td class="p-3"><button type="button" onclick="reprintById(' + s.id + ')" class="px-3 py-1 rounded-lg bg-slate-800 text-white text-xs">Print</button></td>' +
+        '</tr>'
+      ).join('');
+
+      const dueRows = sales.filter(s => (s.due || 0) > 0).map(s =>
+        '<tr>' +
+          '<td class="p-3">' + s.date + '</td>' +
+          '<td class="p-3 font-medium">' + s.customer + '</td>' +
+          '<td class="p-3">৳' + s.total + '</td>' +
+          '<td class="p-3">৳' + s.paid + '</td>' +
+          '<td class="p-3 font-bold text-amber-500">৳' + s.due + '</td>' +
+          '<td class="p-3"><button type="button" onclick="collectDue(' + s.id + ')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-semibold">Collect</button></td>' +
+        '</tr>'
+      ).join('');
+      document.getElementById('dues-tbody').innerHTML = dueRows || '<tr><td colspan="6" class="p-4 text-center text-slate-400">No pending customer dues.</td></tr>';
+
+      document.getElementById('expense-list').innerHTML = expenses.length
+        ? expenses.map(e => '<div class="flex justify-between py-2.5"><span>' + e.cat + ' <small class="text-slate-400">(' + e.date + ')</small></span><strong class="text-rose-500">৳' + e.amt + '</strong></div>').join('')
+        : '<p class="text-slate-400">No expenses recorded yet.</p>';
+
+      document.getElementById('staff-tbody').innerHTML = staff.map(st => {
+        const paid = st.paidMonth === CURRENT_MONTH;
+        return '<tr>' +
+          '<td class="p-3 font-semibold">' + st.name + '</td>' +
+          '<td class="p-3">' + st.role + '</td>' +
+          '<td class="p-3">৳' + st.salary.toLocaleString() + '</td>' +
+          '<td class="p-3 ' + (paid ? 'text-emerald-500 font-semibold' : 'text-slate-400') + '">' + (paid ? '৳' + st.paidAmount.toLocaleString() : 'Pending') + '</td>' +
+          '<td class="p-3"><button type="button" onclick="paySalary(' + st.id + ')" ' + (paid ? 'disabled' : '') + ' class="px-3 py-1.5 rounded-lg text-xs font-semibold ' + (paid ? 'bg-slate-700 text-slate-400' : 'bg-emerald-600 text-white') + '">' + (paid ? 'Paid' : 'Pay Salary') + '</button></td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    setInterval(() => {
+      const el = document.getElementById('live-clock');
+      if (el) el.innerText = new Date().toLocaleString('en-GB', { timeZone: 'Asia/Dhaka' });
+    }, 1000);
+    renderAll();
+  </script>
+</body>
+</html>
