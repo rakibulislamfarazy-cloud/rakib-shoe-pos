@@ -78,7 +78,19 @@
 </section>
 <section id="pos" hidden><h2>POS Billing</h2><div class="split"><div class="panel"><div class="row" style="margin-bottom:10px"><input id="search" placeholder="Search name, art, size, colour" oninput="posGrid()" style="flex:1;min-width:180px"><select id="posCat" onchange="posGrid()"><option value="All">All Categories</option><option value="Gents">Gents</option><option value="Ladies">Ladies</option><option value="Baby">Baby</option></select></div><div id="posGrid" class="grid"></div></div><div class="panel stack"><h3>Checkout</h3><div id="cart"></div><label>Customer name / phone<input id="customer" placeholder="Customer name or phone"></label><label>Discount %<input id="discount" type="number" min="0" max="100" value="0" oninput="cartView()"></label><label>Payment method<select id="method"><option>Cash</option><option>bKash</option><option>Nagad</option><option>Mixed</option></select></label><label>Paid now (blank = full)<input id="paid" type="number" min="0" placeholder="Auto full"></label><div id="total"></div><button class="green" onclick="checkout()">Complete Sale &amp; Print Receipt</button></div></div></section>
 <section id="products" hidden>
-  <h2>Inventory &amp; Sizes</h2>
+  <div class="row" style="justify-content:space-between;margin-bottom:8px">
+    <h2 style="margin:0">Inventory &amp; Sizes</h2>
+    <div class="row">
+      <select id="invCatFilter" onchange="render()">
+        <option value="All">All Categories</option>
+        <option value="Gents">Gents</option>
+        <option value="Ladies">Ladies</option>
+        <option value="Baby">Baby</option>
+      </select>
+      <button class="blue" type="button" onclick="printInventoryReport()">Stock Print / PDF</button>
+      <button type="button" onclick="exportInventoryCsv()">Stock CSV</button>
+    </div>
+  </div>
   <div class="panel stack">
     <h3>Article Size-Wise Stock Add</h3>
     <div class="grid">
@@ -258,130 +270,44 @@ if(!salaryLog.length)salaryLog=staff.filter(s=>s.paidMonth&&s.paidAmount>0).map(
 function save(){try{localStorage.setItem('rs_v4_data',JSON.stringify({products,sales,expenses,staff,salaryLog,closedDays,suppliers,supplierLedger,printers}));return true}catch(e){alert('Storage full or unavailable. Export a backup immediately.');return false}}
 try{const raw=localStorage.getItem('rs_v4_data');if(raw){const d=JSON.parse(raw);products=d.products||[];sales=d.sales||[];expenses=d.expenses||[];staff=d.staff||[];salaryLog=d.salaryLog||[];closedDays=Array.isArray(d.closedDays)?d.closedDays:[];suppliers=Array.isArray(d.suppliers)?d.suppliers:[];supplierLedger=Array.isArray(d.supplierLedger)?d.supplierLedger:[];if(d.printers){printers={active:d.printers.active||'printer1',printer1:{...defaultPrinters.printer1,...(d.printers.printer1||{})},printer2:{...defaultPrinters.printer2,...(d.printers.printer2||{})}}}}}catch(e){$('notice').textContent='Saved data could not be read. Restore a backup.'}
 
-function supTotals(id){
-  const rows=supplierLedger.filter(x=>x.supplierId===id);
-  const credit=round(sum(rows.filter(x=>x.type==='credit'),x=>x.amt));
-  const paid=round(sum(rows.filter(x=>x.type==='payment'),x=>x.amt));
-  return {credit,paid,due:round(Math.max(0,credit-paid))};
+function filteredInventory(){
+  const cat=$('invCatFilter')?.value||'All';
+  return products.filter(p=>cat==='All'||(p.category||'Gents')===cat);
 }
-$('supplierForm').onsubmit=e=>{
-  e.preventDefault();
-  const name=$('supName').value.trim();if(!name)return;
-  const phone=$('supPhone').value.trim();
-  const opening=Number($('supOpening').value||0);
-  const id=uid();
-  suppliers.unshift({id,name,phone});
-  if(Number.isFinite(opening)&&opening>0){
-    supplierLedger.unshift({id:uid(),supplierId:id,type:'credit',method:'Credit',note:'Opening balance',date:dateISO(),time:timeNow(),amt:round(opening)});
-  }
-  save();e.target.reset();$('supOpening').value='0';render();
-};
-function addSupplierCredit(id){
-  const sup=suppliers.find(s=>s.id===id);if(!sup)return;
-  const amtRaw=prompt(`Add NEW credit / stock bill for ${sup.name} (৳):`);if(amtRaw===null)return;
-  const amt=Number(amtRaw);if(!Number.isFinite(amt)||amt<=0)return alert('Invalid amount');
-  const note=prompt('Challan / Article note (optional):','Stock credit')||'Stock credit';
-  const dateRaw=prompt('Date (YYYY-MM-DD):',dateISO());if(dateRaw===null||!/^\d{4}-\d{2}-\d{2}$/.test(dateRaw.trim()))return alert('Invalid date');
-  supplierLedger.unshift({id:uid(),supplierId:id,type:'credit',method:'Credit',note:note.trim()||'Stock credit',date:dateRaw.trim(),time:timeNow(),amt:round(amt)});
-  save();render();
-}
-function paySupplier(id){
-  const sup=suppliers.find(s=>s.id===id);if(!sup)return;
-  const t=supTotals(id);
-  const amtRaw=prompt(`${sup.name} — Current Due: ${t.due}\nEnter payment amount (৳):`,String(t.due||''));if(amtRaw===null)return;
-  const amt=Number(amtRaw);if(!Number.isFinite(amt)||amt<=0)return alert('Invalid amount');
-  const methodRaw=prompt('Payment method (Cash, bKash, Nagad, Bank):','Cash');if(methodRaw===null)return;
-  const method=['Cash','bKash','Nagad','Bank'].find(m=>m.toLowerCase()===methodRaw.trim().toLowerCase())||(methodRaw.trim()||'Cash');
-  const note=prompt('Reference / Note (optional):','')||'';
-  const dateRaw=prompt('Date (YYYY-MM-DD):',dateISO());if(dateRaw===null||!/^\d{4}-\d{2}-\d{2}$/.test(dateRaw.trim()))return alert('Invalid date');
-  supplierLedger.unshift({id:uid(),supplierId:id,type:'payment',method,note:note.trim(),date:dateRaw.trim(),time:timeNow(),amt:round(amt)});
-  save();render();
-  const after=supTotals(id);
-  if(after.due===0&&confirm(`${sup.name} is now FULL PAID! Print Paid Statement now?`))printSupplierStatement(id);
-}
-function editSupplierEntry(entryId){
-  const x=supplierLedger.find(r=>r.id===entryId);if(!x)return;
-  const amtRaw=prompt('Edit amount (৳):',String(x.amt));if(amtRaw===null)return;
-  const amt=Number(amtRaw);if(!Number.isFinite(amt)||amt<=0)return alert('Invalid amount');
-  const dateRaw=prompt('Edit date (YYYY-MM-DD):',x.date||dateISO());if(dateRaw===null||!/^\d{4}-\d{2}-\d{2}$/.test(dateRaw.trim()))return alert('Invalid date');
-  let method=x.method||'Credit';
-  if(x.type==='payment'){
-    const mRaw=prompt('Method (Cash, bKash, Nagad, Bank):',method);if(mRaw===null)return;
-    method=mRaw.trim()||'Cash';
-  }
-  const noteRaw=prompt('Note:',x.note||'');if(noteRaw===null)return;
-  x.amt=round(amt);x.date=dateRaw.trim();x.method=method;x.note=noteRaw.trim();
-  save();render();
-}
-function delSupplierEntry(entryId){
-  const x=supplierLedger.find(r=>r.id===entryId);if(!x)return;
-  if(!confirm(`Delete this ${x.type} entry of ${money(x.amt)}?`))return;
-  supplierLedger=supplierLedger.filter(r=>r.id!==entryId);save();render();
-}
-function printSupplierStatement(id){
-  const sup=suppliers.find(s=>s.id===id);if(!sup)return;
-  const t=supTotals(id);
-  const rows=supplierLedger.filter(r=>r.supplierId===id).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
-  const status=t.due===0?'PAID IN FULL':'DUE PENDING';
+function printInventoryReport(){
+  const cat=$('invCatFilter')?.value||'All';
+  const list=filteredInventory();
+  const totalPairs=sum(list,p=>p.stock);
+  const totalCost=round(sum(list,p=>Number(p.cost||0)*Number(p.stock||0)));
+  const totalRetail=round(sum(list,p=>Number(p.price||0)*Number(p.stock||0)));
   const box=$('print-report');
-  box.innerHTML=`<div class="report-tools"><button class="green" onclick="printReportNow()">Print / Save PDF</button><button onclick="closeReport()">Close</button></div><div class="report-paper"><h1>Rakib Shoe — Supplier ${t.due===0?'Paid ':'Account '}Statement</h1><p><strong>Supplier:</strong> ${esc(sup.name)} · <strong>Phone:</strong> ${esc(sup.phone||'-')} · <strong>Status:</strong> ${esc(status)}</p><p><strong>Total Credit:</strong> ${esc(money(t.credit))} · <strong>Total Paid:</strong> ${esc(money(t.paid))} · <strong>Remaining Due:</strong> ${esc(money(t.due))}</p><table><thead><tr><th>Date</th><th>Type</th><th>Method</th><th>Note</th><th>Amount</th></tr></thead><tbody>${rows.length?rows.map(r=>`<tr><td>${esc(gb(r.date||dateISO()))}</td><td>${esc(r.type==='payment'?'Payment':'Credit')}</td><td>${esc(r.method||'-')}</td><td>${esc(r.note||'-')}</td><td>${esc(money(r.amt))}</td></tr>`).join(''):'<tr><td colspan="5">No entries</td></tr>'}</tbody></table></div>`;
+  box.innerHTML=`<div class="report-tools"><button class="green" onclick="printReportNow()">Print / Save PDF</button><button onclick="closeReport()">Close</button></div><div class="report-paper"><h1>Rakib Shoe — Full Inventory / Stock Report</h1><p><strong>Category:</strong> ${esc(cat)} · <strong>Printed:</strong> ${esc(gb(dateISO()))} ${esc(timeNow())}</p><p><strong>Variants:</strong> ${list.length} · <strong>Total Pairs:</strong> ${totalPairs} · <strong>Stock Cost Value:</strong> ${esc(money(totalCost))} · <strong>Stock Retail Value:</strong> ${esc(money(totalRetail))}</p><table><thead><tr><th>Category</th><th>Name</th><th>ART</th><th>Size</th><th>Colour</th><th>Cost</th><th>Price</th><th>Stock</th></tr></thead><tbody>${list.length?list.map(p=>`<tr><td>${esc(p.category||'Gents')}</td><td>${esc(p.name)}</td><td>${esc(p.art)}</td><td>${esc(p.size)}</td><td>${esc(p.colour)}</td><td>${esc(money(p.cost))}</td><td>${esc(money(p.price))}</td><td>${esc(p.stock)}</td></tr>`).join(''):'<tr><td colspan="8">No stock items</td></tr>'}</tbody></table></div>`;
   document.body.classList.remove('print-receipt');document.body.classList.add('print-report');
   box.style.display='block';box.classList.add('open');box.getBoundingClientRect();
 }
-function renderSuppliers(){
-  if(!$('supplierRows'))return;
-  const allCredit=round(sum(suppliers,s=>supTotals(s.id).credit));
-  const allPaid=round(sum(suppliers,s=>supTotals(s.id).paid));
-  const allDue=round(sum(suppliers,s=>supTotals(s.id).due));
-  const settled=suppliers.filter(s=>supTotals(s.id).due===0&&supTotals(s.id).credit>0).length;
-  tiles('supplierSummary',[['Total Credit',money(allCredit)],['Total Paid',money(allPaid)],['Total Due',money(allDue)],['Paid Suppliers',settled]]);
-  const curFilter=$('supFilter').value||'ALL';
-  $('supFilter').innerHTML='<option value="ALL">All Suppliers</option>'+suppliers.map(s=>`<option value="${Number(s.id)}">${esc(s.name)}</option>`).join('');
-  if(curFilter!=='ALL'&&suppliers.some(s=>String(s.id)===curFilter))$('supFilter').value=curFilter;
-  $('supplierRows').innerHTML=suppliers.map(s=>{
-    const t=supTotals(s.id);
-    const badge=t.due===0&&t.credit>0?'<span class="badge ok">Paid</span>':(t.paid>0?'<span class="badge warn">Partial</span>':'<span class="badge">Due</span>');
-    return `<tr><td>${esc(s.name)}<br><small class="muted">${esc(s.phone||'')}</small></td><td>${money(t.credit)}</td><td>${money(t.paid)}</td><td>${money(t.due)}</td><td>${badge}</td><td class="row"><button class="green" onclick="addSupplierCredit(${Number(s.id)})">+ Credit</button><button class="blue" onclick="paySupplier(${Number(s.id)})">Pay</button><button onclick="printSupplierStatement(${Number(s.id)})">${t.due===0?'Paid Statement':'Statement'}</button></td></tr>`;
-  }).join('')||'<tr><td colspan="6">No suppliers added</td></tr>';
-  const f=$('supFilter').value;
-  const list=supplierLedger.filter(r=>f==='ALL'||String(r.supplierId)===f);
-  $('supplierLedgerRows').innerHTML=list.map(r=>{
-    const sup=suppliers.find(s=>s.id===r.supplierId);
-    return `<tr><td>${esc(gb(r.date||dateISO()))}</td><td>${esc(sup?.name||'Supplier')}</td><td>${esc(r.type==='payment'?'Payment':'Credit')}</td><td>${esc(r.method||'-')}</td><td>${esc(r.note||'-')}</td><td>${money(r.amt)}</td><td class="row"><button onclick="editSupplierEntry(${Number(r.id)})">Edit</button><button class="red" onclick="delSupplierEntry(${Number(r.id)})">Del</button></td></tr>`;
-  }).join('')||'<tr><td colspan="7">No supplier transactions</td></tr>';
+function exportInventoryCsv(){
+  const cat=$('invCatFilter')?.value||'All';
+  const list=filteredInventory();
+  const rs=[['Category','Name','ART','Size','Colour','Cost','Price','Stock'],...list.map(p=>[p.category||'Gents',p.name,p.art,p.size,p.colour,p.cost,p.price,p.stock])];
+  const quote=v=>{let s=String(v??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+  download('rakib-shoe-stock-'+cat.toLowerCase()+'-'+dateISO()+'.csv','\ufeff'+rs.map(r=>r.map(quote).join(',')).join('\r\n'),'text/csv;charset=utf-8');
 }
 
+function supTotals(id){const rows=supplierLedger.filter(x=>x.supplierId===id);const credit=round(sum(rows.filter(x=>x.type==='credit'),x=>x.amt));const paid=round(sum(rows.filter(x=>x.type==='payment'),x=>x.amt));return {credit,paid,due:round(Math.max(0,credit-paid))}}
+$('supplierForm').onsubmit=e=>{e.preventDefault();const name=$('supName').value.trim();if(!name)return;const phone=$('supPhone').value.trim();const opening=Number($('supOpening').value||0);const id=uid();suppliers.unshift({id,name,phone});if(Number.isFinite(opening)&&opening>0)supplierLedger.unshift({id:uid(),supplierId:id,type:'credit',method:'Credit',note:'Opening balance',date:dateISO(),time:timeNow(),amt:round(opening)});save();e.target.reset();$('supOpening').value='0';render()};
+function addSupplierCredit(id){const sup=suppliers.find(s=>s.id===id);if(!sup)return;const amtRaw=prompt(`Add NEW credit / stock bill for ${sup.name} (৳):`);if(amtRaw===null)return;const amt=Number(amtRaw);if(!Number.isFinite(amt)||amt<=0)return alert('Invalid amount');const note=prompt('Challan / Article note (optional):','Stock credit')||'Stock credit';const dateRaw=prompt('Date (YYYY-MM-DD):',dateISO());if(dateRaw===null||!/^\d{4}-\d{2}-\d{2}$/.test(dateRaw.trim()))return alert('Invalid date');supplierLedger.unshift({id:uid(),supplierId:id,type:'credit',method:'Credit',note:note.trim()||'Stock credit',date:dateRaw.trim(),time:timeNow(),amt:round(amt)});save();render()}
+function paySupplier(id){const sup=suppliers.find(s=>s.id===id);if(!sup)return;const t=supTotals(id);const amtRaw=prompt(`${sup.name} — Current Due: ${t.due}\nEnter payment amount (৳):`,String(t.due||''));if(amtRaw===null)return;const amt=Number(amtRaw);if(!Number.isFinite(amt)||amt<=0)return alert('Invalid amount');const methodRaw=prompt('Payment method (Cash, bKash, Nagad, Bank):','Cash');if(methodRaw===null)return;const method=['Cash','bKash','Nagad','Bank'].find(m=>m.toLowerCase()===methodRaw.trim().toLowerCase())||(methodRaw.trim()||'Cash');const note=prompt('Reference / Note (optional):','')||'';const dateRaw=prompt('Date (YYYY-MM-DD):',dateISO());if(dateRaw===null||!/^\d{4}-\d{2}-\d{2}$/.test(dateRaw.trim()))return alert('Invalid date');supplierLedger.unshift({id:uid(),supplierId:id,type:'payment',method,note:note.trim(),date:dateRaw.trim(),time:timeNow(),amt:round(amt)});save();render();const after=supTotals(id);if(after.due===0&&confirm(`${sup.name} is now FULL PAID! Print Paid Statement now?`))printSupplierStatement(id)}
+function editSupplierEntry(entryId){const x=supplierLedger.find(r=>r.id===entryId);if(!x)return;const amtRaw=prompt('Edit amount (৳):',String(x.amt));if(amtRaw===null)return;const amt=Number(amtRaw);if(!Number.isFinite(amt)||amt<=0)return alert('Invalid amount');const dateRaw=prompt('Edit date (YYYY-MM-DD):',x.date||dateISO());if(dateRaw===null||!/^\d{4}-\d{2}-\d{2}$/.test(dateRaw.trim()))return alert('Invalid date');let method=x.method||'Credit';if(x.type==='payment'){const mRaw=prompt('Method (Cash, bKash, Nagad, Bank):',method);if(mRaw===null)return;method=mRaw.trim()||'Cash'}const noteRaw=prompt('Note:',x.note||'');if(noteRaw===null)return;x.amt=round(amt);x.date=dateRaw.trim();x.method=method;x.note=noteRaw.trim();save();render()}
+function delSupplierEntry(entryId){const x=supplierLedger.find(r=>r.id===entryId);if(!x)return;if(!confirm(`Delete this ${x.type} entry of ${money(x.amt)}?`))return;supplierLedger=supplierLedger.filter(r=>r.id!==entryId);save();render()}
+function printSupplierStatement(id){const sup=suppliers.find(s=>s.id===id);if(!sup)return;const t=supTotals(id);const rows=supplierLedger.filter(r=>r.supplierId===id).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));const status=t.due===0?'PAID IN FULL':'DUE PENDING';const box=$('print-report');box.innerHTML=`<div class="report-tools"><button class="green" onclick="printReportNow()">Print / Save PDF</button><button onclick="closeReport()">Close</button></div><div class="report-paper"><h1>Rakib Shoe — Supplier ${t.due===0?'Paid ':'Account '}Statement</h1><p><strong>Supplier:</strong> ${esc(sup.name)} · <strong>Phone:</strong> ${esc(sup.phone||'-')} · <strong>Status:</strong> ${esc(status)}</p><p><strong>Total Credit:</strong> ${esc(money(t.credit))} · <strong>Total Paid:</strong> ${esc(money(t.paid))} · <strong>Remaining Due:</strong> ${esc(money(t.due))}</p><table><thead><tr><th>Date</th><th>Type</th><th>Method</th><th>Note</th><th>Amount</th></tr></thead><tbody>${rows.length?rows.map(r=>`<tr><td>${esc(gb(r.date||dateISO()))}</td><td>${esc(r.type==='payment'?'Payment':'Credit')}</td><td>${esc(r.method||'-')}</td><td>${esc(r.note||'-')}</td><td>${esc(money(r.amt))}</td></tr>`).join(''):'<tr><td colspan="5">No entries</td></tr>'}</tbody></table></div>`;document.body.classList.remove('print-receipt');document.body.classList.add('print-report');box.style.display='block';box.classList.add('open');box.getBoundingClientRect()}
+function renderSuppliers(){if(!$('supplierRows'))return;const allCredit=round(sum(suppliers,s=>supTotals(s.id).credit));const allPaid=round(sum(suppliers,s=>supTotals(s.id).paid));const allDue=round(sum(suppliers,s=>supTotals(s.id).due));const settled=suppliers.filter(s=>supTotals(s.id).due===0&&supTotals(s.id).credit>0).length;tiles('supplierSummary',[['Total Credit',money(allCredit)],['Total Paid',money(allPaid)],['Total Due',money(allDue)],['Paid Suppliers',settled]]);const curFilter=$('supFilter').value||'ALL';$('supFilter').innerHTML='<option value="ALL">All Suppliers</option>'+suppliers.map(s=>`<option value="${Number(s.id)}">${esc(s.name)}</option>`).join('');if(curFilter!=='ALL'&&suppliers.some(s=>String(s.id)===curFilter))$('supFilter').value=curFilter;$('supplierRows').innerHTML=suppliers.map(s=>{const t=supTotals(s.id);const badge=t.due===0&&t.credit>0?'<span class="badge ok">Paid</span>':(t.paid>0?'<span class="badge warn">Partial</span>':'<span class="badge">Due</span>');return `<tr><td>${esc(s.name)}<br><small class="muted">${esc(s.phone||'')}</small></td><td>${money(t.credit)}</td><td>${money(t.paid)}</td><td>${money(t.due)}</td><td>${badge}</td><td class="row"><button class="green" onclick="addSupplierCredit(${Number(s.id)})">+ Credit</button><button class="blue" onclick="paySupplier(${Number(s.id)})">Pay</button><button onclick="printSupplierStatement(${Number(s.id)})">${t.due===0?'Paid Statement':'Statement'}</button></td></tr>`}).join('')||'<tr><td colspan="6">No suppliers added</td></tr>';const f=$('supFilter').value;const list=supplierLedger.filter(r=>f==='ALL'||String(r.supplierId)===f);$('supplierLedgerRows').innerHTML=list.map(r=>{const sup=suppliers.find(s=>s.id===r.supplierId);return `<tr><td>${esc(gb(r.date||dateISO()))}</td><td>${esc(sup?.name||'Supplier')}</td><td>${esc(r.type==='payment'?'Payment':'Credit')}</td><td>${esc(r.method||'-')}</td><td>${esc(r.note||'-')}</td><td>${money(r.amt)}</td><td class="row"><button onclick="editSupplierEntry(${Number(r.id)})">Edit</button><button class="red" onclick="delSupplierEntry(${Number(r.id)})">Del</button></td></tr>`}).join('')||'<tr><td colspan="7">No supplier transactions</td></tr>'}
+
 function nextISO(iso){const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10)}
-function endDay(shouldPrint){
-  const iso=$('day').value||dateISO();
-  const d=data(iso,false);
-  const existing=closedDays.findIndex(x=>x.date===iso);
-  const rec={date:iso,closedAt:timeNow(),revenue:d.revenue,gross:d.gross,exp:d.exp,sal:d.sal,net:d.net,bills:d.ss.length,due:d.due};
-  if(existing>=0){if(!confirm(`${gb(iso)} is already in archive. Update snapshot?`))return;closedDays[existing]=rec;}
-  else closedDays.unshift(rec);
-  save();
-  if(shouldPrint)report(false);
-  if(iso===dateISO()){
-    const next=nextISO(iso);
-    $('day').value=next;
-    $('month').value=next.slice(0,7);
-  }
-  render();
-  alert(`Day ${gb(iso)} archived permanently. New day accounting is ready.`);
-}
+function endDay(shouldPrint){const iso=$('day').value||dateISO();const d=data(iso,false);const existing=closedDays.findIndex(x=>x.date===iso);const rec={date:iso,closedAt:timeNow(),revenue:d.revenue,gross:d.gross,exp:d.exp,sal:d.sal,net:d.net,bills:d.ss.length,due:d.due};if(existing>=0){if(!confirm(`${gb(iso)} is already in archive. Update snapshot?`))return;closedDays[existing]=rec}else closedDays.unshift(rec);save();if(shouldPrint)report(false);if(iso===dateISO()){const next=nextISO(iso);$('day').value=next;$('month').value=next.slice(0,7)}render();alert(`Day ${gb(iso)} archived permanently. New day accounting is ready.`)}
 function reopenDay(iso){if(!confirm(`Open ${gb(iso)} for editing? (Archive copy stays safe)`))return;$('day').value=iso;render()}
 function viewArchivedDay(iso){$('day').value=iso;report(false)}
-function exportDayCsv(iso){
-  const d=data(iso,false);
-  const rs=[['Section','Date','Details','Amount BDT'],...summary(d).map(([a,b])=>['Summary',iso,a,b]),...rows(d)];
-  const quote=v=>{let s=String(v??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
-  download('rakib-shoe-day-'+iso+'.csv','\ufeff'+rs.map(r=>r.map(quote).join(',')).join('\r\n'),'text/csv;charset=utf-8');
-}
-function renderClosedArchive(){
-  const m=$('archiveMonth')?.value||'';
-  const list=closedDays.filter(c=>!m||String(c.date||'').startsWith(m));
-  $('closedDayRows').innerHTML=list.map(c=>`<tr><td>${esc(gb(c.date))}</td><td>${esc(c.closedAt||'-')}</td><td>${money(c.revenue)}</td><td>${money(c.gross)}</td><td>${money(c.exp)}</td><td>${money(c.sal)}</td><td>${money(c.net)}</td><td>${esc(c.bills)}</td><td class="row"><button onclick="viewArchivedDay('${esc(c.date)}')">View/PDF</button><button onclick="exportDayCsv('${esc(c.date)}')">CSV</button><button onclick="reopenDay('${esc(c.date)}')">Open</button></td></tr>`).join('')||'<tr><td colspan="9">No archived daily reports yet</td></tr>';
-}
+function exportDayCsv(iso){const d=data(iso,false);const rs=[['Section','Date','Details','Amount BDT'],...summary(d).map(([a,b])=>['Summary',iso,a,b]),...rows(d)];const quote=v=>{let s=String(v??'');if(/^[=+@\-\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};download('rakib-shoe-day-'+iso+'.csv','\ufeff'+rs.map(r=>r.map(quote).join(',')).join('\r\n'),'text/csv;charset=utf-8')}
+function renderClosedArchive(){const m=$('archiveMonth')?.value||'';const list=closedDays.filter(c=>!m||String(c.date||'').startsWith(m));$('closedDayRows').innerHTML=list.map(c=>`<tr><td>${esc(gb(c.date))}</td><td>${esc(c.closedAt||'-')}</td><td>${money(c.revenue)}</td><td>${money(c.gross)}</td><td>${money(c.exp)}</td><td>${money(c.sal)}</td><td>${money(c.net)}</td><td>${esc(c.bills)}</td><td class="row"><button onclick="viewArchivedDay('${esc(c.date)}')">View/PDF</button><button onclick="exportDayCsv('${esc(c.date)}')">CSV</button><button onclick="reopenDay('${esc(c.date)}')">Open</button></td></tr>`).join('')||'<tr><td colspan="9">No archived daily reports yet</td></tr>'}
 
 function resetSalesOnly(){if(!confirm('Clear ALL sales & customer dues (set daily/monthly sales to 0)? Staff, Inventory, Suppliers & Archived Daily Reports stay safe.'))return;sales=[];cart=[];save();render();alert('Sales and dues reset to 0. Archived reports kept.')}
 function resetAllData(){if(!confirm('Clear EVERYTHING including archived daily reports and suppliers?'))return;sales=[];expenses=[];products=[];salaryLog=[];closedDays=[];suppliers=[];supplierLedger=[];cart=[];resetProduct();save();render();alert('All data cleared.')}
@@ -393,31 +319,8 @@ function parseList(v){return [...new Set(String(v||'').split(',').map(x=>x.trim(
 function setColourPreset(v){$('bcolours').value=v;updateBulkPreview()}
 function clearSizeMatrix(){document.querySelectorAll('#sizeMatrix input[data-size]').forEach(i=>i.value='');updateBulkPreview()}
 function getMatrixEntries(){const list=[];document.querySelectorAll('#sizeMatrix input[data-size]').forEach(i=>{const qty=Number(i.value);if(Number.isFinite(qty)&&qty>0)list.push({size:i.dataset.size,qty:Math.floor(qty)})});return list}
-function updateBulkPreview(){
-  if(!$('bulkPreview'))return;
-  const cat=$('bcat')?.value||'Gents',entries=getMatrixEntries(),colours=parseList($('bcolours').value),mode=$('bstockMode')?.value||'each',totalPairs=sum(entries,e=>e.qty);
-  if(!entries.length||!colours.length){$('bulkPreview').textContent=`${cat}: enter pairs next to each size and at least one colour.`;return;}
-  $('bulkPreview').textContent=mode==='split'?`${cat} · ${entries.length} sizes · Total ${totalPairs} pairs split across ${colours.length} colours (~${round(totalPairs/colours.length)}/variant).`:`${cat} · ${entries.length} sizes × ${colours.length} colours = ${entries.length*colours.length} variants · Total ${totalPairs*colours.length} pairs.`;
-}
-async function bulkAddVariants(){
-  const cat=$('bcat')?.value||'Gents',name=$('bname').value.trim(),art=$('bart').value.trim(),cost=Number($('bcost').value),price=Number($('bprice').value),colours=parseList($('bcolours').value),entries=getMatrixEntries(),mode=$('bstockMode')?.value||'each';
-  if(!name||!art)return alert('Enter Name and ART NO');
-  if(!Number.isFinite(cost)||cost<0||!Number.isFinite(price)||price<=0)return alert('Enter valid Cost and Price');
-  if(!colours.length||!entries.length)return alert('Enter colour and size quantities');
-  let img='';const file=$('bimage').files[0];if(file){try{img=await photo(file)}catch(err){return alert('Unable to read photo')}}
-  let added=0,updated=0,totalAddedPairs=0;
-  for(const e of entries){
-    const baseQty=mode==='split'?Math.floor(e.qty/colours.length):e.qty;let rem=mode==='split'?(e.qty%colours.length):0;
-    for(const col of colours){
-      const stock=baseQty+(rem>0?1:0);if(rem>0)rem--;if(stock<=0)continue;
-      const existing=products.find(p=>(p.category||'Gents')===cat&&p.art.toLowerCase()===art.toLowerCase()&&String(p.size).toLowerCase()===e.size.toLowerCase()&&String(p.colour).toLowerCase()===col.toLowerCase());
-      if(existing){existing.name=name;existing.cost=cost;existing.price=price;existing.stock=Number(existing.stock||0)+stock;if(img)existing.image=img;updated++}
-      else{products.unshift({id:uid()+added+updated,category:cat,name,art,size:e.size,colour:col,cost,price,stock,image:img});added++}
-      totalAddedPairs+=stock;
-    }
-  }
-  save();clearSizeMatrix();render();alert(`Done (${cat}): ${added} new, ${updated} updated · Total ${totalAddedPairs} pairs added.`);
-}
+function updateBulkPreview(){if(!$('bulkPreview'))return;const cat=$('bcat')?.value||'Gents',entries=getMatrixEntries(),colours=parseList($('bcolours').value),mode=$('bstockMode')?.value||'each',totalPairs=sum(entries,e=>e.qty);if(!entries.length||!colours.length){$('bulkPreview').textContent=`${cat}: enter pairs next to each size and at least one colour.`;return}$('bulkPreview').textContent=mode==='split'?`${cat} · ${entries.length} sizes · Total ${totalPairs} pairs split across ${colours.length} colours (~${round(totalPairs/colours.length)}/variant).`:`${cat} · ${entries.length} sizes × ${colours.length} colours = ${entries.length*colours.length} variants · Total ${totalPairs*colours.length} pairs.`}
+async function bulkAddVariants(){const cat=$('bcat')?.value||'Gents',name=$('bname').value.trim(),art=$('bart').value.trim(),cost=Number($('bcost').value),price=Number($('bprice').value),colours=parseList($('bcolours').value),entries=getMatrixEntries(),mode=$('bstockMode')?.value||'each';if(!name||!art)return alert('Enter Name and ART NO');if(!Number.isFinite(cost)||cost<0||!Number.isFinite(price)||price<=0)return alert('Enter valid Cost and Price');if(!colours.length||!entries.length)return alert('Enter colour and size quantities');let img='';const file=$('bimage').files[0];if(file){try{img=await photo(file)}catch(err){return alert('Unable to read photo')}}let added=0,updated=0,totalAddedPairs=0;for(const e of entries){const baseQty=mode==='split'?Math.floor(e.qty/colours.length):e.qty;let rem=mode==='split'?(e.qty%colours.length):0;for(const col of colours){const stock=baseQty+(rem>0?1:0);if(rem>0)rem--;if(stock<=0)continue;const existing=products.find(p=>(p.category||'Gents')===cat&&p.art.toLowerCase()===art.toLowerCase()&&String(p.size).toLowerCase()===e.size.toLowerCase()&&String(p.colour).toLowerCase()===col.toLowerCase());if(existing){existing.name=name;existing.cost=cost;existing.price=price;existing.stock=Number(existing.stock||0)+stock;if(img)existing.image=img;updated++}else{products.unshift({id:uid()+added+updated,category:cat,name,art,size:e.size,colour:col,cost,price,stock,image:img});added++}totalAddedPairs+=stock}}save();clearSizeMatrix();render();alert(`Done (${cat}): ${added} new, ${updated} updated · Total ${totalAddedPairs} pairs added.`)}
 
 function syncPrinterInputs(){if(!$('activePrinter'))return;$('activePrinter').value=printers.active||'printer1';$('p1Name').value=printers.printer1.name||'';$('p1Mode').value=printers.printer1.mode||'rawbt';$('p2Name').value=printers.printer2.name||'';$('p2Mode').value=printers.printer2.mode||'browser';const cur=printers[printers.active]||printers.printer1;$('printerInfo').textContent=`Active: ${cur.name || printers.active} (${cur.mode.toUpperCase()} · 58mm)`}
 function savePrinterSettings(showAlert){printers.active=$('activePrinter').value==='printer2'?'printer2':'printer1';printers.printer1={name:($('p1Name').value||'').trim()||'Poslogic BL-58T',mode:$('p1Mode').value==='browser'?'browser':'rawbt'};printers.printer2={name:($('p2Name').value||'').trim()||'PT-210 / System Print',mode:$('p2Mode').value==='rawbt'?'rawbt':'browser'};save();syncPrinterInputs();if(showAlert)alert('Printer settings saved.')}
@@ -472,14 +375,15 @@ function render(){
   tiles('daily',summary(d));
   tiles('monthly',[...summary(m),['All customer dues',money(sum(sales,s=>s.due))],['Supplier dues',money(sum(suppliers,s=>supTotals(s.id).due))],['Stock pairs',sum(products,p=>p.stock)]]);
   renderClosedArchive();renderSuppliers();posGrid();cartView();syncPrinterInputs();updateBulkPreview();renderSalaries();
-  $('inventory').innerHTML=products.map(p=>`<tr><td>${esc(p.category||'Gents')}</td><td>${esc(p.name)}</td><td>${esc(p.art)}</td><td>${esc(p.size)}</td><td>${esc(p.colour)}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td>${esc(p.stock)}</td><td><button onclick="editProduct(${Number(p.id)})">Edit</button> <button class="red" onclick="delProduct(${Number(p.id)})">Delete</button></td></tr>`).join('');
+  const invList=filteredInventory();
+  $('inventory').innerHTML=invList.map(p=>`<tr><td>${esc(p.category||'Gents')}</td><td>${esc(p.name)}</td><td>${esc(p.art)}</td><td>${esc(p.size)}</td><td>${esc(p.colour)}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td>${esc(p.stock)}</td><td><button onclick="editProduct(${Number(p.id)})">Edit</button> <button class="red" onclick="delProduct(${Number(p.id)})">Delete</button></td></tr>`).join('')||'<tr><td colspan="9">No products in this category</td></tr>';
   $('salesRows').innerHTML=sales.map(s=>`<tr><td>${esc(s.date)}</td><td>${esc(s.customer)}</td><td>${esc(s.artNos)}</td><td>${money(s.total)}</td><td>${money(s.paid??s.total)}</td><td>${money(s.due)}</td><td><button onclick="reprint(${Number(s.id)})">Print receipt</button></td></tr>`).join('');
   $('dueRows').innerHTML=sales.filter(s=>s.due>0).map(s=>`<tr><td>${esc(s.date)}</td><td>${esc(s.customer)}</td><td>${money(s.total)}</td><td>${money(s.paid)}</td><td>${money(s.due)}</td><td><button onclick="collect(${Number(s.id)})">Collect</button></td></tr>`).join('')||'<tr><td colspan="6">No pending dues</td></tr>';
   $('expenseRows').innerHTML=expenses.map(e=>`<tr><td>${esc(e.date)}</td><td>${esc(e.cat)}</td><td>${money(e.amt)}</td></tr>`).join('');
 }
 function download(name,content,type){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}
 function backup(){download('rakib-shoe-'+dateISO()+'.json',JSON.stringify({version:10,products,sales,expenses,staff,salaryLog,closedDays,suppliers,supplierLedger,printers},null,2),'application/json')}
-$('restore').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!['products','sales','expenses','staff'].every(k=>Array.isArray(d[k])))throw Error();if(!confirm('Replace current data with this backup?'))return;products=d.products;sales=d.sales;expenses=d.expenses;staff=d.staff;salaryLog=Array.isArray(d.salaryLog)?d.salaryLog:staff.filter(s=>s.paidMonth&&s.paidAmount>0).map(s=>({id:uid(),staffId:s.id,name:s.name,month:s.paidMonth,date:s.paidMonth+'-01',time:'12:00 PM',amt:s.paidAmount,kind:'Monthly'}));closedDays=Array.isArray(d.closedDays)?d.closedDays:[];suppliers=Array.isArray(d.suppliers)?d.suppliers:[];supplierLedger=Array.isArray(d.supplierLedger)?d.supplierLedger:[];if(d.printers){printers={active:d.printers.active||'printer1',printer1:{...defaultPrinters.printer1,...(d.printers.printer1||{})},printer2:{...defaultPrinters.printer2,...(d.printers.printer2||{})}}}cart=[];resetProduct();save();render();alert('Backup restored')}catch(err){alert('Invalid backup file')}finally{e.target.value=''}};
+$('restore').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!['products','sales','expenses','staff'].every(k=>Array.isArray(d[k])))throw Error();if(!confirm('Replace current data with this backup?'))return;products=d.products;sales=d.sales;expenses=d.expenses;staff=d.staff;salaryLog=Array.isArray(d.salaryLog)?d.salaryLog:staff.filter(s=>s.paidMonth&&s.paidAmount>0).map(s=>({id:uid(),staffId:s.id,name:s.name,month:s.paidMonth,date:s.paidMonth+'-01',time:'12:00 PM',amt:s.paidAmount,kind:'Monthly'}));closedDays=Array.isArray(d.closedDays)?d.closedDays:[];suppliers=Array.isArray(d.suppliers)?d.suppliers:[];supplierLedger=Array.isArray(d.supplierLedger)?d.supplierLedger:[];if(d.printers){printers={active:d.printers.active||'printer1',printer1:{...defaultPrinters.printer1,...(d.printers.printer1||{})},printer2:{...defaultPrinters.printer2,...(d.printers.printer2||{})}}}}cart=[];resetProduct();save();render();alert('Backup restored')}catch(err){alert('Invalid backup file')}finally{e.target.value=''}};
 function rows(d){return [...d.ss.map(s=>['Sale',s.date,s.customer+' / '+s.artNos,s.total]),...d.ee.map(e=>['Expense',e.date,e.cat,e.amt]),...d.ll.map(l=>['Salary',gb(l.date||dateISO()),l.name+' ('+(l.kind||'Partial')+')',l.amt])]}
 function report(monthly){const period=monthly?$('month').value:$('day').value;if(!period)return alert('Select a date or month first.');const d=data(period,monthly);const rs=rows(d);const box=$('print-report');box.innerHTML=`<div class="report-tools"><button class="green" onclick="printReportNow()">Print / Save PDF</button><button onclick="closeReport()">Close</button></div><div class="report-paper"><h1>Rakib Shoe — ${monthly?'Monthly':'Daily'} Statement</h1><p><strong>Period:</strong> ${esc(period)} · <strong>Printed:</strong> ${esc(gb(dateISO()))} ${esc(timeNow())}</p>${summary(d).map(([a,b])=>`<p><strong>${esc(a)}:</strong> ${esc(b)}</p>`).join('')}<table><thead><tr><th>Type</th><th>Date</th><th>Details</th><th>Amount</th></tr></thead><tbody>${rs.length?rs.map(r=>'<tr>'+r.map(v=>`<td>${esc(v)}</td>`).join('')+'</tr>').join(''):'<tr><td colspan="4">No transactions for this period</td></tr>'}</tbody></table></div>`;document.body.classList.remove('print-receipt');document.body.classList.add('print-report');box.style.display='block';box.classList.add('open');box.getBoundingClientRect()}
 function printReportNow(){document.body.classList.remove('print-receipt');document.body.classList.add('print-report');const box=$('print-report');box.style.display='block';box.classList.add('open');box.getBoundingClientRect();try{window.print()}catch(e){alert('Print could not open.')}}
