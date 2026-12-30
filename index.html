@@ -92,7 +92,7 @@
         <select id="bcat" onchange="initSizeMatrix();updateBulkPreview()">
           <option value="Gents">Gents (39–44)</option>
           <option value="Ladies">Ladies (35–40)</option>
-          <option value="Baby">Baby (18–29)</option>
+          <option value="Baby">Baby (15–41)</option>
         </select>
       </label>
       <label>Name<input id="bname" placeholder="Lofer"></label>
@@ -441,7 +441,11 @@ function renderClosedArchive(){const m=$('archiveMonth')?.value||'';const list=c
 function resetSalesOnly(){if(!confirm('Clear ALL sales & customer dues (set daily/monthly sales to 0)? Staff, Inventory, Suppliers & Archived Daily Reports stay safe.'))return;sales=[];cart=[];save();render();alert('Sales and dues reset to 0. Archived reports kept.')}
 function resetAllData(){if(!confirm('Clear EVERYTHING including archived daily reports and suppliers?'))return;sales=[];expenses=[];products=[];salaryLog=[];closedDays=[];suppliers=[];supplierLedger=[];cart=[];resetProduct();save();render();alert('All data cleared.')}
 
-const CATEGORY_SIZES={Gents:['39','40','41','42','43','44'],Ladies:['35','36','37','38','39','40'],Baby:['18','20','22','24','26','28','29']};
+const CATEGORY_SIZES={
+  Gents:['39','40','41','42','43','44'],
+  Ladies:['35','36','37','38','39','40'],
+  Baby:Array.from({length:27},(_,i)=>String(15+i))
+};
 function initSizeMatrix(){if(!$('sizeMatrix'))return;const cat=$('bcat')?.value||'Gents';const list=CATEGORY_SIZES[cat]||CATEGORY_SIZES.Gents;$('sizeMatrix').innerHTML=list.map(sz=>`<div class="size-item"><span>${sz}=</span><input type="number" min="0" step="1" data-size="${sz}" placeholder="0" oninput="updateBulkPreview()"></div>`).join('')}
 initSizeMatrix();
 function parseList(v){return [...new Set(String(v||'').split(',').map(x=>x.trim()).filter(Boolean))]}
