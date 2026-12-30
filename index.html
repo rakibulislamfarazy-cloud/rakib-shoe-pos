@@ -139,7 +139,20 @@
       <button type="button" onclick="resetProduct()">Clear</button>
     </form>
   </div>
-  <div class="panel scroll"><table><thead><tr><th>Category</th><th>Name</th><th>ART</th><th>Size</th><th>Colour</th><th>Cost</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead><tbody id="inventory"></tbody></table></div>
+  <div class="panel scroll">
+    <div class="row" style="margin-bottom:10px">
+      <input id="invSearch" placeholder="Search inventory by name, art, size, colour..." oninput="renderInventory()" style="flex:1;min-width:200px">
+      <select id="invCat" onchange="renderInventory()">
+        <option value="All">All Categories</option>
+        <option value="Gents">Gents</option>
+        <option value="Ladies">Ladies</option>
+        <option value="Baby">Baby</option>
+      </select>
+      <button type="button" onclick="$('invSearch').value='';$('invCat').value='All';renderInventory()">Reset</button>
+      <small id="invCount" class="muted"></small>
+    </div>
+    <table><thead><tr><th>Category</th><th>Name</th><th>ART</th><th>Size</th><th>Colour</th><th>Cost</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead><tbody id="inventory"></tbody></table>
+  </div>
 </section>
 <section id="sales" hidden><h2>Sales History</h2><div class="panel scroll"><table><thead><tr><th>Date</th><th>Customer</th><th>ART</th><th>Total</th><th>Paid</th><th>Due</th><th>Receipt</th></tr></thead><tbody id="salesRows"></tbody></table></div></section>
 <section id="dues" hidden><h2>Customer Dues</h2><div class="panel scroll"><table><thead><tr><th>Date</th><th>Customer</th><th>Total</th><th>Paid</th><th>Due</th><th>Collect</th></tr></thead><tbody id="dueRows"></tbody></table></div></section>
@@ -350,6 +363,14 @@ function paySalaryPartial(id,presetAmt){const st=staff.find(s=>s.id===id);if(!st
 function editSalaryLog(id){const l=salaryLog.find(x=>x.id===id);if(!l)return;const amtRaw=prompt(`Edit amount for ${l.name} (${l.month}):`,String(l.amt));if(amtRaw===null)return;const amt=Number(amtRaw);if(!Number.isFinite(amt)||amt<=0)return alert('Invalid amount');const dateRaw=prompt('Edit date (YYYY-MM-DD):',l.date||dateISO());if(dateRaw===null||!/^\d{4}-\d{2}-\d{2}$/.test(dateRaw.trim()))return alert('Invalid date');const kindRaw=prompt('Type (Weekly/Partial, Final Settlement, Full Month):',l.kind||'Partial');if(kindRaw===null)return;l.amt=round(amt);l.date=dateRaw.trim();l.month=l.date.slice(0,7);l.kind=(kindRaw.trim()||'Partial');save();render()}
 function delSalaryLog(id){const l=salaryLog.find(x=>x.id===id);if(!l)return;if(!confirm(`Delete ${l.name}'s salary entry of ${money(l.amt)}?`))return;salaryLog=salaryLog.filter(x=>x.id!==id);save();render()}
 function renderSalaries(){const m=$('salMonth').value||dateISO().slice(0,7);$('staffRows').innerHTML=staff.map(s=>{const paid=round(sum(salaryLog.filter(l=>l.staffId===s.id&&l.month===m),l=>l.amt));const due=round(Math.max(0,Number(s.salary||0)-paid));const badge=due===0&&Number(s.salary)>0?'<span class="badge ok">Paid</span>':(paid>0?'<span class="badge warn">Partial</span>':'<span class="badge">Pending</span>');return `<tr><td>${esc(s.name)}</td><td>${esc(s.role)}</td><td>${money(s.salary)}</td><td>${money(paid)} ${badge}</td><td>${money(due)}</td><td class="row"><button class="green" onclick="paySalaryPartial(${Number(s.id)})">Pay</button><button onclick="paySalaryPartial(${Number(s.id)},5000)">5k</button><button onclick="paySalaryPartial(${Number(s.id)},3000)">3k</button><button class="blue" onclick="printMonthSalarySlip(${Number(s.id)})">Month Slip</button><button onclick="editStaff(${Number(s.id)})">Edit</button></td></tr>`}).join('')||'<tr><td colspan="6">No staff added</td></tr>';const logs=salaryLog.filter(l=>!m||(l.month===m));$('salaryLogRows').innerHTML=logs.map(l=>`<tr><td>${esc(gb(l.date||dateISO()))}</td><td>${esc(l.name)}</td><td>${esc(l.kind||'Partial')}</td><td>${money(l.amt)}</td><td class="row"><button onclick="printSalarySlip(${Number(l.id)})">Slip</button><button onclick="editSalaryLog(${Number(l.id)})">Edit</button><button class="red" onclick="delSalaryLog(${Number(l.id)})">Del</button></td></tr>`).join('')||'<tr><td colspan="5">No salary payments for this month</td></tr>'}
+function renderInventory(){
+  if(!$('inventory'))return;
+  const q=($('invSearch')?.value||'').trim().toLowerCase();
+  const cat=$('invCat')?.value||'All';
+  const filtered=products.filter(p=>(cat==='All'||(p.category||'Gents')===cat)&&(!q||[p.category||'Gents',p.name,p.art,p.size,p.colour].join(' ').toLowerCase().includes(q)));
+  if($('invCount'))$('invCount').textContent=`Showing ${filtered.length} of ${products.length}`;
+  $('inventory').innerHTML=filtered.map(p=>`<tr><td>${esc(p.category||'Gents')}</td><td>${esc(p.name)}</td><td>${esc(p.art)}</td><td>${esc(p.size)}</td><td>${esc(p.colour)}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td>${esc(p.stock)}</td><td><button onclick="editProduct(${Number(p.id)})">Edit</button> <button class="red" onclick="delProduct(${Number(p.id)})">Delete</button></td></tr>`).join('')||'<tr><td colspan="9">No matching products</td></tr>';
+}
 function render(){
   const day=$('day').value||dateISO(),month=$('month').value||dateISO().slice(0,7),d=data(day,false),m=data(month,true);
   const isClosed=closedDays.some(x=>x.date===day);
@@ -357,8 +378,7 @@ function render(){
   $('dayStatus').className='badge '+(isClosed?'ok':'warn');
   tiles('daily',summary(d));
   tiles('monthly',[...summary(m),['All customer dues',money(sum(sales,s=>s.due))],['Supplier dues',money(sum(suppliers,s=>supTotals(s.id).due))],['Stock pairs',sum(products,p=>p.stock)]]);
-  renderClosedArchive();renderSuppliers();posGrid();cartView();syncPrinterInputs();updateBulkPreview();renderSalaries();
-  $('inventory').innerHTML=products.map(p=>`<tr><td>${esc(p.category||'Gents')}</td><td>${esc(p.name)}</td><td>${esc(p.art)}</td><td>${esc(p.size)}</td><td>${esc(p.colour)}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td>${esc(p.stock)}</td><td><button onclick="editProduct(${Number(p.id)})">Edit</button> <button class="red" onclick="delProduct(${Number(p.id)})">Delete</button></td></tr>`).join('');
+  renderClosedArchive();renderSuppliers();posGrid();cartView();syncPrinterInputs();updateBulkPreview();renderSalaries();renderInventory();
   $('salesRows').innerHTML=sales.map(s=>`<tr><td>${esc(s.date)}</td><td>${esc(s.customer)}</td><td>${esc(s.artNos)}</td><td>${money(s.total)}</td><td>${money(s.paid??s.total)}</td><td>${money(s.due)}</td><td><button onclick="reprint(${Number(s.id)})">Print receipt</button></td></tr>`).join('');
   $('dueRows').innerHTML=sales.filter(s=>s.due>0).map(s=>`<tr><td>${esc(s.date)}</td><td>${esc(s.customer)}</td><td>${money(s.total)}</td><td>${money(s.paid)}</td><td>${money(s.due)}</td><td><button onclick="collect(${Number(s.id)})">Collect</button></td></tr>`).join('')||'<tr><td colspan="6">No pending dues</td></tr>';
   $('expenseRows').innerHTML=expenses.map(e=>`<tr><td>${esc(e.date)}</td><td>${esc(e.cat)}</td><td>${money(e.amt)}</td></tr>`).join('');
