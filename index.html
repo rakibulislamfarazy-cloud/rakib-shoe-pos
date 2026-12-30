@@ -453,11 +453,130 @@ async function bulkAddVariants(){const cat=$('bcat')?.value||'Gents',name=$('bna
 
 function syncPrinterInputs(){if(!$('activePrinter'))return;$('activePrinter').value=printers.active||'printer1';$('p1Name').value=printers.printer1.name||'';$('p1Mode').value=printers.printer1.mode||'rawbt';$('p2Name').value=printers.printer2.name||'';$('p2Mode').value=printers.printer2.mode||'browser';const cur=printers[printers.active]||printers.printer1;$('printerInfo').textContent=`Active: ${cur.name || printers.active} (${cur.mode.toUpperCase()} · 58mm)`}
 function savePrinterSettings(showAlert){printers.active=$('activePrinter').value==='printer2'?'printer2':'printer1';printers.printer1={name:($('p1Name').value||'').trim()||'Poslogic BL-58T',mode:$('p1Mode').value==='browser'?'browser':'rawbt'};printers.printer2={name:($('p2Name').value||'').trim()||'PT-210 / System Print',mode:$('p2Mode').value==='rawbt'?'rawbt':'browser'};save();syncPrinterInputs();if(showAlert)alert('Printer settings saved.')}
-function sendRawbtText(text){window.location.href='rawbt:base64,'+btoa(unescape(encodeURIComponent(text)))}
-function buildRawbtReceipt(s){const tk=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' tk';const tm=s.time||timeNow();const lines=['BATA - Rakib Shoe','Alongkar Shopping Complex','Underground Floor, Shop 30','Pahartoli Chattogram','Tel: 01750804210','bKash: 01975657103','--------------------------------','C.NAME : '+s.customer,'ART NO : '+s.artNos,'Amount : '+tk(s.amount),'Discount : '+(s.discPct||0)+'%','Size No : '+s.sizes,'Pair No : '+(s.pairs||1)+' pair','Total Bill : '+tk(s.total),'Date : '+s.date,'Time : '+tm];if(Number(s.due)>0){lines.push('Paid : '+tk(s.paid));lines.push('Due : '+tk(s.due))}lines.push('--------------------------------','Time: '+tm,'You will come again','Thank You........','','');return lines.join('\n')}
-function buildRawbtSlip(slip){const tk=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' tk';const tm=slip.time||timeNow();return ['Rakib Shoe - SALARY SLIP','Pahartoli, Chattogram','--------------------------------','Slip # : '+slip.id,'Date : '+gb(slip.date),'Time : '+tm,'Month : '+slip.month,'Staff : '+slip.name,'Role : '+(slip.role||'Staff'),'Type : '+(slip.kind||'Weekly/Partial'),'Monthly Sal : '+tk(slip.monthlySalary),'Paid Now : '+tk(slip.amt),'Paid (Month) : '+tk(slip.paidMonthTotal),'Due (Month) : '+tk(slip.dueMonthTotal),'--------------------------------','','________________________','Staff Signature','',''].join('\n')}
-function buildRawbtMonthSlip(info){const tk=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' tk';const lines=['Rakib Shoe - MONTH SLIP','Pahartoli, Chattogram','--------------------------------','Month : '+info.month,'Date : '+gb(dateISO()),'Time : '+timeNow(),'Staff : '+info.name,'Role : '+info.role,'Monthly Sal : '+tk(info.monthlySalary),'--------------------------------'];info.entries.forEach((e,i)=>lines.push(`${i+1}. ${gb(e.date)} (${e.kind||'Partial'}) : ${tk(e.amt)}`));lines.push('--------------------------------','Total Paid : '+tk(info.paidMonthTotal),'Remaining Due : '+tk(info.dueMonthTotal),'','','________________________','Staff Signature','','');return lines.join('\n')}
-function testActivePrinter(){const sample={customer:'Test Customer',artNos:'8-25',amount:799,discPct:0,sizes:'41',pairs:1,total:799,paid:799,due:0,date:gb(dateISO()),time:timeNow()};const cur=printers[printers.active]||printers.printer1;if(cur.mode==='rawbt')sendRawbtText(buildRawbtReceipt(sample));else receipt(sample,{autoPrint:true})}
+function sendRawbtEscPos(bytes){
+  let bin='';
+  for(let i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);
+  window.location.href='rawbt:base64,'+btoa(bin);
+}
+function encodeEscPosReceipt(lines){
+  const ESC=0x1B,GS=0x1D;
+  const out=[];
+  const push=(...arr)=>arr.forEach(b=>out.push(b));
+  const text=s=>{
+    const clean=String(s||'').replace(/[^\x20-\x7E\n]/g,'');
+    for(let i=0;i<clean.length;i++)out.push(clean.charCodeAt(i));
+  };
+  push(ESC,0x40);
+  for(const item of lines){
+    if(item.type==='rule'){
+      push(ESC,0x61,0x00,ESC,0x45,0x01);
+      text('--------------------------------');
+      push(ESC,0x45,0x00);
+      out.push(0x0A);
+    }else if(item.type==='center'){
+      push(ESC,0x61,0x01,ESC,0x45,item.bold?0x01:0x00,GS,0x21,item.big?0x11:0x00);
+      text(item.text);
+      push(GS,0x21,0x00,ESC,0x45,0x00);
+      out.push(0x0A);
+    }else{
+      push(ESC,0x61,0x00,ESC,0x45,item.bold?0x01:0x00);
+      text(item.text);
+      push(ESC,0x45,0x00);
+      out.push(0x0A);
+    }
+  }
+  out.push(0x0A,0x0A,0x0A);
+  push(GS,0x56,0x42,0x00);
+  return Uint8Array.from(out);
+}
+const DISCOUNT_NOTE='Discount products: no complaint or refund. Please purchase after inspection.';
+function buildRawbtReceipt(s){
+  const tk=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' tk';
+  const tm=s.time||timeNow();
+  const lines=[
+    {type:'center',text:'BATA',bold:true,big:true},
+    {type:'center',text:'Rakib Shoe',bold:true,big:true},
+    {type:'center',text:'Alongkar Shopping Complex'},
+    {type:'center',text:'Underground Floor'},
+    {type:'center',text:'Shop No: 30'},
+    {type:'center',text:'Pahartoli Chattogram'},
+    {type:'center',text:'Tel: 01750804210'},
+    {type:'center',text:'bKash: 01975657103'},
+    {type:'rule'},
+    {type:'left',text:'Exchange available (item for item).'},
+    {type:'left',text:'No Cash Back system.'},
+    {type:'left',text:'Used shoes are not returnable.'},
+    {type:'left',text:DISCOUNT_NOTE},
+    {type:'rule'},
+    {type:'left',text:'* C.NAME : '+s.customer,bold:true},
+    {type:'left',text:'* ART NO : '+s.artNos,bold:true},
+    {type:'left',text:'* Amount : '+tk(s.amount),bold:true},
+    {type:'left',text:'* Discount : '+(s.discPct||0)+'%',bold:true},
+    {type:'left',text:'* Size No : '+s.sizes,bold:true},
+    {type:'left',text:'* Pair No : '+(s.pairs||1)+' pair',bold:true},
+    {type:'left',text:'* Total Bill : '+tk(s.total),bold:true}
+  ];
+  if(Number(s.due)>0){
+    lines.push({type:'left',text:'* Paid : '+tk(s.paid),bold:true});
+    lines.push({type:'left',text:'* Due : '+tk(s.due),bold:true});
+  }
+  lines.push(
+    {type:'left',text:'* Date : '+s.date,bold:true},
+    {type:'rule'},
+    {type:'center',text:'Time: '+tm,bold:true},
+    {type:'center',text:'You will come again'},
+    {type:'center',text:'Thank You........'}
+  );
+  return encodeEscPosReceipt(lines);
+}
+function buildRawbtSlip(slip){
+  const tk=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' tk';
+  const tm=slip.time||timeNow();
+  return encodeEscPosReceipt([
+    {type:'center',text:'Rakib Shoe',bold:true,big:true},
+    {type:'center',text:'Pahartoli, Chattogram'},
+    {type:'center',text:'SALARY PAYMENT SLIP',bold:true},
+    {type:'rule'},
+    {type:'left',text:'* Slip # : '+slip.id},
+    {type:'left',text:'* Date : '+gb(slip.date)},
+    {type:'left',text:'* Time : '+tm},
+    {type:'left',text:'* Month : '+slip.month},
+    {type:'left',text:'* Staff : '+slip.name,bold:true},
+    {type:'left',text:'* Role : '+(slip.role||'Staff')},
+    {type:'left',text:'* Type : '+(slip.kind||'Weekly/Partial')},
+    {type:'rule'},
+    {type:'left',text:'* Monthly Sal : '+tk(slip.monthlySalary)},
+    {type:'left',text:'* Paid Now : '+tk(slip.amt),bold:true},
+    {type:'left',text:'* Paid (Month) : '+tk(slip.paidMonthTotal)},
+    {type:'left',text:'* Due (Month) : '+tk(slip.dueMonthTotal)},
+    {type:'center',text:'\n________________________\nStaff Signature & Date'}
+  ]);
+}
+function buildRawbtMonthSlip(info){
+  const tk=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' tk';
+  const lines=[
+    {type:'center',text:'Rakib Shoe',bold:true,big:true},
+    {type:'center',text:'Pahartoli, Chattogram'},
+    {type:'center',text:'MONTHLY SALARY SLIP',bold:true},
+    {type:'rule'},
+    {type:'left',text:'* Month : '+info.month},
+    {type:'left',text:'* Date : '+gb(dateISO())},
+    {type:'left',text:'* Time : '+timeNow()},
+    {type:'left',text:'* Staff : '+info.name,bold:true},
+    {type:'left',text:'* Role : '+info.role},
+    {type:'left',text:'* Monthly Sal : '+tk(info.monthlySalary)},
+    {type:'rule'}
+  ];
+  info.entries.forEach((e,i)=>lines.push({type:'left',text:`${i+1}. ${gb(e.date)} (${e.kind||'Partial'}) : ${tk(e.amt)}`}));
+  lines.push(
+    {type:'rule'},
+    {type:'left',text:'* Total Paid : '+tk(info.paidMonthTotal),bold:true},
+    {type:'left',text:'* Due (Month) : '+tk(info.dueMonthTotal),bold:true},
+    {type:'center',text:'\n________________________\nStaff Signature & Date'}
+  );
+  return encodeEscPosReceipt(lines);
+}
+function testActivePrinter(){const sample={customer:'Test Customer',artNos:'8-25',amount:799,discPct:0,sizes:'41',pairs:1,total:799,paid:799,due:0,date:gb(dateISO()),time:timeNow()};const cur=printers[printers.active]||printers.printer1;if(cur.mode==='rawbt')sendRawbtEscPos(buildRawbtReceipt(sample));else receipt(sample,{autoPrint:true})}
 
 function theme(){document.body.classList.toggle('light')}
 const tabs=[['dashboard','Dashboard'],['pos','POS'],['products','Inventory'],['sales','Sales'],['dues','Dues'],['expenses','Expenses'],['salaries','Staff'],['suppliers','Suppliers'],['settings','Settings']];
@@ -481,10 +600,10 @@ $('productForm').onsubmit=async e=>{e.preventDefault();const old=products.find(p
 function delProduct(id){if(confirm('Delete this variant?')){products=products.filter(p=>p.id!==id);cart=cart.filter(c=>c.id!==id);save();render()}}
 function checkout(){if(!cart.length)return alert('Cart is empty');const t=totals();if(!t.valid)return alert('Discount must be 0–100');const paid=$('paid').value===''?t.total:Number($('paid').value);if(!Number.isFinite(paid)||paid<0||paid>t.total)return alert('Paid amount must be between zero and total');const customer=$('customer').value.trim()||'Walk-in';if(paid<t.total&&customer==='Walk-in')return alert('Enter customer name or phone for a due sale');if(cart.some(c=>{const p=products.find(p=>p.id===c.id);return !p||p.stock<c.qty||p.price!==c.price||p.cost!==c.cost}))return alert('Stock or price changed. Rebuild cart.');const iso=dateISO(),tm=timeNow();const s={id:uid(),iso,date:gb(iso),time:tm,month:iso.slice(0,7),customer,method:$('method').value,items:cart.map(c=>({...c,image:undefined})),artNos:cart.map(c=>c.art).join(', '),sizes:cart.map(c=>c.size).join(', '),pairs:sum(cart,c=>c.qty),amount:t.sub,cost:round(sum(cart,c=>c.cost*c.qty)),discPct:t.pct,total:t.total,paid:round(paid),due:round(t.total-paid)};cart.forEach(c=>products.find(p=>p.id===c.id).stock-=c.qty);sales.unshift(s);const ok=save();cart=[];$('customer').value='';$('paid').value='';$('discount').value=0;render();if(ok)receipt(s,{autoPrint:true})}
 window.__lastPrintPayload=null;
-function receipt(s,opts={}){const tm=s.time||timeNow(),fullSale={...s,time:tm};window.__lastPrintPayload={type:'receipt',data:fullSale};const area=$('receipt-area'),line=(label,value)=>`<div class="rline">* ${label} : ${esc(value)}</div>`,tk=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' tk';area.innerHTML=`<div class="receipt-tools"><button onclick="printReceiptNow()">Print (Browser)</button><button class="rawbt" onclick="printPayloadRawbt()">Print (RawBT 58mm)</button><button onclick="closeReceipt()">Close</button></div><div class="receipt-paper"><div class="center"><div class="brand">BATA</div><div class="brand">Rakib Shoe</div><div>Alongkar Shopping Complex</div><div>Underground Floor</div><div>Shop No: 30</div><div>Pahartoli Chattogram</div><div>Tel: 01750804210</div><div>bKash: 01975657103</div></div><div class="rule"></div><div>Exchange available (item for item).</div><div>No Cash Back system.</div><div>Used shoes are not returnable.</div><div class="rule"></div>${line('C.NAME',fullSale.customer)}${line('ART NO',fullSale.artNos)}${line('Amount',tk(fullSale.amount))}${line('Discount',(fullSale.discPct||0)+'%')}${line('Size No',fullSale.sizes)}${line('Pair No',(fullSale.pairs||1)+' pair')}${line('Total Bill',tk(fullSale.total))}${line('Date',fullSale.date)}${line('Time',tm)}${Number(fullSale.due)>0?line('Paid',tk(fullSale.paid))+line('Due',tk(fullSale.due)):''}<div class="rule"></div><div class="center">Time: ${esc(tm)}</div><div class="center">You will come again</div><div class="center">Thank You........</div></div>`;area.classList.add('open');const cur=printers[printers.active]||printers.printer1;if(opts.autoPrint&&cur.mode==='rawbt'){sendRawbtText(buildRawbtReceipt(fullSale));return}document.body.classList.remove('print-report');document.body.classList.add('print-receipt');requestAnimationFrame(()=>requestAnimationFrame(()=>printReceiptNow()))}
-function printSalarySlip(slipId,opts={}){const slip=salaryLog.find(l=>l.id===slipId);if(!slip)return;const st=staff.find(s=>s.id===slip.staffId)||{},month=slip.month||dateISO().slice(0,7),tm=slip.time||timeNow();const monthlySalary=Number(slip.monthlySalary ?? st.salary ?? slip.amt ?? 0);const paidMonthTotal=round(sum(salaryLog.filter(l=>l.staffId===slip.staffId&&l.month===month),l=>l.amt));const dueMonthTotal=round(Math.max(0,monthlySalary-paidMonthTotal));const fullSlip={...slip,time:tm,role:st.role||slip.role||'Staff',monthlySalary,paidMonthTotal,dueMonthTotal};window.__lastPrintPayload={type:'slip',data:fullSlip};const area=$('receipt-area'),line=(label,value)=>`<div class="rline">* ${label} : ${esc(value)}</div>`,tk=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' tk';area.innerHTML=`<div class="receipt-tools"><button onclick="printReceiptNow()">Print Slip (Browser)</button><button class="rawbt" onclick="printPayloadRawbt()">Print Slip (RawBT 58mm)</button><button onclick="closeReceipt()">Close</button></div><div class="receipt-paper"><div class="center"><div class="brand">Rakib Shoe</div><div>Pahartoli, Chattogram</div><div><strong>SALARY PAYMENT SLIP</strong></div></div><div class="rule"></div>${line('Slip #',fullSlip.id)}${line('Date',gb(fullSlip.date||dateISO()))}${line('Time',tm)}${line('Month',month)}${line('Staff',fullSlip.name)}${line('Role',fullSlip.role)}${line('Type',fullSlip.kind||'Weekly/Partial')}<div class="rule"></div>${line('Monthly Sal',tk(monthlySalary))}${line('Paid Now',tk(fullSlip.amt))}${line('Paid (Month)',tk(paidMonthTotal))}${line('Due (Month)',tk(dueMonthTotal))}<div class="sig-box">Staff Signature &amp; Date</div></div>`;area.classList.add('open');const cur=printers[printers.active]||printers.printer1;if(opts.autoPrint&&cur.mode==='rawbt'){sendRawbtText(buildRawbtSlip(fullSlip));return}document.body.classList.remove('print-report');document.body.classList.add('print-receipt');requestAnimationFrame(()=>requestAnimationFrame(()=>printReceiptNow()))}
-function printMonthSalarySlip(staffId,opts={}){const st=staff.find(s=>s.id===staffId);if(!st)return;const month=$('salMonth').value||dateISO().slice(0,7);const entries=salaryLog.filter(l=>l.staffId===staffId&&l.month===month).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));const monthlySalary=Number(st.salary||0);const paidMonthTotal=round(sum(entries,l=>l.amt));const dueMonthTotal=round(Math.max(0,monthlySalary-paidMonthTotal));const info={staffId,name:st.name,role:st.role||'Staff',month,monthlySalary,paidMonthTotal,dueMonthTotal,entries};window.__lastPrintPayload={type:'month_slip',data:info};const area=$('receipt-area'),line=(label,value)=>`<div class="rline">* ${label} : ${esc(value)}</div>`,tk=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' tk';const rowsHtml=entries.length?entries.map((e,i)=>`<div class="rline">${i+1}. ${esc(gb(e.date||dateISO()))} (${esc(e.kind||'Partial')}) : ${esc(tk(e.amt))}</div>`).join(''):'<div class="rline">No payments recorded</div>';area.innerHTML=`<div class="receipt-tools"><button onclick="printReceiptNow()">Print Month Slip</button><button class="rawbt" onclick="printPayloadRawbt()">Print (RawBT 58mm)</button><button onclick="closeReceipt()">Close</button></div><div class="receipt-paper"><div class="center"><div class="brand">Rakib Shoe</div><div>Pahartoli, Chattogram</div><div><strong>MONTHLY SALARY SLIP</strong></div></div><div class="rule"></div>${line('Month',month)}${line('Staff',info.name)}${line('Role',info.role)}${line('Monthly Sal',tk(monthlySalary))}<div class="rule"></div>${rowsHtml}<div class="rule"></div>${line('Total Paid',tk(paidMonthTotal))}${line('Due (Month)',tk(dueMonthTotal))}<div class="sig-box">Staff Signature &amp; Date</div></div>`;area.classList.add('open');const cur=printers[printers.active]||printers.printer1;if(opts.autoPrint&&cur.mode==='rawbt'){sendRawbtText(buildRawbtMonthSlip(info));return}document.body.classList.remove('print-report');document.body.classList.add('print-receipt');requestAnimationFrame(()=>requestAnimationFrame(()=>printReceiptNow()))}
-function printPayloadRawbt(){const p=window.__lastPrintPayload;if(!p)return;if(p.type==='slip')sendRawbtText(buildRawbtSlip(p.data));else if(p.type==='month_slip')sendRawbtText(buildRawbtMonthSlip(p.data));else sendRawbtText(buildRawbtReceipt(p.data))}
+function receipt(s,opts={}){const tm=s.time||timeNow(),fullSale={...s,time:tm};window.__lastPrintPayload={type:'receipt',data:fullSale};const area=$('receipt-area'),line=(label,value)=>`<div class="rline">* ${label} : ${esc(value)}</div>`,tk=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' tk';area.innerHTML=`<div class="receipt-tools"><button onclick="printReceiptNow()">Print (Browser)</button><button class="rawbt" onclick="printPayloadRawbt()">Print (RawBT 58mm)</button><button onclick="closeReceipt()">Close</button></div><div class="receipt-paper"><div class="center"><div class="brand">BATA</div><div class="brand">Rakib Shoe</div><div>Alongkar Shopping Complex</div><div>Underground Floor</div><div>Shop No: 30</div><div>Pahartoli Chattogram</div><div>Tel: 01750804210</div><div>bKash: 01975657103</div></div><div class="rule"></div><div>Exchange available (item for item).</div><div>No Cash Back system.</div><div>Used shoes are not returnable.</div><div>${esc(DISCOUNT_NOTE)}</div><div class="rule"></div>${line('C.NAME',fullSale.customer)}${line('ART NO',fullSale.artNos)}${line('Amount',tk(fullSale.amount))}${line('Discount',(fullSale.discPct||0)+'%')}${line('Size No',fullSale.sizes)}${line('Pair No',(fullSale.pairs||1)+' pair')}${line('Total Bill',tk(fullSale.total))}${line('Date',fullSale.date)}${Number(fullSale.due)>0?line('Paid',tk(fullSale.paid))+line('Due',tk(fullSale.due)):''}<div class="rule"></div><div class="center">Time: ${esc(tm)}</div><div class="center">You will come again</div><div class="center">Thank You........</div></div>`;area.classList.add('open');const cur=printers[printers.active]||printers.printer1;if(opts.autoPrint&&cur.mode==='rawbt'){sendRawbtEscPos(buildRawbtReceipt(fullSale));return}document.body.classList.remove('print-report');document.body.classList.add('print-receipt');requestAnimationFrame(()=>requestAnimationFrame(()=>printReceiptNow()))}
+function printSalarySlip(slipId,opts={}){const slip=salaryLog.find(l=>l.id===slipId);if(!slip)return;const st=staff.find(s=>s.id===slip.staffId)||{},month=slip.month||dateISO().slice(0,7),tm=slip.time||timeNow();const monthlySalary=Number(slip.monthlySalary ?? st.salary ?? slip.amt ?? 0);const paidMonthTotal=round(sum(salaryLog.filter(l=>l.staffId===slip.staffId&&l.month===month),l=>l.amt));const dueMonthTotal=round(Math.max(0,monthlySalary-paidMonthTotal));const fullSlip={...slip,time:tm,role:st.role||slip.role||'Staff',monthlySalary,paidMonthTotal,dueMonthTotal};window.__lastPrintPayload={type:'slip',data:fullSlip};const area=$('receipt-area'),line=(label,value)=>`<div class="rline">* ${label} : ${esc(value)}</div>`,tk=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' tk';area.innerHTML=`<div class="receipt-tools"><button onclick="printReceiptNow()">Print Slip (Browser)</button><button class="rawbt" onclick="printPayloadRawbt()">Print Slip (RawBT 58mm)</button><button onclick="closeReceipt()">Close</button></div><div class="receipt-paper"><div class="center"><div class="brand">Rakib Shoe</div><div>Pahartoli, Chattogram</div><div><strong>SALARY PAYMENT SLIP</strong></div></div><div class="rule"></div>${line('Slip #',fullSlip.id)}${line('Date',gb(fullSlip.date||dateISO()))}${line('Time',tm)}${line('Month',month)}${line('Staff',fullSlip.name)}${line('Role',fullSlip.role)}${line('Type',fullSlip.kind||'Weekly/Partial')}<div class="rule"></div>${line('Monthly Sal',tk(monthlySalary))}${line('Paid Now',tk(fullSlip.amt))}${line('Paid (Month)',tk(paidMonthTotal))}${line('Due (Month)',tk(dueMonthTotal))}<div class="sig-box">Staff Signature &amp; Date</div></div>`;area.classList.add('open');const cur=printers[printers.active]||printers.printer1;if(opts.autoPrint&&cur.mode==='rawbt'){sendRawbtEscPos(buildRawbtSlip(fullSlip));return}document.body.classList.remove('print-report');document.body.classList.add('print-receipt');requestAnimationFrame(()=>requestAnimationFrame(()=>printReceiptNow()))}
+function printMonthSalarySlip(staffId,opts={}){const st=staff.find(s=>s.id===staffId);if(!st)return;const month=$('salMonth').value||dateISO().slice(0,7);const entries=salaryLog.filter(l=>l.staffId===staffId&&l.month===month).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));const monthlySalary=Number(st.salary||0);const paidMonthTotal=round(sum(entries,l=>l.amt));const dueMonthTotal=round(Math.max(0,monthlySalary-paidMonthTotal));const info={staffId,name:st.name,role:st.role||'Staff',month,monthlySalary,paidMonthTotal,dueMonthTotal,entries};window.__lastPrintPayload={type:'month_slip',data:info};const area=$('receipt-area'),line=(label,value)=>`<div class="rline">* ${label} : ${esc(value)}</div>`,tk=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' tk';const rowsHtml=entries.length?entries.map((e,i)=>`<div class="rline">${i+1}. ${esc(gb(e.date||dateISO()))} (${esc(e.kind||'Partial')}) : ${esc(tk(e.amt))}</div>`).join(''):'<div class="rline">No payments recorded</div>';area.innerHTML=`<div class="receipt-tools"><button onclick="printReceiptNow()">Print Month Slip</button><button class="rawbt" onclick="printPayloadRawbt()">Print (RawBT 58mm)</button><button onclick="closeReceipt()">Close</button></div><div class="receipt-paper"><div class="center"><div class="brand">Rakib Shoe</div><div>Pahartoli, Chattogram</div><div><strong>MONTHLY SALARY SLIP</strong></div></div><div class="rule"></div>${line('Month',month)}${line('Staff',info.name)}${line('Role',info.role)}${line('Monthly Sal',tk(monthlySalary))}<div class="rule"></div>${rowsHtml}<div class="rule"></div>${line('Total Paid',tk(paidMonthTotal))}${line('Due (Month)',tk(dueMonthTotal))}<div class="sig-box">Staff Signature &amp; Date</div></div>`;area.classList.add('open');const cur=printers[printers.active]||printers.printer1;if(opts.autoPrint&&cur.mode==='rawbt'){sendRawbtEscPos(buildRawbtMonthSlip(info));return}document.body.classList.remove('print-report');document.body.classList.add('print-receipt');requestAnimationFrame(()=>requestAnimationFrame(()=>printReceiptNow()))}
+function printPayloadRawbt(){const p=window.__lastPrintPayload;if(!p)return;if(p.type==='slip')sendRawbtEscPos(buildRawbtSlip(p.data));else if(p.type==='month_slip')sendRawbtEscPos(buildRawbtMonthSlip(p.data));else sendRawbtEscPos(buildRawbtReceipt(p.data))}
 function printReceiptNow(){document.body.classList.remove('print-report');document.body.classList.add('print-receipt');const paper=document.querySelector('#receipt-area .receipt-paper');if(paper)paper.getBoundingClientRect();try{window.print()}catch(e){alert('Print could not open.')}}
 function closeReceipt(){document.body.classList.remove('print-receipt');$('receipt-area').classList.remove('open');$('receipt-area').innerHTML=''}
 function reprint(id){const s=sales.find(s=>s.id===id);if(s)receipt(s,{autoPrint:false})}
