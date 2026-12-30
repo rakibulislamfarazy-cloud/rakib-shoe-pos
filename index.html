@@ -4,7 +4,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rakib Shoe — POS</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font:15px/1.5 Arial,sans-serif;background:#0b1120;color:#e2e8f0}body.light{background:#f1f5f9;color:#172033}header,nav{background:#0f172a;color:white;padding:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}header{position:sticky;top:0;z-index:5;justify-content:space-between}h1,h2,h3,p{margin:0 0 8px}h1{font-size:21px}h2{font-size:23px}small,.muted{color:#94a3b8}button,input,select{font:inherit;border:1px solid #64748b;border-radius:9px;padding:9px;color:inherit;background:transparent;max-width:100%}input,select{background:#1e293b;color:white;min-width:0}select option{background:#1e293b}button{cursor:pointer;background:#334155;color:white}button:hover{filter:brightness(1.15)}button:disabled{opacity:.5;cursor:not-allowed}.green,.active{background:#059669;color:white;border-color:#059669}.red{background:#be123c}.blue{background:#0369a1}main{max-width:1200px;margin:auto;padding:16px 14px 90px}.panel,.tile{background:#111c30;border:1px solid #334155;border-radius:14px;padding:15px;margin-bottom:12px}.light .panel,.light .tile{background:white;border-color:#cbd5e1}.light input,.light select{background:white;color:#172033}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.stack{display:grid;gap:9px}.split{display:grid;grid-template-columns:2fr 1fr;gap:14px}.hidden,[hidden]{display:none!important}.tile strong{font-size:22px;color:#34d399;display:block}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:left;padding:9px;border-bottom:1px solid #64748b}th{font-size:13px;color:#94a3b8}.product{display:flex;flex-direction:column;align-items:stretch;text-align:left;background:#1e293b}.product img{width:100%;height:100px;object-fit:cover;border-radius:7px}.light .product{background:#334155}.product b{color:#6ee7b7}.line{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #475569}.danger{color:#fb7185}label{font-size:13px;display:grid;gap:4px}#receipt-area,#print-report{display:none}nav{position:sticky;top:66px;z-index:4}nav button{font-size:13px;padding:7px 10px}#notice{color:#fbbf24;font-size:13px}.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;border:1px solid #64748b}.badge.ok{border-color:#10b981;color:#6ee7b7}.badge.warn{border-color:#f59e0b;color:#fcd34d}.size-box{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px}.size-item{display:flex;align-items:center;gap:6px;background:#0f172a;border:1px solid #475569;border-radius:9px;padding:6px 8px}.light .size-item{background:#f8fafc;border-color:#cbd5e1}.size-item span{font-weight:700;min-width:34px}.size-item input{width:100%;padding:6px;border-radius:7px}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 Arial,sans-serif;background:#0b1120;color:#e2e8f0}body.light{background:#f1f5f9;color:#172033}header,nav{background:#0f172a;color:white;padding:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}header{position:sticky;top:0;z-index:5;justify-content:space-between}h1,h2,h3,p{margin:0 0 8px}h1{font-size:21px}h2{font-size:23px}small,.muted{color:#94a3b8}button,input,select{font:inherit;border:1px solid #64748b;border-radius:9px;padding:9px;color:inherit;background:transparent;max-width:100%}input,select{background:#1e293b;color:white;min-width:0}select option{background:#1e293b}button{cursor:pointer;background:#334155;color:white}button:hover{filter:brightness(1.15)}button:disabled{opacity:.5;cursor:not-allowed}.green,.active{background:#059669;color:white;border-color:#059669}.red{background:#be123c}.blue{background:#0369a1}main{max-width:1200px;margin:auto;padding:16px 14px 90px}.panel,.tile{background:#111c30;border:1px solid #334155;border-radius:14px;padding:15px;margin-bottom:12px}.light .panel,.light .tile{background:white;border-color:#cbd5e1}.light input,.light select{background:white;color:#172033}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.stack{display:grid;gap:9px}.split{display:grid;grid-template-columns:2fr 1fr;gap:14px}.hidden,[hidden]{display:none!important}.tile strong{font-size:22px;color:#34d399;display:block}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:left;padding:9px;border-bottom:1px solid #64748b}th{font-size:13px;color:#94a3b8}.product{display:flex;flex-direction:column;align-items:stretch;text-align:left;background:#1e293b}.product img{width:100%;height:100px;object-fit:cover;border-radius:7px}.light .product{background:#334155}.product b{color:#6ee7b7}.line{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #475569}.danger{color:#fb7185}label{font-size:13px;display:grid;gap:4px}#receipt-area,#print-report{display:none}nav{position:sticky;top:66px;z-index:4}nav button{font-size:13px;padding:7px 10px}#notice{color:#fbbf24;font-size:13px}.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;border:1px solid #64748b}.badge.ok{border-color:#10b981;color:#6ee7b7}.badge.warn{border-color:#f59e0b;color:#fcd34d}.size-box{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px}.size-item{display:flex;align-items:center;gap:6px;background:#0f172a;border:1px solid #475569;border-radius:9px;padding:6px 8px}.light .size-item{background:#f8fafc;border-color:#cbd5e1}.size-item span{font-weight:700;min-width:34px}.size-item input{width:100%;padding:6px;border-radius:7px}.size-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;margin:2px;border-radius:999px;border:1px solid #475569;background:#0f172a;font-size:12px}.light .size-chip{background:#f1f5f9;color:#0f172a}.adj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}.adj-card{border:1px solid #475569;background:#0f172a;border-radius:10px;padding:9px;display:grid;gap:6px}.light .adj-card{background:#f8fafc;border-color:#cbd5e1}.adj-card input{width:76px;padding:6px;text-align:center}
 @media(max-width:750px){.split{grid-template-columns:1fr}nav{position:static}main{padding:10px 10px 40px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 #receipt-area.open{display:block;position:fixed;inset:0;z-index:10000;background:#e2e8f0;color:#111;overflow:auto;padding:14px}
@@ -95,11 +95,11 @@
           <option value="Baby">Baby (18–29)</option>
         </select>
       </label>
-      <label>Name<input id="bname" placeholder="Bata Formal"></label>
-      <label>ART NO<input id="bart" placeholder="825"></label>
-      <label>Cost (৳)<input id="bcost" type="number" min="0" step="0.01" placeholder="500"></label>
-      <label>Price (৳)<input id="bprice" type="number" min="0.01" step="0.01" placeholder="799"></label>
-      <label>Colours (comma separated)<input id="bcolours" placeholder="Black, Brown" oninput="updateBulkPreview()"></label>
+      <label>Name<input id="bname" placeholder="Lofer"></label>
+      <label>ART NO<input id="bart" placeholder="115191"></label>
+      <label>Cost (৳)<input id="bcost" type="number" min="0" step="0.01" placeholder="1200"></label>
+      <label>Price (৳)<input id="bprice" type="number" min="0.01" step="0.01" placeholder="1899"></label>
+      <label>Colours (comma separated)<input id="bcolours" placeholder="Yellow" oninput="updateBulkPreview()"></label>
       <label>Stock rule for colours
         <select id="bstockMode" onchange="updateBulkPreview()">
           <option value="each">Each colour gets entered pairs</option>
@@ -117,6 +117,29 @@
     </div>
     <small id="bulkPreview" class="muted">Enter pairs next to each size.</small>
   </div>
+
+  <div class="panel stack" id="articleEditorPanel" hidden>
+    <div class="row" style="justify-content:space-between">
+      <h3 id="articleEditorTitle" style="margin:0">Edit Article Stock</h3>
+      <button type="button" onclick="closeArticleEditor()">Close</button>
+    </div>
+    <div class="grid">
+      <label>Name<input id="edArtName"></label>
+      <label>ART NO<input id="edArtNo"></label>
+      <label>Cost (৳)<input id="edArtCost" type="number" min="0" step="0.01"></label>
+      <label>Price (৳)<input id="edArtPrice" type="number" min="0.01" step="0.01"></label>
+      <label>Add new size (optional)<input id="edNewSize" placeholder="e.g. 43"></label>
+      <label>Colour<input id="edNewColour" placeholder="e.g. Yellow"></label>
+      <label>Pairs<input id="edNewQty" type="number" min="1" step="1" placeholder="0"></label>
+      <div class="row" style="align-items:end"><button type="button" class="blue" onclick="addSizeToEditingArticle()">+ Add Size</button></div>
+    </div>
+    <div id="articleSizeCards" class="adj-grid"></div>
+    <div class="row">
+      <button class="green" type="button" onclick="saveArticleEditor()">Save Changes</button>
+      <button class="red" type="button" onclick="deleteEditingArticle()">Delete Entire Article</button>
+    </div>
+  </div>
+
   <div class="panel">
     <h3 id="productTitle">Add / Edit single shoe variant</h3>
     <form id="productForm" class="grid">
@@ -141,17 +164,24 @@
   </div>
   <div class="panel scroll">
     <div class="row" style="margin-bottom:10px">
-      <input id="invSearch" placeholder="Search inventory by name, art, size, colour..." oninput="renderInventory()" style="flex:1;min-width:200px">
+      <input id="invSearch" placeholder="Search article, name, size, colour..." oninput="renderInventory()" style="flex:1;min-width:200px">
       <select id="invCat" onchange="renderInventory()">
         <option value="All">All Categories</option>
         <option value="Gents">Gents</option>
         <option value="Ladies">Ladies</option>
         <option value="Baby">Baby</option>
       </select>
+      <select id="invMode" onchange="renderInventory()">
+        <option value="article">Article Wise (Grouped)</option>
+        <option value="variant">All Variants (Flat)</option>
+      </select>
       <button type="button" onclick="$('invSearch').value='';$('invCat').value='All';renderInventory()">Reset</button>
       <small id="invCount" class="muted"></small>
     </div>
-    <table><thead><tr><th>Category</th><th>Name</th><th>ART</th><th>Size</th><th>Colour</th><th>Cost</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead><tbody id="inventory"></tbody></table>
+    <table>
+      <thead id="inventoryHead"></thead>
+      <tbody id="inventory"></tbody>
+    </table>
   </div>
 </section>
 <section id="sales" hidden><h2>Sales History</h2><div class="panel scroll"><table><thead><tr><th>Date</th><th>Customer</th><th>ART</th><th>Total</th><th>Paid</th><th>Due</th><th>Receipt</th></tr></thead><tbody id="salesRows"></tbody></table></div></section>
@@ -279,12 +309,115 @@ const sum=(a,f)=>a.reduce((n,x)=>n+Number(f(x)||0),0);
 const round=n=>Math.round((n+Number.EPSILON)*100)/100;
 function load(k){try{return JSON.parse(localStorage.getItem('rs_v4_'+k)||'[]')}catch(e){$('notice').textContent='Storage could not be read. Check browser settings.';return []}}
 let products=load('products'),sales=load('sales'),expenses=load('expenses'),staff=load('staff');
-let salaryLog=load('salaryLog'),closedDays=[],suppliers=[],supplierLedger=[],cart=[],editId=null;
+let salaryLog=load('salaryLog'),closedDays=[],suppliers=[],supplierLedger=[],cart=[],editId=null,editingArticleKey=null;
 const defaultPrinters={active:'printer1',printer1:{name:'Poslogic BL-58T',mode:'rawbt'},printer2:{name:'PT-210 / System Print',mode:'browser'}};
 let printers={...defaultPrinters,printer1:{...defaultPrinters.printer1},printer2:{...defaultPrinters.printer2}};
 if(!salaryLog.length)salaryLog=staff.filter(s=>s.paidMonth&&s.paidAmount>0).map(s=>({id:uid(),staffId:s.id,name:s.name,month:s.paidMonth,date:s.paidMonth+'-01',time:'12:00 PM',amt:s.paidAmount,kind:'Monthly'}));
 function save(){try{localStorage.setItem('rs_v4_data',JSON.stringify({products,sales,expenses,staff,salaryLog,closedDays,suppliers,supplierLedger,printers}));return true}catch(e){alert('Storage full or unavailable. Export a backup immediately.');return false}}
 try{const raw=localStorage.getItem('rs_v4_data');if(raw){const d=JSON.parse(raw);products=d.products||[];sales=d.sales||[];expenses=d.expenses||[];staff=d.staff||[];salaryLog=d.salaryLog||[];closedDays=Array.isArray(d.closedDays)?d.closedDays:[];suppliers=Array.isArray(d.suppliers)?d.suppliers:[];supplierLedger=Array.isArray(d.supplierLedger)?d.supplierLedger:[];if(d.printers){printers={active:d.printers.active||'printer1',printer1:{...defaultPrinters.printer1,...(d.printers.printer1||{})},printer2:{...defaultPrinters.printer2,...(d.printers.printer2||{})}}}}}catch(e){$('notice').textContent='Saved data could not be read. Restore a backup.'}
+
+function articleKey(p){return [(p.category||'Gents').toLowerCase(),String(p.art||'').trim().toLowerCase(),String(p.name||'').trim().toLowerCase()].join('||')}
+function groupArticles(list){
+  const map=new Map();
+  for(const p of list){
+    const key=articleKey(p);
+    if(!map.has(key))map.set(key,{key,category:p.category||'Gents',name:p.name,art:p.art,cost:Number(p.cost||0),price:Number(p.price||0),totalStock:0,items:[]});
+    const g=map.get(key);
+    g.items.push(p);
+    g.totalStock+=Number(p.stock||0);
+    if(Number(p.cost||0)>0)g.cost=Number(p.cost||0);
+    if(Number(p.price||0)>0)g.price=Number(p.price||0);
+  }
+  return [...map.values()].map(g=>{
+    g.items.sort((a,b)=>String(a.size).localeCompare(String(b.size),undefined,{numeric:true})||String(a.colour).localeCompare(String(b.colour)));
+    return g;
+  });
+}
+
+function openArticleEditor(key){
+  const groups=groupArticles(products);
+  const g=groups.find(x=>x.key===key);
+  if(!g)return;
+  editingArticleKey=key;
+  $('articleEditorPanel').hidden=false;
+  $('articleEditorTitle').textContent=`Edit Article: ${g.art} — ${g.name} (${g.category})`;
+  $('edArtName').value=g.name;
+  $('edArtNo').value=g.art;
+  $('edArtCost').value=g.cost;
+  $('edArtPrice').value=g.price;
+  $('edNewSize').value='';
+  $('edNewColour').value=g.items[0]?.colour||'Black';
+  $('edNewQty').value='';
+  renderArticleSizeCards(g.items);
+  $('articleEditorPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function renderArticleSizeCards(items){
+  $('articleSizeCards').innerHTML=items.map(p=>`
+    <div class="adj-card" data-pid="${Number(p.id)}">
+      <div class="row" style="justify-content:space-between">
+        <strong>Size ${esc(p.size)} · ${esc(p.colour)}</strong>
+        <button type="button" class="red" style="padding:3px 8px;font-size:12px" onclick="removeVariantFromEditor(${Number(p.id)})">✕</button>
+      </div>
+      <div class="row">
+        <button type="button" onclick="stepEditorStock(${Number(p.id)},-1)">−1</button>
+        <input type="number" min="0" step="1" class="ed-stock-input" data-pid="${Number(p.id)}" value="${Number(p.stock||0)}">
+        <button type="button" onclick="stepEditorStock(${Number(p.id)},1)">+1</button>
+      </div>
+    </div>
+  `).join('')||'<small class="muted">No size variants left in this article.</small>';
+}
+function stepEditorStock(pid,delta){
+  const inp=document.querySelector(`.ed-stock-input[data-pid="${pid}"]`);
+  if(!inp)return;
+  inp.value=Math.max(0,(Number(inp.value)||0)+delta);
+}
+function removeVariantFromEditor(pid){
+  if(!confirm('Remove this size variant?'))return;
+  products=products.filter(p=>p.id!==pid);
+  cart=cart.filter(c=>c.id!==pid);
+  const g=groupArticles(products).find(x=>x.key===editingArticleKey);
+  if(!g||!g.items.length){closeArticleEditor();save();render();return;}
+  renderArticleSizeCards(g.items);
+}
+function addSizeToEditingArticle(){
+  const g=groupArticles(products).find(x=>x.key===editingArticleKey);
+  if(!g)return;
+  const sz=$('edNewSize').value.trim();
+  const col=$('edNewColour').value.trim()||'Black';
+  const qty=Math.max(0,Math.floor(Number($('edNewQty').value||0)));
+  if(!sz||qty<=0)return alert('Enter Size and Pairs (> 0)');
+  const existing=products.find(p=>articleKey(p)===editingArticleKey&&String(p.size).toLowerCase()===sz.toLowerCase()&&String(p.colour).toLowerCase()===col.toLowerCase());
+  if(existing){existing.stock=Number(existing.stock||0)+qty;}
+  else{products.unshift({id:uid(),category:g.category,name:g.name,art:g.art,size:sz,colour:col,cost:Number($('edArtCost').value||g.cost||0),price:Number($('edArtPrice').value||g.price||0),stock:qty,image:g.items[0]?.image||''});}
+  $('edNewSize').value='';$('edNewQty').value='';
+  const updated=groupArticles(products).find(x=>x.key===editingArticleKey);
+  renderArticleSizeCards(updated.items);
+}
+function saveArticleEditor(){
+  const g=groupArticles(products).find(x=>x.key===editingArticleKey);
+  if(!g)return;
+  const name=$('edArtName').value.trim()||g.name;
+  const art=$('edArtNo').value.trim()||g.art;
+  const cost=Number($('edArtCost').value);
+  const price=Number($('edArtPrice').value);
+  if(!Number.isFinite(cost)||cost<0||!Number.isFinite(price)||price<=0)return alert('Enter valid Cost and Price');
+  document.querySelectorAll('.ed-stock-input[data-pid]').forEach(inp=>{
+    const pid=Number(inp.dataset.pid);
+    const p=products.find(x=>x.id===pid);
+    if(p){p.stock=Math.max(0,Math.floor(Number(inp.value)||0));p.name=name;p.art=art;p.cost=cost;p.price=price;}
+  });
+  save();closeArticleEditor();render();
+}
+function deleteEditingArticle(){
+  const g=groupArticles(products).find(x=>x.key===editingArticleKey);
+  if(!g)return;
+  if(!confirm(`Delete ALL sizes of Article ${g.art} (${g.name})?`))return;
+  const ids=new Set(g.items.map(x=>x.id));
+  products=products.filter(p=>!ids.has(p.id));
+  cart=cart.filter(c=>!ids.has(c.id));
+  save();closeArticleEditor();render();
+}
+function closeArticleEditor(){editingArticleKey=null;$('articleEditorPanel').hidden=true;$('articleSizeCards').innerHTML='';}
 
 function supTotals(id){const rows=supplierLedger.filter(x=>x.supplierId===id);const credit=round(sum(rows.filter(x=>x.type==='credit'),x=>x.amt));const paid=round(sum(rows.filter(x=>x.type==='payment'),x=>x.amt));return {credit,paid,due:round(Math.max(0,credit-paid))}}
 $('supplierForm').onsubmit=e=>{e.preventDefault();const name=$('supName').value.trim();if(!name)return;const phone=$('supPhone').value.trim();const opening=Number($('supOpening').value||0);const id=uid();suppliers.unshift({id,name,phone});if(Number.isFinite(opening)&&opening>0)supplierLedger.unshift({id:uid(),supplierId:id,type:'credit',method:'Credit',note:'Opening balance',date:dateISO(),time:timeNow(),amt:round(opening)});save();e.target.reset();$('supOpening').value='0';render()};
@@ -367,9 +500,21 @@ function renderInventory(){
   if(!$('inventory'))return;
   const q=($('invSearch')?.value||'').trim().toLowerCase();
   const cat=$('invCat')?.value||'All';
+  const mode=$('invMode')?.value||'article';
   const filtered=products.filter(p=>(cat==='All'||(p.category||'Gents')===cat)&&(!q||[p.category||'Gents',p.name,p.art,p.size,p.colour].join(' ').toLowerCase().includes(q)));
-  if($('invCount'))$('invCount').textContent=`Showing ${filtered.length} of ${products.length}`;
-  $('inventory').innerHTML=filtered.map(p=>`<tr><td>${esc(p.category||'Gents')}</td><td>${esc(p.name)}</td><td>${esc(p.art)}</td><td>${esc(p.size)}</td><td>${esc(p.colour)}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td>${esc(p.stock)}</td><td><button onclick="editProduct(${Number(p.id)})">Edit</button> <button class="red" onclick="delProduct(${Number(p.id)})">Delete</button></td></tr>`).join('')||'<tr><td colspan="9">No matching products</td></tr>';
+  if(mode==='variant'){
+    $('inventoryHead').innerHTML='<tr><th>Category</th><th>Name</th><th>ART</th><th>Size</th><th>Colour</th><th>Cost</th><th>Price</th><th>Stock</th><th>Action</th></tr>';
+    if($('invCount'))$('invCount').textContent=`Showing ${filtered.length} of ${products.length} variants`;
+    $('inventory').innerHTML=filtered.map(p=>`<tr><td>${esc(p.category||'Gents')}</td><td>${esc(p.name)}</td><td>${esc(p.art)}</td><td>${esc(p.size)}</td><td>${esc(p.colour)}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td>${esc(p.stock)}</td><td><button onclick="editProduct(${Number(p.id)})">Edit</button> <button class="red" onclick="delProduct(${Number(p.id)})">Delete</button></td></tr>`).join('')||'<tr><td colspan="9">No matching products</td></tr>';
+    return;
+  }
+  const groups=groupArticles(filtered);
+  $('inventoryHead').innerHTML='<tr><th>Category</th><th>Name</th><th>ART</th><th>Sizes &amp; Colours (Stock)</th><th>Cost</th><th>Price</th><th>Total Pairs</th><th>Action</th></tr>';
+  if($('invCount'))$('invCount').textContent=`${groups.length} articles · ${filtered.length} variants`;
+  $('inventory').innerHTML=groups.map(g=>{
+    const chips=g.items.map(it=>`<span class="size-chip">${esc(it.size)} (${esc(it.colour)}): <b>${Number(it.stock||0)}</b></span>`).join('');
+    return `<tr><td>${esc(g.category)}</td><td>${esc(g.name)}</td><td><strong>${esc(g.art)}</strong></td><td style="white-space:normal;min-width:240px">${chips}</td><td>${money(g.cost)}</td><td>${money(g.price)}</td><td><strong>${g.totalStock}</strong></td><td><button class="blue" onclick="openArticleEditor('${esc(g.key)}')">Manage Sizes</button></td></tr>`;
+  }).join('')||'<tr><td colspan="8">No matching articles</td></tr>';
 }
 function render(){
   const day=$('day').value||dateISO(),month=$('month').value||dateISO().slice(0,7),d=data(day,false),m=data(month,true);
