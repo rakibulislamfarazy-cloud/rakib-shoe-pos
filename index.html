@@ -76,7 +76,7 @@
     </div>
   </div>
 </section>
-<section id="pos" hidden><h2>POS Billing</h2><div class="split"><div class="panel"><div class="row" style="margin-bottom:10px"><input id="barcodeInput" placeholder="Scan / type barcode (Enter to add)" onkeydown="if(event.key==='Enter'){event.preventDefault();scanBarcode()}" style="flex:1;min-width:180px"><button class="blue" type="button" onclick="scanBarcode()">Add Barcode</button><button type="button" id="camScanBtn" onclick="toggleCameraScan()">Camera Scan</button></div><div id="scanBox" class="scan-box" hidden><div class="row" style="justify-content:space-between"><small id="scanStatus">Point camera at barcode...</small><button type="button" class="red" style="padding:4px 9px;font-size:12px" onclick="stopCameraScan()">Stop</button></div><video id="scanVideo" playsinline muted></video></div><div class="row" style="margin-bottom:10px"><input id="search" placeholder="Search article folder, name, art, size, colour" oninput="posGrid()" style="flex:1;min-width:180px"><select id="posCat" onchange="posFolder=null;posGrid()"><option value="All">All Categories</option><option value="Gents">Gents</option><option value="Ladies">Ladies</option><option value="Baby">Baby</option></select></div><div id="posFolderBar" class="folder-bar" hidden></div><div id="posGrid" class="grid"></div></div><div class="panel stack"><h3>Checkout</h3><div id="cart"></div><label>Customer name / phone<input id="customer" list="customerList" placeholder="Customer name or phone"><datalist id="customerList"></datalist></label><label>Discount (৳)<input id="discount" type="number" min="0" step="0.01" value="0" oninput="cartView()"></label><label>Payment method<select id="method"><option>Cash</option><option>bKash</option><option>Nagad</option><option>Mixed</option></select></label><label>Paid now (blank = full)<input id="paid" type="number" min="0" placeholder="Auto full"></label><div id="total"></div><div class="row"><button class="green" style="flex:1" type="button" onclick="checkout(false)">Sale</button><button class="blue" style="flex:1" type="button" onclick="checkout(true)">Sale &amp; Print</button></div></div></div></section>
+<section id="pos" hidden><h2>POS Billing</h2><div class="split"><div class="panel"><div class="row" style="margin-bottom:10px"><input id="barcodeInput" placeholder="Scan / type barcode (Enter to add)" onkeydown="if(event.key==='Enter'){event.preventDefault();scanBarcode()}" style="flex:1;min-width:180px"><button class="blue" type="button" onclick="scanBarcode()">Add Barcode</button><button type="button" id="camScanBtn" onclick="toggleCameraScan()">Camera Scan</button></div><div id="scanBox" class="scan-box" hidden><div class="row" style="justify-content:space-between"><small id="scanStatus">Point camera at barcode...</small><button type="button" class="red" style="padding:4px 9px;font-size:12px" onclick="stopCameraScan()">Stop</button></div><video id="scanVideo" playsinline muted></video></div><div class="row" style="margin-bottom:10px"><input id="search" placeholder="Search article folder, name, art, size, colour" oninput="posGrid()" style="flex:1;min-width:180px"><select id="posCat" onchange="posFolder=null;posGrid()"><option value="All">All Categories</option><option value="Gents">Gents</option><option value="Ladies">Ladies</option><option value="Baby">Baby</option><option value="Accessories">Accessories</option></select></div><div id="posFolderBar" class="folder-bar" hidden></div><div id="posGrid" class="grid"></div></div><div class="panel stack"><h3>Checkout</h3><div id="cart"></div><label>Customer name / phone<input id="customer" list="customerList" placeholder="Customer name or phone"><datalist id="customerList"></datalist></label><label>Discount (৳)<input id="discount" type="number" min="0" step="0.01" value="0" oninput="cartView()"></label><label>Payment method<select id="method"><option>Cash</option><option>bKash</option><option>Nagad</option><option>Mixed</option></select></label><label>Paid now (blank = full)<input id="paid" type="number" min="0" placeholder="Auto full"></label><div id="total"></div><div class="row"><button class="green" style="flex:1" type="button" onclick="checkout(false)">Sale</button><button class="blue" style="flex:1" type="button" onclick="checkout(true)">Sale &amp; Print</button></div></div></div></section>
 <section id="products" hidden>
   <div class="row" style="justify-content:space-between;margin-bottom:8px">
     <h2 style="margin:0">Inventory &amp; Sizes</h2>
@@ -93,14 +93,15 @@
           <option value="Gents">Gents (39–44)</option>
           <option value="Ladies">Ladies (35–40)</option>
           <option value="Baby">Baby (15–41)</option>
+          <option value="Accessories">Accessories (S–XXL / Free)</option>
         </select>
       </label>
-      <label>Name<input id="bname" placeholder="Lofer"></label>
+      <label>Name<input id="bname" placeholder="Socks / Belt / Wallet / Polish"></label>
       <label>ART NO<input id="bart" placeholder="115191"></label>
       <label>Barcode (optional)<input id="bbarcode" placeholder="Auto from ART-Size-Colour"></label>
-      <label>Cost (৳)<input id="bcost" type="number" min="0" step="0.01" placeholder="1200"></label>
-      <label>Price (৳)<input id="bprice" type="number" min="0.01" step="0.01" placeholder="1899"></label>
-      <label>Colours (comma separated)<input id="bcolours" placeholder="Yellow" oninput="updateBulkPreview()"></label>
+      <label>Cost (৳)<input id="bcost" type="number" min="0" step="0.01" placeholder="120"></label>
+      <label>Price (৳)<input id="bprice" type="number" min="0.01" step="0.01" placeholder="199"></label>
+      <label>Colours (comma separated)<input id="bcolours" placeholder="Black, Brown" oninput="updateBulkPreview()"></label>
       <label>Stock rule for colours
         <select id="bstockMode" onchange="updateBulkPreview()">
           <option value="each">Each colour gets entered pairs</option>
@@ -129,9 +130,9 @@
       <label>ART NO<input id="edArtNo"></label>
       <label>Cost (৳)<input id="edArtCost" type="number" min="0" step="0.01"></label>
       <label>Price (৳)<input id="edArtPrice" type="number" min="0.01" step="0.01"></label>
-      <label>Add new size (optional)<input id="edNewSize" placeholder="e.g. 43"></label>
+      <label>Add new size (optional)<input id="edNewSize" placeholder="e.g. 43 or Free"></label>
       <label>Colour<input id="edNewColour" placeholder="e.g. Yellow"></label>
-      <label>Pairs<input id="edNewQty" type="number" min="1" step="1" placeholder="0"></label>
+      <label>Pairs / Qty<input id="edNewQty" type="number" min="1" step="1" placeholder="0"></label>
       <div class="row" style="align-items:end"><button type="button" class="blue" onclick="addSizeToEditingArticle()">+ Add Size</button></div>
     </div>
     <div id="articleSizeCards" class="adj-grid"></div>
@@ -142,13 +143,14 @@
   </div>
 
   <div class="panel">
-    <h3 id="productTitle">Add / Edit single shoe variant</h3>
+    <h3 id="productTitle">Add / Edit single shoe or accessory variant</h3>
     <form id="productForm" class="grid">
       <label>Category
         <select id="pcat">
           <option value="Gents">Gents</option>
           <option value="Ladies">Ladies</option>
           <option value="Baby">Baby</option>
+          <option value="Accessories">Accessories</option>
         </select>
       </label>
       <label>Name<input id="pname" required></label>
@@ -158,7 +160,7 @@
       <label>Colour<input id="pcolour" required></label>
       <label>Cost (৳)<input id="pcost" type="number" min="0" step="0.01" required></label>
       <label>Price (৳)<input id="pprice" type="number" min="0.01" step="0.01" required></label>
-      <label>Stock pairs<input id="pstock" type="number" min="0" step="1" required></label>
+      <label>Stock pairs / qty<input id="pstock" type="number" min="0" step="1" required></label>
       <label>Photo (optional)<input id="pimage" type="file" accept="image/*"></label>
       <button class="green" type="submit">Save variant</button>
       <button type="button" onclick="resetProduct()">Clear</button>
@@ -172,6 +174,7 @@
         <option value="Gents">Gents</option>
         <option value="Ladies">Ladies</option>
         <option value="Baby">Baby</option>
+        <option value="Accessories">Accessories</option>
       </select>
       <select id="invMode" onchange="renderInventory()">
         <option value="article">Article Wise (Grouped)</option>
@@ -537,7 +540,8 @@ function resetAllData(){if(!confirm('Clear EVERYTHING including archived daily r
 const CATEGORY_SIZES={
   Gents:['39','40','41','42','43','44'],
   Ladies:['35','36','37','38','39','40'],
-  Baby:Array.from({length:27},(_,i)=>String(15+i))
+  Baby:Array.from({length:27},(_,i)=>String(15+i)),
+  Accessories:['S','M','L','XL','XXL','Free','32','34','36','38','40','42','44']
 };
 function initSizeMatrix(){if(!$('sizeMatrix'))return;const cat=$('bcat')?.value||'Gents';const list=CATEGORY_SIZES[cat]||CATEGORY_SIZES.Gents;$('sizeMatrix').innerHTML=list.map(sz=>`<div class="size-item"><span>${sz}=</span><input type="number" min="0" step="1" data-size="${sz}" placeholder="0" oninput="updateBulkPreview()"></div>`).join('')}
 initSizeMatrix();
@@ -755,7 +759,7 @@ async function toggleCameraScan(){
 function addCart(id){const p=products.find(p=>p.id===id);if(!p)return;const c=cart.find(c=>c.id===id);if((c?c.qty:0)>=p.stock)return alert('Not enough stock');if(c)c.qty++;else cart.push({...p,qty:1});cartView()}
 function changeQty(i,n){const c=cart[i];if(!c)return;const p=products.find(p=>p.id===c.id);if(n>0&&(!p||c.qty>=p.stock))return alert('Not enough stock');c.qty+=n;if(c.qty<=0)cart.splice(i,1);cartView()}
 function cartView(){const t=totals();$('cart').innerHTML=cart.map((c,i)=>`<div class="line"><div>${esc(c.name)}<br><small>${esc(c.category||'Gents')} · ${esc(c.art)} · Size ${esc(c.size)} · ${esc(c.colour)} · ${money(c.price*c.qty)}</small></div><div class="row"><button onclick="changeQty(${i},-1)">−</button>${c.qty}<button onclick="changeQty(${i},1)">+</button></div></div>`).join('')||'<small>Cart is empty</small>';$('total').innerHTML=`Subtotal: ${money(t.sub)}<br><strong>Total: ${money(t.total)}</strong>`}
-function resetProduct(){editId=null;$('productForm').reset();$('pcat').value='Gents';$('productTitle').textContent='Add / Edit single shoe variant'}
+function resetProduct(){editId=null;$('productForm').reset();$('pcat').value='Gents';$('productTitle').textContent='Add / Edit single shoe or accessory variant'}
 function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;editId=id;$('pcat').value=p.category||'Gents';$('pbarcode').value=p.barcode||autoBarcode(p);[['pname','name'],['part','art'],['psize','size'],['pcolour','colour'],['pcost','cost'],['pprice','price'],['pstock','stock']].forEach(([a,b])=>$(a).value=p[b]);$('pimage').value='';$('productTitle').textContent='Edit variant';$('productTitle').scrollIntoView()}
 function photo(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),scale=Math.min(1,500/Math.max(img.width,img.height));c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));c.getContext('2d').drawImage(img,0,0,c.width,c.height);resolve(c.toDataURL('image/jpeg',0.75))};img.onerror=reject;img.src=r.result};r.onerror=reject;r.readAsDataURL(file)})}
 $('productForm').onsubmit=async e=>{e.preventDefault();const old=products.find(p=>p.id===editId);const p={id:old?old.id:uid(),category:$('pcat').value||'Gents',name:$('pname').value.trim(),art:$('part').value.trim(),barcode:$('pbarcode').value.trim().toUpperCase(),size:$('psize').value.trim(),colour:$('pcolour').value.trim(),cost:+$('pcost').value,price:+$('pprice').value,stock:+$('pstock').value,image:old?.image||''};if(!p.barcode)p.barcode=autoBarcode(p);if(!p.name||!p.art||!p.size||!p.colour)return alert('Fill all fields');const file=$('pimage').files[0];try{if(file)p.image=await photo(file)}catch(err){return alert('Unable to read photo')}if(old)Object.assign(old,p);else products.unshift(p);if(cart.some(c=>c.id===p.id))cart=cart.filter(c=>c.id!==p.id);save();resetProduct();render()};
@@ -810,7 +814,7 @@ function render(){
   $('expenseRows').innerHTML=expenses.map(e=>`<tr><td>${esc(e.date)}</td><td>${esc(e.cat)}</td><td>${money(e.amt)}</td></tr>`).join('');
 }
 function download(name,content,type){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}
-function backup(){download('rakib-shoe-'+dateISO()+'.json',JSON.stringify({version:11,products,sales,expenses,staff,salaryLog,closedDays,suppliers,supplierLedger,customers,printers},null,2),'application/json')}
+function backup(){download('rakib-shoe-'+dateISO()+'.json',JSON.stringify({version:12,products,sales,expenses,staff,salaryLog,closedDays,suppliers,supplierLedger,customers,printers},null,2),'application/json')}
 $('restore').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!['products','sales','expenses','staff'].every(k=>Array.isArray(d[k])))throw Error();if(!confirm('Replace current data with this backup?'))return;products=d.products;sales=d.sales;expenses=d.expenses;staff=d.staff;salaryLog=Array.isArray(d.salaryLog)?d.salaryLog:staff.filter(s=>s.paidMonth&&s.paidAmount>0).map(s=>({id:uid(),staffId:s.id,name:s.name,month:s.paidMonth,date:s.paidMonth+'-01',time:'12:00 PM',amt:s.paidAmount,kind:'Monthly'}));closedDays=Array.isArray(d.closedDays)?d.closedDays:[];suppliers=Array.isArray(d.suppliers)?d.suppliers:[];supplierLedger=Array.isArray(d.supplierLedger)?d.supplierLedger:[];customers=Array.isArray(d.customers)?d.customers:[];if(d.printers){printers={active:d.printers.active||'printer1',printer1:{...defaultPrinters.printer1,...(d.printers.printer1||{})},printer2:{...defaultPrinters.printer2,...(d.printers.printer2||{})}}}cart=[];resetProduct();save();render();alert('Backup restored')}catch(err){alert('Invalid backup file')}finally{e.target.value=''}};
 function rows(d){return [...d.ss.map(s=>['Sale',s.date,s.customer+' / '+s.artNos,s.total]),...d.ee.map(e=>['Expense',e.date,e.cat,e.amt]),...d.ll.map(l=>['Salary',gb(l.date||dateISO()),l.name+' ('+(l.kind||'Partial')+')',l.amt])]}
 function monthlyDailyRows(month){
