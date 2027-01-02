@@ -4,7 +4,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rakib Shoe — POS</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font:15px/1.5 Arial,sans-serif;background:#0b1120;color:#e2e8f0}body.light{background:#f1f5f9;color:#172033}header,nav{background:#0f172a;color:white;padding:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}header{position:sticky;top:0;z-index:5;justify-content:space-between}h1,h2,h3,p{margin:0 0 8px}h1{font-size:21px}h2{font-size:23px}small,.muted{color:#94a3b8}button,input,select{font:inherit;border:1px solid #64748b;border-radius:9px;padding:9px;color:inherit;background:transparent;max-width:100%}input,select{background:#1e293b;color:white;min-width:0}select option{background:#1e293b}button{cursor:pointer;background:#334155;color:white}button:hover{filter:brightness(1.15)}button:disabled{opacity:.5;cursor:not-allowed}.green,.active{background:#059669;color:white;border-color:#059669}.red{background:#be123c}.blue{background:#0369a1}main{max-width:1200px;margin:auto;padding:16px 14px 90px}.panel,.tile{background:#111c30;border:1px solid #334155;border-radius:14px;padding:15px;margin-bottom:12px}.light .panel,.light .tile{background:white;border-color:#cbd5e1}.light input,.light select{background:white;color:#172033}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.stack{display:grid;gap:9px}.split{display:grid;grid-template-columns:2fr 1fr;gap:14px}.hidden,[hidden]{display:none!important}.tile strong{font-size:22px;color:#34d399;display:block}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:left;padding:9px;border-bottom:1px solid #64748b}th{font-size:13px;color:#94a3b8}.product{display:flex;flex-direction:column;align-items:stretch;text-align:left;background:#1e293b}.product img{width:100%;height:100px;object-fit:cover;border-radius:7px}.light .product{background:#334155}.product b{color:#6ee7b7}.folder-card{display:flex;flex-direction:column;gap:5px;text-align:left;background:#1e293b;border-color:#475569;padding:13px}.light .folder-card{background:#0f172a}.folder-card .art{font-size:16px;font-weight:800;color:#6ee7b7}.folder-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:#0f172a;border:1px solid #475569;border-radius:11px;padding:10px 12px;margin-bottom:10px}.light .folder-bar{background:#e2e8f0;color:#0f172a}.size-picker{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}.size-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:#1e293b;padding:10px}.light .size-btn{background:#0f172a}.size-btn b{color:#6ee7b7}.scan-box{margin-bottom:10px;border:1px solid #0369a1;border-radius:12px;padding:10px;background:#0f172a}.light .scan-box{background:#f8fafc;color:#0f172a}#scanVideo{width:100%;max-height:240px;border-radius:9px;background:#000;margin-top:8px}.top-card{border:1px solid #10b981;background:linear-gradient(135deg,#064e3b33,#0f172a);border-radius:12px;padding:12px;margin-bottom:12px}.light .top-card{background:#ecfdf5;color:#0f172a}.line{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #475569}.danger{color:#fb7185}label{font-size:13px;display:grid;gap:4px}#receipt-area,#print-report{display:none}nav{position:sticky;top:66px;z-index:4}nav button{font-size:13px;padding:7px 10px}#notice{color:#fbbf24;font-size:13px}.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;border:1px solid #64748b}.badge.ok{border-color:#10b981;color:#6ee7b7}.badge.warn{border-color:#f59e0b;color:#fcd34d}.size-box{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px}.size-item{display:flex;align-items:center;gap:6px;background:#0f172a;border:1px solid #475569;border-radius:9px;padding:6px 8px}.light .size-item{background:#f8fafc;border-color:#cbd5e1}.size-item span{font-weight:700;min-width:34px}.size-item input{width:100%;padding:6px;border-radius:7px}.size-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;margin:2px;border-radius:999px;border:1px solid #475569;background:#0f172a;font-size:12px}.light .size-chip{background:#f1f5f9;color:#0f172a}.adj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}.adj-card{border:1px solid #475569;background:#0f172a;border-radius:10px;padding:9px;display:grid;gap:6px}.light .adj-card{background:#f8fafc;border-color:#cbd5e1}.adj-card input{width:76px;padding:6px;text-align:center}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 Arial,sans-serif;background:#0b1120;color:#e2e8f0}body.light{background:#f1f5f9;color:#172033}header,nav{background:#0f172a;color:white;padding:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}header{position:sticky;top:0;z-index:5;justify-content:space-between}h1,h2,h3,p{margin:0 0 8px}h1{font-size:21px}h2{font-size:23px}small,.muted{color:#94a3b8}button,input,select{font:inherit;border:1px solid #64748b;border-radius:9px;padding:9px;color:inherit;background:transparent;max-width:100%}input,select{background:#1e293b;color:white;min-width:0}select option{background:#1e293b}button{cursor:pointer;background:#334155;color:white}button:hover{filter:brightness(1.15)}button:disabled{opacity:.5;cursor:not-allowed}.green,.active{background:#059669;color:white;border-color:#059669}.red{background:#be123c}.blue{background:#0369a1}main{max-width:1200px;margin:auto;padding:16px 14px 90px}.panel,.tile{background:#111c30;border:1px solid #334155;border-radius:14px;padding:15px;margin-bottom:12px}.light .panel,.light .tile{background:white;border-color:#cbd5e1}.light input,.light select{background:white;color:#172033}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.stack{display:grid;gap:9px}.split{display:grid;grid-template-columns:2fr 1fr;gap:14px}.hidden,[hidden]{display:none!important}.tile strong{font-size:22px;color:#34d399;display:block}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:left;padding:9px;border-bottom:1px solid #64748b}th{font-size:13px;color:#94a3b8}.product{display:flex;flex-direction:column;align-items:stretch;text-align:left;background:#1e293b}.product img{width:100%;height:100px;object-fit:cover;border-radius:7px}.light .product{background:#334155}.product b{color:#6ee7b7}.folder-card{display:flex;flex-direction:column;gap:5px;text-align:left;background:#1e293b;border-color:#475569;padding:13px}.light .folder-card{background:#0f172a}.folder-card .art{font-size:16px;font-weight:800;color:#6ee7b7}.folder-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:#0f172a;border:1px solid #475569;border-radius:11px;padding:10px 12px;margin-bottom:10px}.light .folder-bar{background:#e2e8f0;color:#0f172a}.size-picker{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}.size-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:#1e293b;padding:10px}.light .size-btn{background:#0f172a}.size-btn b{color:#6ee7b7}.scan-box{margin-bottom:10px;border:1px solid #0369a1;border-radius:12px;padding:10px;background:#0f172a}.light .scan-box{background:#f8fafc;color:#0f172a}#scanVideo{width:100%;max-height:240px;border-radius:9px;background:#000;margin-top:8px}.top-card{border:1px solid #10b981;background:linear-gradient(135deg,#064e3b33,#0f172a);border-radius:12px;padding:12px;margin-bottom:12px}.light .top-card{background:#ecfdf5;color:#0f172a}.line{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #475569}.danger{color:#fb7185}label{font-size:13px;display:grid;gap:4px}#receipt-area,#print-report{display:none}nav{position:sticky;top:66px;z-index:4}nav button{font-size:13px;padding:7px 10px}#notice{color:#fbbf24;font-size:13px}.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;border:1px solid #64748b}.badge.ok{border-color:#10b981;color:#6ee7b7}.badge.warn{border-color:#f59e0b;color:#fcd34d}.size-box{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px}.size-item{display:flex;align-items:center;gap:6px;background:#0f172a;border:1px solid #475569;border-radius:9px;padding:6px 8px}.light .size-item{background:#f8fafc;border-color:#cbd5e1}.size-item span{font-weight:700;min-width:34px}.size-item input{width:100%;padding:6px;border-radius:7px}.size-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;margin:2px;border-radius:999px;border:1px solid #475569;background:#0f172a;font-size:12px}.light .size-chip{background:#f1f5f9;color:#0f172a}.adj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}.adj-card{border:1px solid #475569;background:#0f172a;border-radius:10px;padding:9px;display:grid;gap:6px}.light .adj-card{background:#f8fafc;border-color:#cbd5e1}.adj-card input{width:76px;padding:6px;text-align:center}.ex-card{border:1px solid #475569;background:#0f172a;border-radius:12px;padding:12px;display:grid;gap:10px}.light .ex-card{background:#f8fafc;border-color:#cbd5e1}.diff-box{padding:11px;border-radius:10px;border:1px solid #059669;background:#064e3b33;font-weight:700}.light .diff-box{background:#ecfdf5;color:#064e3b}
 @media(max-width:750px){.split{grid-template-columns:1fr}nav{position:static}main{padding:10px 10px 40px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 #receipt-area.open{display:block;position:fixed;inset:0;z-index:10000;background:#e2e8f0;color:#111;overflow:auto;padding:14px}
@@ -82,35 +82,55 @@
 </section>
 <section id="pos" hidden><h2>POS Billing</h2><div class="split"><div class="panel"><div class="row" style="margin-bottom:10px"><input id="barcodeInput" placeholder="Scan / type barcode (Enter to add)" onkeydown="if(event.key==='Enter'){event.preventDefault();scanBarcode()}" style="flex:1;min-width:180px"><button class="blue" type="button" onclick="scanBarcode()">Add Barcode</button><button type="button" id="camScanBtn" onclick="toggleCameraScan()">Camera Scan</button></div><div id="scanBox" class="scan-box" hidden><div class="row" style="justify-content:space-between"><small id="scanStatus">Point camera at barcode...</small><button type="button" class="red" style="padding:4px 9px;font-size:12px" onclick="stopCameraScan()">Stop</button></div><video id="scanVideo" playsinline muted></video></div><div class="row" style="margin-bottom:10px"><input id="search" placeholder="Search article folder, name, art, size, colour" oninput="posGrid()" style="flex:1;min-width:180px"><select id="posCat" onchange="posFolder=null;posGrid()"><option value="All">All Categories</option><option value="Gents">Gents</option><option value="Ladies">Ladies</option><option value="Baby">Baby</option><option value="Accessories">Accessories</option></select></div><div id="posFolderBar" class="folder-bar" hidden></div><div id="posGrid" class="grid"></div></div><div class="panel stack"><h3>Checkout</h3><div id="cart"></div><label>Customer name / phone<input id="customer" list="customerList" placeholder="Customer name or phone"><datalist id="customerList"></datalist></label><label>Discount (৳)<input id="discount" type="number" min="0" step="0.01" value="0" oninput="cartView()"></label><label>Payment method<select id="method"><option>Cash</option><option>bKash</option><option>Nagad</option><option>Mixed</option></select></label><label>Paid now (blank = full)<input id="paid" type="number" min="0" placeholder="Auto full"></label><div id="total"></div><div class="row"><button class="green" style="flex:1" type="button" onclick="checkout(false)">Sale</button><button class="blue" style="flex:1" type="button" onclick="checkout(true)">Sale &amp; Print</button></div></div></div></section>
 <section id="returns" hidden>
-  <h2>Return &amp; Exchange</h2>
+  <h2>Quick Return &amp; Exchange (By Article)</h2>
   <div class="panel stack">
     <div class="row">
-      <select id="retSaleSelect" onchange="renderReturnSaleItems()" style="flex:1;min-width:240px"></select>
-      <select id="retMode" onchange="toggleExchangePicker()">
-        <option value="return">Return Only (Stock In + Refund)</option>
-        <option value="exchange">Exchange (Return Stock In + New Stock Out)</option>
+      <select id="retMode" onchange="toggleExchangeBox();calcQuickExchange()">
+        <option value="exchange">Exchange (Article In → Article Out)</option>
+        <option value="return">Return Only (Article In + Refund)</option>
       </select>
       <select id="retMethod">
         <option>Cash</option><option>bKash</option><option>Nagad</option>
       </select>
+      <input id="retCustomer" list="customerList" placeholder="Customer name / phone (optional)" style="flex:1;min-width:180px">
     </div>
-    <div id="retSaleItems" class="scroll"></div>
-    <div id="exchangeBox" class="panel stack" hidden>
-      <h3>New Exchange Item (Shoe / Accessories)</h3>
-      <div class="row">
-        <select id="exProductSelect" style="flex:1;min-width:240px"></select>
-        <label style="width:110px">Qty<input id="exQty" type="number" min="1" step="1" value="1"></label>
+
+    <div class="ex-card">
+      <h3>1. Returning Article (Stock +1)</h3>
+      <div class="grid">
+        <label>Return Article No<input id="retArt" list="articleList" placeholder="e.g. 8-25" oninput="syncReturnFromArticle();calcQuickExchange()"></label>
+        <label>Size<select id="retSize" onchange="syncReturnVariantPrice();calcQuickExchange()"></select></label>
+        <label>Colour<select id="retColour" onchange="syncReturnVariantPrice();calcQuickExchange()"></select></label>
+        <label>Qty<input id="retQty" type="number" min="1" step="1" value="1" oninput="calcQuickExchange()"></label>
+        <label>Return Value (৳)<input id="retPrice" type="number" min="0" step="0.01" value="0" oninput="calcQuickExchange()"></label>
       </div>
+      <small id="retMatchInfo" class="muted">Type Article No to auto-match size, colour &amp; price.</small>
     </div>
-    <div class="row" style="justify-content:space-between">
-      <strong id="retSummary">Select a bill and item(s) to return or exchange.</strong>
-      <button class="green" type="button" onclick="processReturnExchange()">Confirm Return / Exchange</button>
+
+    <div class="ex-card" id="exchangeBox">
+      <h3>2. New Exchange Article (Stock -1)</h3>
+      <div class="grid">
+        <label>New Article No<input id="exArt" list="articleList" placeholder="e.g. 115191" oninput="syncExchangeFromArticle();calcQuickExchange()"></label>
+        <label>Size<select id="exSize" onchange="syncExchangeVariantPrice();calcQuickExchange()"></select></label>
+        <label>Colour<select id="exColour" onchange="syncExchangeVariantPrice();calcQuickExchange()"></select></label>
+        <label>Qty<input id="exQty" type="number" min="1" step="1" value="1" oninput="calcQuickExchange()"></label>
+        <label>New Price (৳)<input id="exPrice" type="number" min="0" step="0.01" value="0" oninput="calcQuickExchange()"></label>
+      </div>
+      <small id="exMatchInfo" class="muted">Type new Article No to pick stock &amp; price.</small>
+    </div>
+
+    <datalist id="articleList"></datalist>
+
+    <div class="diff-box" id="retSummary">Net Difference: ৳0</div>
+    <div class="row">
+      <button class="green" style="flex:1" type="button" onclick="processQuickExchange(false)">Confirm</button>
+      <button class="blue" style="flex:1" type="button" onclick="processQuickExchange(true)">Confirm &amp; Print Slip</button>
     </div>
   </div>
   <div class="panel scroll">
     <h3>Return &amp; Exchange Log</h3>
     <table>
-      <thead><tr><th>Date</th><th>Bill #</th><th>Type</th><th>Customer</th><th>Returned</th><th>Exchanged To</th><th>Method</th><th>Net Impact</th></tr></thead>
+      <thead><tr><th>Date</th><th>Type</th><th>Customer</th><th>Return Article</th><th>New Article</th><th>Method</th><th>Difference</th><th>Slip</th></tr></thead>
       <tbody id="returnRows"></tbody>
     </table>
   </div>
@@ -448,92 +468,163 @@ function renderCustomers(){
   if($('customerList'))$('customerList').innerHTML=ranked.map(r=>`<option value="${esc(r.name)}"></option>`).join('');
 }
 
-function renderReturnTab(){
-  if(!$('retSaleSelect'))return;
-  const sel=$('retSaleSelect');
-  const prev=sel.value;
-  sel.innerHTML='<option value="">Select a sale bill...</option>'+sales.map(s=>`<option value="${Number(s.id)}">#${Number(s.id)} · ${esc(s.date)} · ${esc(s.customer)} · ${money(s.total)}</option>`).join('');
-  if(prev&&sales.some(s=>String(s.id)===prev))sel.value=prev;
-  const exSel=$('exProductSelect');
-  exSel.innerHTML='<option value="">Select exchange item...</option>'+products.filter(p=>Number(p.stock||0)>0).map(p=>`<option value="${Number(p.id)}">${esc(p.category||'Gents')} · ${esc(p.art)} ${esc(p.name)} · Size ${esc(p.size)} (${esc(p.colour)}) · ${money(p.price)} · Stock ${Number(p.stock||0)}</option>`).join('');
-  toggleExchangePicker();
-  renderReturnSaleItems();
-  $('returnRows').innerHTML=returnsLog.map(r=>`<tr><td>${esc(gb(r.date||dateISO()))}</td><td>#${esc(r.saleId)}</td><td><span class="badge ${r.type==='exchange'?'ok':'warn'}">${esc((r.type||'return').toUpperCase())}</span></td><td>${esc(r.customer)}</td><td>${esc(r.returnedText)}</td><td>${esc(r.exchangeText||'-')}</td><td>${esc(r.method||'Cash')}</td><td>${money(r.netImpact)}</td></tr>`).join('')||'<tr><td colspan="8">No return or exchange records yet</td></tr>';
-}
-function toggleExchangePicker(){
-  const isEx=$('retMode')?.value==='exchange';
-  if($('exchangeBox'))$('exchangeBox').hidden=!isEx;
-  updateReturnSummary();
-}
-function renderReturnSaleItems(){
-  const saleId=Number($('retSaleSelect')?.value||0);
-  const s=sales.find(x=>x.id===saleId);
-  if(!s||!Array.isArray(s.items)||!s.items.length){$('retSaleItems').innerHTML='<small class="muted">No items found for this bill.</small>';updateReturnSummary();return;}
-  $('retSaleItems').innerHTML=`<table><thead><tr><th>Item</th><th>Size / Colour</th><th>Sold Qty</th><th>Already Returned</th><th>Price</th><th>Return Qty</th></tr></thead><tbody>${s.items.map((it,idx)=>{const prevRet=Number(it.returnedQty||0);const maxRet=Math.max(0,Number(it.qty||0)-prevRet);return `<tr><td>${esc(it.art)} — ${esc(it.name)}</td><td>${esc(it.size)} · ${esc(it.colour)}</td><td>${Number(it.qty||0)}</td><td>${prevRet}</td><td>${money(it.price)}</td><td><input type="number" min="0" max="${maxRet}" step="1" value="0" class="ret-qty" data-idx="${idx}" data-price="${Number(it.price||0)}" data-cost="${Number(it.cost||0)}" oninput="updateReturnSummary()" ${maxRet<=0?'disabled':''} style="width:76px"></td></tr>`}).join('')}</tbody></table>`;
-  updateReturnSummary();
-}
-function updateReturnSummary(){
-  const mode=$('retMode')?.value||'return';
-  let retAmt=0,retQty=0;
-  document.querySelectorAll('.ret-qty').forEach(inp=>{const q=Math.max(0,Math.floor(Number(inp.value||0)));retQty+=q;retAmt=round(retAmt+q*Number(inp.dataset.price||0))});
-  let exAmt=0;
-  if(mode==='exchange'){
-    const exId=Number($('exProductSelect')?.value||0);
-    const exQty=Math.max(1,Math.floor(Number($('exQty')?.value||1)));
-    const exP=products.find(p=>p.id===exId);
-    if(exP&&retQty>0)exAmt=round(Number(exP.price||0)*exQty);
+function findSalePriceForArticle(art,size,colour){
+  const a=String(art||'').trim().toLowerCase();
+  for(const s of sales){
+    if(!Array.isArray(s.items))continue;
+    const hit=s.items.find(it=>String(it.art||'').trim().toLowerCase()===a&&(!size||String(it.size)===String(size))&&(!colour||String(it.colour)===String(colour)));
+    if(hit)return {price:Number(hit.price||0),cost:Number(hit.cost||0),customer:s.customer||''};
   }
-  const net=mode==='exchange'?round(exAmt-retAmt):round(-retAmt);
-  $('retSummary').textContent=`Return: ${retQty} pcs (${money(retAmt)})${mode==='exchange'?` · Exchange New: ${money(exAmt)}`:''} · Drawer/Bill Impact: ${net>=0?'+':''}${money(net)}`;
+  return null;
 }
-function processReturnExchange(){
-  const saleId=Number($('retSaleSelect')?.value||0);
-  const s=sales.find(x=>x.id===saleId);
-  if(!s)return alert('Select a sale bill first.');
-  const mode=$('retMode')?.value||'return';
-  const method=$('retMethod')?.value||'Cash';
-  const retLines=[];
-  let retAmt=0,retCost=0,retPairs=0;
-  document.querySelectorAll('.ret-qty').forEach(inp=>{
-    const idx=Number(inp.dataset.idx);
-    const it=s.items[idx];
-    if(!it)return;
-    const prevRet=Number(it.returnedQty||0);
-    const maxRet=Math.max(0,Number(it.qty||0)-prevRet);
-    const q=Math.min(maxRet,Math.max(0,Math.floor(Number(inp.value||0))));
-    if(q<=0)return;
-    it.returnedQty=prevRet+q;
-    retPairs+=q;
-    retAmt=round(retAmt+q*Number(it.price||0));
-    retCost=round(retCost+q*Number(it.cost||0));
-    retLines.push({id:it.id,art:it.art,name:it.name,size:it.size,colour:it.colour,qty:q,price:Number(it.price||0),cost:Number(it.cost||0)});
-    const prod=products.find(p=>p.id===it.id);
-    if(prod)prod.stock=Number(prod.stock||0)+q;
-  });
-  if(!retLines.length)return alert('Select at least 1 item quantity to return.');
-  let exText='-',exAmt=0,exCost=0,exPairs=0;
+function populateArticleDatalist(){
+  if(!$('articleList'))return;
+  const arts=[...new Set(products.map(p=>String(p.art||'').trim()).filter(Boolean))];
+  $('articleList').innerHTML=arts.map(a=>`<option value="${esc(a)}"></option>`).join('');
+}
+function syncSideFromArticle(prefix){
+  const artVal=($(prefix+'Art')?.value||'').trim().toLowerCase();
+  const sizeSel=$(prefix+'Size'),colSel=$(prefix+'Colour'),info=$(prefix+'MatchInfo');
+  const matches=products.filter(p=>String(p.art||'').trim().toLowerCase()===artVal);
+  if(!matches.length){
+    sizeSel.innerHTML='<option value="">-</option>';
+    colSel.innerHTML='<option value="">-</option>';
+    if(info)info.textContent=artVal?'No stock item found for this Article No.':'Type Article No to auto-match size, colour & price.';
+    return;
+  }
+  const sizes=[...new Set(matches.map(m=>String(m.size)))];
+  const prevSize=sizeSel.value;
+  sizeSel.innerHTML=sizes.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');
+  if(sizes.includes(prevSize))sizeSel.value=prevSize;
+  syncSideVariantPrice(prefix);
+}
+function syncSideVariantPrice(prefix){
+  const artVal=($(prefix+'Art')?.value||'').trim().toLowerCase();
+  const sz=$(prefix+'Size')?.value||'';
+  const colSel=$(prefix+'Colour'),info=$(prefix+'MatchInfo');
+  const byArt=products.filter(p=>String(p.art||'').trim().toLowerCase()===artVal);
+  const bySize=byArt.filter(p=>!sz||String(p.size)===sz);
+  const cols=[...new Set((bySize.length?bySize:byArt).map(m=>String(m.colour)))];
+  const prevCol=colSel.value;
+  colSel.innerHTML=cols.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  if(cols.includes(prevCol))colSel.value=prevCol;
+  const col=colSel.value||'';
+  const prod=bySize.find(p=>String(p.colour)===col)||bySize[0]||byArt[0];
+  if(!prod)return;
+  const saleHit=prefix==='ret'?findSalePriceForArticle(artVal,sz,col):null;
+  const price=saleHit&&saleHit.price>0?saleHit.price:Number(prod.price||0);
+  if($(prefix+'Price'))$(prefix+'Price').value=price;
+  if(prefix==='ret'&&saleHit?.customer&&!$('retCustomer').value)$('retCustomer').value=saleHit.customer;
+  if(info)info.textContent=`${prod.category||'Gents'} · ${prod.name} · Stock: ${Number(prod.stock||0)} · Price: ${money(price)}`;
+}
+function syncReturnFromArticle(){syncSideFromArticle('ret')}
+function syncReturnVariantPrice(){syncSideVariantPrice('ret')}
+function syncExchangeFromArticle(){syncSideFromArticle('ex')}
+function syncExchangeVariantPrice(){syncSideVariantPrice('ex')}
+function toggleExchangeBox(){
+  if($('exchangeBox'))$('exchangeBox').hidden=($('retMode')?.value!=='exchange');
+}
+function calcQuickExchange(){
+  const mode=$('retMode')?.value||'exchange';
+  const rQty=Math.max(1,Math.floor(Number($('retQty')?.value||1)));
+  const rPrice=Math.max(0,Number($('retPrice')?.value||0));
+  const rTotal=round(rQty*rPrice);
+  let eTotal=0,eQty=0;
   if(mode==='exchange'){
-    const exId=Number($('exProductSelect')?.value||0);
-    const exQty=Math.max(1,Math.floor(Number($('exQty')?.value||1)));
-    const exP=products.find(p=>p.id===exId);
-    if(!exP||Number(exP.stock||0)<exQty)return alert('Select an exchange item with enough stock.');
-    exP.stock=Number(exP.stock||0)-exQty;
-    exAmt=round(Number(exP.price||0)*exQty);
-    exCost=round(Number(exP.cost||0)*exQty);
-    exPairs=exQty;
-    exText=`${exP.art} ${exP.name} (${exP.size}) x${exQty}`;
+    eQty=Math.max(1,Math.floor(Number($('exQty')?.value||1)));
+    const ePrice=Math.max(0,Number($('exPrice')?.value||0));
+    eTotal=round(eQty*ePrice);
+  }
+  const diff=mode==='exchange'?round(eTotal-rTotal):round(-rTotal);
+  const label=diff>0?`Customer pays: +${money(diff)}`:(diff<0?`Refund to customer: ${money(diff)}`:'Even exchange: ৳0');
+  if($('retSummary'))$('retSummary').textContent=`Return: ${rQty} (${money(rTotal)})${mode==='exchange'?` · New: ${eQty} (${money(eTotal)})`:''} · ${label}`;
+}
+function buildRawbtExchangeSlip(entry){
+  const tk=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' tk';
+  return encodeEscPosReceipt([
+    {type:'center',text:'Rakib Shoe',bold:true,big:true},
+    {type:'center',text:'Pahartoli, Chattogram'},
+    {type:'center',text:(entry.type==='exchange'?'EXCHANGE':'RETURN')+' SLIP',bold:true},
+    {type:'rule'},
+    {type:'left',text:'* Date : '+gb(entry.date)},
+    {type:'left',text:'* Time : '+entry.time},
+    {type:'left',text:'* Customer : '+entry.customer},
+    {type:'left',text:'* Return Art : '+entry.returnedText,bold:true},
+    {type:'left',text:'* New Art : '+entry.exchangeText,bold:true},
+    {type:'left',text:'* Method : '+entry.method},
+    {type:'left',text:'* Difference : '+tk(entry.netImpact),bold:true},
+    {type:'rule'},
+    {type:'center',text:'Thank You........'}
+  ]);
+}
+function printExchangeSlip(id,opts={}){
+  const entry=returnsLog.find(r=>r.id===id);
+  if(!entry)return;
+  window.__lastPrintPayload={type:'exchange_slip',data:entry};
+  const area=$('receipt-area'),line=(l,v)=>`<div class="rline">* ${l} : ${esc(v)}</div>`,tk=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' tk';
+  area.innerHTML=`<div class="receipt-tools"><button onclick="printReceiptNow()">Print (Browser)</button><button class="rawbt" onclick="printPayloadRawbt()">Print (RawBT 58mm)</button><button onclick="closeReceipt()">Close</button></div><div class="receipt-paper"><div class="center"><div class="brand">Rakib Shoe</div><div>Pahartoli, Chattogram</div><div><strong>${entry.type==='exchange'?'EXCHANGE SLIP':'RETURN SLIP'}</strong></div></div><div class="rule"></div>${line('Date',gb(entry.date))}${line('Time',entry.time)}${line('Customer',entry.customer)}${line('Return Art',entry.returnedText)}${line('New Art',entry.exchangeText)}${line('Method',entry.method)}${line('Difference',tk(entry.netImpact))}<div class="rule"></div><div class="center">Thank You........</div></div>`;
+  area.classList.add('open');
+  const cur=printers[printers.active]||printers.printer1;
+  if(opts.autoPrint&&cur.mode==='rawbt'){sendRawbtEscPos(buildRawbtExchangeSlip(entry));return}
+  document.body.classList.remove('print-report');document.body.classList.add('print-receipt');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>printReceiptNow()));
+}
+function processQuickExchange(shouldPrint=false){
+  const mode=$('retMode')?.value||'exchange';
+  const method=$('retMethod')?.value||'Cash';
+  const customer=($('retCustomer')?.value||'').trim()||'Walk-in';
+  const rArt=($('retArt')?.value||'').trim().toUpperCase();
+  const rSize=$('retSize')?.value||'';
+  const rCol=$('retColour')?.value||'';
+  const rQty=Math.max(1,Math.floor(Number($('retQty')?.value||1)));
+  const rPrice=Math.max(0,Number($('retPrice')?.value||0));
+  if(!rArt)return alert('Enter Return Article No.');
+  const rProd=products.find(p=>String(p.art||'').trim().toUpperCase()===rArt&&String(p.size)===rSize&&String(p.colour)===rCol)||products.find(p=>String(p.art||'').trim().toUpperCase()===rArt);
+  if(rProd)rProd.stock=Number(rProd.stock||0)+rQty;
+  const rCost=rProd?Number(rProd.cost||0):0;
+  const rTotal=round(rQty*rPrice);
+
+  let eText='-',eTotal=0,eCost=0,eQty=0;
+  if(mode==='exchange'){
+    const eArt=($('exArt')?.value||'').trim().toUpperCase();
+    const eSize=$('exSize')?.value||'';
+    const eCol=$('exColour')?.value||'';
+    eQty=Math.max(1,Math.floor(Number($('exQty')?.value||1)));
+    const ePrice=Math.max(0,Number($('exPrice')?.value||0));
+    if(!eArt)return alert('Enter New Exchange Article No.');
+    const eProd=products.find(p=>String(p.art||'').trim().toUpperCase()===eArt&&String(p.size)===eSize&&String(p.colour)===eCol)||products.find(p=>String(p.art||'').trim().toUpperCase()===eArt);
+    if(!eProd)return alert('New exchange article not found in Inventory.');
+    if(Number(eProd.stock||0)<eQty)return alert('Not enough stock for new exchange article.');
+    eProd.stock=Number(eProd.stock||0)-eQty;
+    eCost=Number(eProd.cost||0);
+    eTotal=round(eQty*ePrice);
+    eText=`${eArt} (${eSize}/${eCol}) x${eQty}`;
   }
   const iso=dateISO(),tm=timeNow();
-  const netImpact=mode==='exchange'?round(exAmt-retAmt):round(-retAmt);
-  const dueAdj=Math.min(Number(s.due||0),retAmt);
-  s.due=round(Math.max(0,Number(s.due||0)-dueAdj));
-  s.total=round(Math.max(0,Number(s.total||0)+netImpact));
-  s.cost=round(Math.max(0,Number(s.cost||0)-retCost+exCost));
-  s.pairs=Math.max(0,Number(s.pairs||0)-retPairs+exPairs);
-  const entry={id:uid(),saleId:s.id,type:mode,iso,date:iso,time:tm,month:iso.slice(0,7),customer:s.customer,method,returnedText:retLines.map(x=>`${x.art} ${x.name} (${x.size}) x${x.qty}`).join(', '),exchangeText:exText,refundAmt:retAmt,exchangeAmt:exAmt,netImpact,cashDelta:method==='Cash'?netImpact:0,bkashDelta:method==='bKash'?netImpact:0,nagadDelta:method==='Nagad'?netImpact:0};
+  const netImpact=mode==='exchange'?round(eTotal-rTotal):round(-rTotal);
+  const entry={
+    id:uid(),saleId:'QUICK',type:mode,iso,date:iso,time:tm,month:iso.slice(0,7),
+    customer,method,
+    returnedText:`${rArt} (${rSize||'-'}/${rCol||'-'}) x${rQty}`,
+    exchangeText:eText,
+    refundAmt:rTotal,exchangeAmt:eTotal,netImpact,
+    costDelta:round(eQty*eCost - rQty*rCost)
+  };
   returnsLog.unshift(entry);
-  save();render();
-  alert(`${mode==='exchange'?'Exchange':'Return'} processed. Stock updated & drawer recorded.`);
+  upsertCustomerFromSale(customer,'');
+  const ok=save();
+  $('retArt').value='';$('exArt').value='';$('retQty').value=1;$('exQty').value=1;$('retPrice').value=0;$('exPrice').value=0;
+  render();
+  if(!ok)return;
+  if(shouldPrint)printExchangeSlip(entry.id,{autoPrint:true});
+  else alert('Saved & stock updated.');
+}
+function renderReturnTab(){
+  if(!$('returnRows'))return;
+  populateArticleDatalist();
+  toggleExchangeBox();
+  calcQuickExchange();
+  $('returnRows').innerHTML=returnsLog.map(r=>`<tr><td>${esc(gb(r.date||dateISO()))}</td><td><span class="badge ${r.type==='exchange'?'ok':'warn'}">${esc((r.type||'return').toUpperCase())}</span></td><td>${esc(r.customer)}</td><td><strong>${esc(r.returnedText)}</strong></td><td><strong>${esc(r.exchangeText||'-')}</strong></td><td>${esc(r.method||'Cash')}</td><td>${r.netImpact>=0?'+':''}${money(r.netImpact)}</td><td><button onclick="printExchangeSlip(${Number(r.id)})">Slip</button></td></tr>`).join('')||'<tr><td colspan="8">No return or exchange records yet</td></tr>';
 }
 
 function autoBarcode(p){return [String(p.art||'').trim(),String(p.size||'').trim(),String(p.colour||'').trim()].filter(Boolean).join('-').toUpperCase()}
@@ -817,11 +908,11 @@ function data(period,monthly){
   const match=x=>monthly?x.slice(0,7)===period:x===period;
   const ss=sales.filter(s=>match(saleISO(s))),ee=expenses.filter(e=>match(expISO(e))),ll=salaryLog.filter(l=>monthly?l.month===period:l.date===period),rr=returnsLog.filter(r=>match(r.date||r.iso||''));
   const revenue=sum(ss,s=>s.total),cost=sum(ss,s=>s.cost),exp=sum(ee,e=>e.amt),sal=sum(ll,l=>l.amt);
-  const retAmt=sum(rr,r=>r.refundAmt||0),retNet=sum(rr,r=>r.netImpact||0);
+  const retAmt=sum(rr,r=>r.refundAmt||0),retNet=sum(rr,r=>r.netImpact||0),retCostDelta=sum(rr,r=>r.costDelta||0);
   const byMethod=m=>round(sum(ss.filter(s=>(s.method||'Cash')===m),s=>Number(s.paid ?? s.total ?? 0)) + sum(rr.filter(r=>(r.method||'Cash')===m),r=>Number(r.netImpact||0)));
   const cash=byMethod('Cash'),bkash=byMethod('bKash'),nagad=byMethod('Nagad');
   const other=round(sum(ss.filter(s=>!['Cash','bKash','Nagad'].includes(s.method||'Cash')),s=>Number(s.paid ?? s.total ?? 0)));
-  const gross=round(revenue-cost);
+  const gross=round((revenue+retNet)-(cost+retCostDelta));
   return {ss,ee,ll,rr,revenue,cost,exp,sal,retAmt,retNet,cash,bkash,nagad,other,gross,net:round(gross-exp-sal),due:sum(ss,s=>s.due)};
 }
 function tiles(id,items){$(id).innerHTML=items.map(([a,b])=>`<div class="tile"><small>${esc(a)}</small><strong>${esc(b)}</strong></div>`).join('')}
@@ -906,7 +997,7 @@ window.__lastPrintPayload=null;
 function receipt(s,opts={}){const tm=s.time||timeNow(),fullSale={...s,time:tm};window.__lastPrintPayload={type:'receipt',data:fullSale};const area=$('receipt-area'),line=(label,value)=>`<div class="rline">* ${label} : ${esc(value)}</div>`,tk=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' tk';const discAmt=Number(fullSale.discAmt ?? fullSale.discPct ?? 0);area.innerHTML=`<div class="receipt-tools"><button onclick="printReceiptNow()">Print (Browser)</button><button class="rawbt" onclick="printPayloadRawbt()">Print (RawBT 58mm)</button><button onclick="closeReceipt()">Close</button></div><div class="receipt-paper"><div class="center"><div class="brand">BATA</div><div class="brand">Rakib Shoe</div><div>Alongkar Shopping Complex</div><div>Underground Floor</div><div>Shop No: 30</div><div>Pahartoli Chattogram</div><div>Tel: 01750804210</div><div>bKash: 01975657103</div></div><div class="rule"></div><div>Exchange available (item for item).</div><div>No Cash Back system.</div><div>Used shoes are not returnable.</div><div>${esc(DISCOUNT_NOTE)}</div><div class="rule"></div>${line('C.NAME',fullSale.customer)}${line('ART NO',fullSale.artNos)}${line('Amount',tk(fullSale.amount))}${line('Discount',tk(discAmt))}${line('Size No',fullSale.sizes)}${line('Pair No',(fullSale.pairs||1)+' pair')}${line('Total Bill',tk(fullSale.total))}${line('Date',fullSale.date)}${Number(fullSale.due)>0?line('Paid',tk(fullSale.paid))+line('Due',tk(fullSale.due)):''}<div class="rule"></div><div class="center">Time: ${esc(tm)}</div><div class="center">You will come again</div><div class="center">Thank You........</div></div>`;area.classList.add('open');const cur=printers[printers.active]||printers.printer1;if(opts.autoPrint&&cur.mode==='rawbt'){sendRawbtEscPos(buildRawbtReceipt(fullSale));return}document.body.classList.remove('print-report');document.body.classList.add('print-receipt');requestAnimationFrame(()=>requestAnimationFrame(()=>printReceiptNow()))}
 function printSalarySlip(slipId,opts={}){const slip=salaryLog.find(l=>l.id===slipId);if(!slip)return;const st=staff.find(s=>s.id===slip.staffId)||{},month=slip.month||dateISO().slice(0,7),tm=slip.time||timeNow();const monthlySalary=Number(slip.monthlySalary ?? st.salary ?? slip.amt ?? 0);const paidMonthTotal=round(sum(salaryLog.filter(l=>l.staffId===slip.staffId&&l.month===month),l=>l.amt));const dueMonthTotal=round(Math.max(0,monthlySalary-paidMonthTotal));const fullSlip={...slip,time:tm,role:st.role||slip.role||'Staff',monthlySalary,paidMonthTotal,dueMonthTotal};window.__lastPrintPayload={type:'slip',data:fullSlip};const area=$('receipt-area'),line=(label,value)=>`<div class="rline">* ${label} : ${esc(value)}</div>`,tk=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' tk';area.innerHTML=`<div class="receipt-tools"><button onclick="printReceiptNow()">Print Slip (Browser)</button><button class="rawbt" onclick="printPayloadRawbt()">Print Slip (RawBT 58mm)</button><button onclick="closeReceipt()">Close</button></div><div class="receipt-paper"><div class="center"><div class="brand">Rakib Shoe</div><div>Pahartoli, Chattogram</div><div><strong>SALARY PAYMENT SLIP</strong></div></div><div class="rule"></div>${line('Slip #',fullSlip.id)}${line('Date',gb(fullSlip.date||dateISO()))}${line('Time',tm)}${line('Month',month)}${line('Staff',fullSlip.name)}${line('Role',fullSlip.role)}${line('Type',fullSlip.kind||'Weekly/Partial')}<div class="rule"></div>${line('Monthly Sal',tk(monthlySalary))}${line('Paid Now',tk(fullSlip.amt))}${line('Paid (Month)',tk(paidMonthTotal))}${line('Due (Month)',tk(dueMonthTotal))}<div class="sig-box">Staff Signature &amp; Date</div></div>`;area.classList.add('open');const cur=printers[printers.active]||printers.printer1;if(opts.autoPrint&&cur.mode==='rawbt'){sendRawbtEscPos(buildRawbtSlip(fullSlip));return}document.body.classList.remove('print-report');document.body.classList.add('print-receipt');requestAnimationFrame(()=>requestAnimationFrame(()=>printReceiptNow()))}
 function printMonthSalarySlip(staffId,opts={}){const st=staff.find(s=>s.id===staffId);if(!st)return;const month=$('salMonth').value||dateISO().slice(0,7);const entries=salaryLog.filter(l=>l.staffId===staffId&&l.month===month).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));const monthlySalary=Number(st.salary||0);const paidMonthTotal=round(sum(entries,l=>l.amt));const dueMonthTotal=round(Math.max(0,monthlySalary-paidMonthTotal));const info={staffId,name:st.name,role:st.role||'Staff',month,monthlySalary,paidMonthTotal,dueMonthTotal,entries};window.__lastPrintPayload={type:'month_slip',data:info};const area=$('receipt-area'),line=(label,value)=>`<div class="rline">* ${label} : ${esc(value)}</div>`,tk=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' tk';const rowsHtml=entries.length?entries.map((e,i)=>`<div class="rline">${i+1}. ${esc(gb(e.date||dateISO()))} (${esc(e.kind||'Partial')}) : ${esc(tk(e.amt))}</div>`).join(''):'<div class="rline">No payments recorded</div>';area.innerHTML=`<div class="receipt-tools"><button onclick="printReceiptNow()">Print Month Slip</button><button class="rawbt" onclick="printPayloadRawbt()">Print (RawBT 58mm)</button><button onclick="closeReceipt()">Close</button></div><div class="receipt-paper"><div class="center"><div class="brand">Rakib Shoe</div><div>Pahartoli, Chattogram</div><div><strong>MONTHLY SALARY SLIP</strong></div></div><div class="rule"></div>${line('Month',month)}${line('Staff',info.name)}${line('Role',info.role)}${line('Monthly Sal',tk(monthlySalary))}<div class="rule"></div>${rowsHtml}<div class="rule"></div>${line('Total Paid',tk(paidMonthTotal))}${line('Due (Month)',tk(dueMonthTotal))}<div class="sig-box">Staff Signature &amp; Date</div></div>`;area.classList.add('open');const cur=printers[printers.active]||printers.printer1;if(opts.autoPrint&&cur.mode==='rawbt'){sendRawbtEscPos(buildRawbtMonthSlip(info));return}document.body.classList.remove('print-report');document.body.classList.add('print-receipt');requestAnimationFrame(()=>requestAnimationFrame(()=>printReceiptNow()))}
-function printPayloadRawbt(){const p=window.__lastPrintPayload;if(!p)return;if(p.type==='slip')sendRawbtEscPos(buildRawbtSlip(p.data));else if(p.type==='month_slip')sendRawbtEscPos(buildRawbtMonthSlip(p.data));else sendRawbtEscPos(buildRawbtReceipt(p.data))}
+function printPayloadRawbt(){const p=window.__lastPrintPayload;if(!p)return;if(p.type==='slip')sendRawbtEscPos(buildRawbtSlip(p.data));else if(p.type==='month_slip')sendRawbtEscPos(buildRawbtMonthSlip(p.data));else if(p.type==='exchange_slip')sendRawbtEscPos(buildRawbtExchangeSlip(p.data));else sendRawbtEscPos(buildRawbtReceipt(p.data))}
 function printReceiptNow(){document.body.classList.remove('print-report');document.body.classList.add('print-receipt');const paper=document.querySelector('#receipt-area .receipt-paper');if(paper)paper.getBoundingClientRect();try{window.print()}catch(e){alert('Print could not open.')}}
 function closeReceipt(){document.body.classList.remove('print-receipt');$('receipt-area').classList.remove('open');$('receipt-area').innerHTML=''}
 function reprint(id){const s=sales.find(s=>s.id===id);if(s)receipt(s,{autoPrint:false})}
@@ -953,9 +1044,9 @@ function render(){
   $('expenseRows').innerHTML=expenses.map(e=>`<tr><td>${esc(e.date)}</td><td>${esc(e.cat)}</td><td>${money(e.amt)}</td></tr>`).join('');
 }
 function download(name,content,type){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000)}
-function backup(){download('rakib-shoe-'+dateISO()+'.json',JSON.stringify({version:13,products,sales,expenses,staff,salaryLog,returnsLog,closedDays,suppliers,supplierLedger,customers,printers},null,2),'application/json')}
+function backup(){download('rakib-shoe-'+dateISO()+'.json',JSON.stringify({version:14,products,sales,expenses,staff,salaryLog,returnsLog,closedDays,suppliers,supplierLedger,customers,printers},null,2),'application/json')}
 $('restore').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!['products','sales','expenses','staff'].every(k=>Array.isArray(d[k])))throw Error();if(!confirm('Replace current data with this backup?'))return;products=d.products;sales=d.sales;expenses=d.expenses;staff=d.staff;salaryLog=Array.isArray(d.salaryLog)?d.salaryLog:staff.filter(s=>s.paidMonth&&s.paidAmount>0).map(s=>({id:uid(),staffId:s.id,name:s.name,month:s.paidMonth,date:s.paidMonth+'-01',time:'12:00 PM',amt:s.paidAmount,kind:'Monthly'}));returnsLog=Array.isArray(d.returnsLog)?d.returnsLog:[];closedDays=Array.isArray(d.closedDays)?d.closedDays:[];suppliers=Array.isArray(d.suppliers)?d.suppliers:[];supplierLedger=Array.isArray(d.supplierLedger)?d.supplierLedger:[];customers=Array.isArray(d.customers)?d.customers:[];if(d.printers){printers={active:d.printers.active||'printer1',printer1:{...defaultPrinters.printer1,...(d.printers.printer1||{})},printer2:{...defaultPrinters.printer2,...(d.printers.printer2||{})}}}cart=[];resetProduct();save();render();alert('Backup restored')}catch(err){alert('Invalid backup file')}finally{e.target.value=''}};
-function rows(d){return [...d.ss.map(s=>['Sale',s.date,s.customer+' / '+s.artNos+' ('+(s.method||'Cash')+')',s.total]),...d.rr.map(r=>[r.type==='exchange'?'Exchange':'Return',gb(r.date||dateISO()),r.customer+' / '+r.returnedText+' ('+(r.method||'Cash')+')',r.netImpact]),...d.ee.map(e=>['Expense',e.date,e.cat,e.amt]),...d.ll.map(l=>['Salary',gb(l.date||dateISO()),l.name+' ('+(l.kind||'Partial')+')',l.amt])]}
+function rows(d){return [...d.ss.map(s=>['Sale',s.date,s.customer+' / '+s.artNos+' ('+(s.method||'Cash')+')',s.total]),...d.rr.map(r=>[r.type==='exchange'?'Exchange':'Return',gb(r.date||dateISO()),r.customer+' / '+r.returnedText+' → '+r.exchangeText+' ('+(r.method||'Cash')+')',r.netImpact]),...d.ee.map(e=>['Expense',e.date,e.cat,e.amt]),...d.ll.map(l=>['Salary',gb(l.date||dateISO()),l.name+' ('+(l.kind||'Partial')+')',l.amt])]}
 function monthlyDailyRows(month){
   const map=new Map();
   const ensure=iso=>{if(!iso||!iso.startsWith(month))return;if(!map.has(iso))map.set(iso,{date:iso,sale:0,exp:0,sal:0,bills:0})};
